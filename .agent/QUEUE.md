@@ -172,7 +172,7 @@ have Frost artifacts (DESIGN-009, complete and merged); what is left builds them
       2026-11-10 as #181 (all eleven slices merged). Then the **Phase 1 gate** (plan's Definition of Done) — not written.
     - **Owner feedback 2026-11-18 (no IDs yet)** — before the Phase 2 plan, in this order: (a) quick FE task: "86" →
       "out of stock", BO-03's header with its rows, land on Menu not the blank frame, BO-04 variants/modifiers help;
-      (b) Square research (`.agent/reviews/RESEARCH-square.md`, read only), blocked on the Chrome extension; (c) contract
+      (b) Square research — done 2026-12-01 (dashboard and help pages), `RESEARCH-square.md`, three owner questions; (c) contract
       drafts: idle 10/60 min (FR-A2, A2b, AC-28, architect consult on B-13), tax/service switches (FR-B1), responsive
       (NFR-5); (d) designer: responsive both clients, new accent, BO-03 item library, dashboard (built Phase 4-5) —
       DECISIONS 2026-12-01; journal 2026-12-01 — not written.

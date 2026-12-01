@@ -9,13 +9,13 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 
 ## Last updated
 
-2026-12-01 (wrap-up for a fresh session): **Phase 1 closed by the owner** (#183). The owner's 11-18 feedback is sorted and
-six rulings recorded (DECISIONS 2026-12-01). Square research blocked on the Chrome extension. `development` at `6bf52dc`.
+2026-12-01: **Phase 1 closed** (#183); 11-18 feedback sorted, seven rulings (DECISIONS 12-01). Square researched (dashboard
+and help pages, `.agent/reviews/RESEARCH-square.md`); FR-B1 switches drafted. `development` `6bf52dc`.
 Nothing running. Lead branch `agent/lead-1201`, unpushed. Narrative: [journal/2026-12-01.md](journal/2026-12-01.md).
 
 ## Phase and gates
 
-- **Phase 2 (order capture): not planned.** Before its plan: the feedback follow-ups and Square research below; the plan
+- **Phase 2 (order capture): not planned.** Before its plan: the feedback follow-ups and the Square answers below; the plan
   then takes Square as its reference (owner, 12-01). Entry conditions: ARCH-013 items 2-3, FR-M3/B-2, Pasal 8 (Q3).
 - **Phase 1: CLOSED 2026-12-01** (`.agent/reviews/PHASE1-gate.md`). Plan accepted 2026-10-20
   (`docs/superpowers/plans/2026-10-19-phase-1-back-office-and-catalog.md`). 11 slices S0-S10. **Done and merged:** S0
@@ -102,8 +102,7 @@ Nothing running. Lead branch `agent/lead-1201`, unpushed. Narrative: [journal/20
   `0010`, `0011`), `D:1607`, DESIGN-019 and two client checks say; the client refuses more, never less. Queued cleanup.
 - **From S7b1:** other screens' `import.meta.env.DEV` fixture gates stay (Phase 2); `SessionStore.catalogReads` optional;
   the hidden-tab pause proved in jsdom only. DESIGN-021 R1's name collision (BO-04 hint) is the owner's.
-- **Noted, not filed:** C1 §3.2's S5-5 line; stale "eleven" test titles; `item-editor.html`'s money facts;
-  `menu-availability.test.tsx:168`'s fixture; act warnings in `staff-credentials` and `item` tests.
+- **Noted, not filed:** C1 §3.2's S5-5 line; stale "eleven" test titles; `item-editor.html`'s money facts; act warnings.
 
 ## Questions waiting for the owner
 
@@ -117,9 +116,10 @@ Nothing here is decided. Detail is where each line points.
   menu), a Square-like dashboard drawn now and built once sales exist (Phase 4-5); **contract + build** — tax/service
   switches (FR-B1), idle 10 min POS / 60 min back office (FR-A2, A2b, AC-28; architect checks B-13 first).
 - **Open:** fixed idle values, or manager-settable within bounds (item 7 asked for a setting)? Which BO-03 extras
-  (bulk select, images, units, import)? **Push `agent/lead-1201`?**
-- **Square research** (read only, essentials-first list, BO-03 first): **blocked, Chrome extension not connected**;
-  account `app.squareup.com/dashboard` ("On The Grill"), owner signed in.
+  (bulk select, images, units, import: RESEARCH-square defers them)? **Push `agent/lead-1201`?**
+- **RESEARCH-square** (evidence `wt/evidence/RESEARCH-square/`; placement ruled 12-01): per-variant out of stock? guest
+  count and table timers? dashboard day-level only, or move hourly/item reporting into the MVP? **FR-B1 draft**
+  (`.agent/reviews/DRAFT-FR-B1-switches.md`): accept that tax off keeps the price (nett), approve its three wordings?
 - **DESIGN-023 F3:** does a browser offer to save a PIN or another's password typed on Staff (Add person, Reset PIN,
   Reset password)? Unverified; a headed Chrome/Firefox check, now possible on `development`; if a prompt appears, does
   the 2026-10-13 "does not fight the password manager" ruling extend?
@@ -142,9 +142,9 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Once Chrome connects:** explore Square read only; write `.agent/reviews/RESEARCH-square.md` (essentials first).
-2. **Write the quick follow-up tasks** (one small FE task, `touches: none`), and draft the contract wording (idle, switches,
-   responsive) with an architect consult on the idle limits; then a designer task (responsive, accent, BO-03, dashboard).
+1. **The owner answers RESEARCH-square's three questions and the FR-B1 draft;** then apply approved wording.
+2. **Write the quick follow-up task** (one small FE task, `touches: none`); draft idle and responsive wording (architect
+   consult on idle); the designer task (responsive, accent, BO-03 items 1-2, BO-08 switches, dashboard).
 3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square and the approved changes in it.
 4. **Small, between slices:** the code-point cleanup (now also `contracts/src/users.ts`); the frame focus
    (`OfficeApp.tsx`: Log out today, DESIGN-022/023 want the screen's create control); the dialog and name-check extraction.
