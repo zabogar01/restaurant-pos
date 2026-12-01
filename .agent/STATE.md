@@ -9,13 +9,13 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 
 ## Last updated
 
-2026-11-10: **all eleven Phase 1 slices merged** (S9 #180, S10 #181; lead #179). `development` at `de82604`, main
-checkout fast-forwarded; verify there 180 files / 6284 tests, e2e:all 152. Nothing running. Lead branch
-`agent/lead-1110b` (the gate report; #182 merged before it), unpushed. Narrative: [journal/2026-11-10.md](journal/2026-11-10.md).
+2026-12-01: **Phase 1 closed by the owner** on the gate report (#183). Six owner rulings recorded (DECISIONS
+2026-12-01: English, responsive, tax/service switches, idle 60 min / 10 min, Square as Phase 2 reference). `development`
+at `6bf52dc`. Nothing running. Lead branch `agent/lead-1201`, unpushed. Narrative: [journal/2026-11-10.md](journal/2026-11-10.md).
 
 ## Phase and gates
 
-- **Phase 1 (Back office and catalog, ROADMAP `:60-90`): built; the gate is next.** Plan accepted 2026-10-20
+- **Phase 1 (Back office and catalog, ROADMAP `:60-90`): CLOSED 2026-12-01** (`.agent/reviews/PHASE1-gate.md`). Plan accepted 2026-10-20
   (`docs/superpowers/plans/2026-10-19-phase-1-back-office-and-catalog.md`). 11 slices S0-S10. **Done and merged:** S0
   (#115: `0009`), S1a (#119: tables server, `0010`), S1b (#123: BO-05, the rail, the form pattern), S2a (#128: settings
   server, `0011`), S2b (#130: BO-08 settings), S3a (#134: tender methods, `0012`), S3b (#137: BO-08 methods), S4a (#140:
@@ -114,7 +114,8 @@ checkout fast-forwarded; verify there 180 files / 6284 tests, e2e:all 152. Nothi
 
 Nothing here is decided. Detail is where each line points.
 
-- **Push `agent/lead-1110b` (the gate report) and open its PR?** **Close Phase 1** on `.agent/reviews/PHASE1-gate.md`?
+- **Square research** (read only, essentials-first list): **blocked, Chrome extension not connected** (12-01). **Wording owed:**
+  FR-A2/A2b/AC-28 (idle 10/60 min, architect checks B-13), FR-B1 (switches), NFR-5 and DESIGN (responsive, accent).
 - **DESIGN-023 F3:** does a browser offer to save a PIN or another's password typed on Staff (Add person, Reset PIN,
   Reset password)? Unverified; a headed Chrome/Firefox check, now possible on `development`; if a prompt appears, does
   the 2026-10-13 "does not fight the password manager" ruling extend?
@@ -143,7 +144,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Phase 1 gate report written** (`.agent/reviews/PHASE1-gate.md`, recommends closing); the owner closes Phase 1, then
-   commission the Phase 2 plan (architect, as ARCH-017).
+1. **Square research** once Chrome connects; then the 2026-11-18 feedback follow-ups (out of stock wording, table header,
+   landing, modifier help) and the contract drafts above; then commission the Phase 2 plan with Square as its reference.
 2. **Small, between slices:** the code-point cleanup (now also `contracts/src/users.ts`); the frame focus
    (`OfficeApp.tsx`: Log out today, DESIGN-022/023 want the screen's create control); the dialog and name-check extraction.
