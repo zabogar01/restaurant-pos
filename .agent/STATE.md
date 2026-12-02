@@ -117,8 +117,8 @@ Nothing here is decided. Detail is where each line points.
   switches (FR-B1), idle 10 min POS / 60 min back office (FR-A2, A2b, AC-28; architect checks B-13 first).
 - **Open:** fixed idle values, or manager-settable within bounds (item 7 asked for a setting)? Which BO-03 extras
   (bulk select, images, units, import: RESEARCH-square defers them)? **Push `agent/lead-1201`?**
-- **Seats (RESEARCH-square Q2):** owner wrote "maybe put recommended guest seat for now"; lead reads a seat count per
-  table (BO-05, floor; FR-B2 wording; `0010` has none) and no table timers. Unconfirmed. **AC-36's phase:** Phase 2?
+- **FR-B2 seats + ROADMAP Phase 2 lines** (`.agent/reviews/DRAFT-FR-B2-seats.md`; seats ruled 12-02): approve? The owner
+  asked for a ROADMAP summary first (given 12-02). **PRD FR-B1 edit uncommitted** in the kit: owner's `ALLOW_CONTRACT=1`.
 - **DESIGN-023 F3:** does a browser offer to save a PIN or another's password typed on Staff (Add person, Reset PIN,
   Reset password)? Unverified; a headed Chrome/Firefox check, now possible on `development`; if a prompt appears, does
   the 2026-10-13 "does not fight the password manager" ruling extend?
@@ -141,7 +141,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **The owner confirms the seat-count reading** (then draft FR-B2 wording) and AC-36's ROADMAP phase.
+1. **The owner approves DRAFT-FR-B2-seats** (FR-B2, two Phase 2 bullets, AC-36) and commits the PRD FR-B1 edit.
 2. **Write the quick follow-up task** (one small FE task, `touches: none`); draft idle and responsive wording (architect
    consult on idle); the designer task (responsive, accent, BO-03 items 1-2, BO-08 switches, dashboard).
 3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square and the approved changes in it.
