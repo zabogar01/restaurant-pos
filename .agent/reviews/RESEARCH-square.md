@@ -263,6 +263,11 @@ accepted items 1-7's placement on 2026-12-01 (DECISIONS); items 8-10 come from s
 3. The **dashboard**: day-level figures only, as the contract allows today, or move hourly and item-level
    reporting into the MVP so that it can look like Square's (section 5)?
 
+**The owner's answers (2026-12-02):** 1, no (availability stays per item); 3, day-level figures only. On 2,
+the owner wrote "maybe put recommended guest seat for now", read by the lead as a seat count on each table rather
+than a guest count captured when a table opens, and table timers not now; that reading waits for the owner's
+confirmation and is not yet a ruling.
+
 ## Sources (Square help centre and release notes, read 2026-12-01)
 
 - [Take orders tableside with the restaurants mobile POS](https://squareup.com/help/us/en/article/8152-take-orders-tableside-with-square-for-restaurants-mobile-pos)

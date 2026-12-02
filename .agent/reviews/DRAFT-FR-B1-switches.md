@@ -1,7 +1,8 @@
 # Draft: tax and service-charge switches (FR-B1, money rules, one new AC)
 
-- **Author:** lead, 2026-12-01. **Status: draft, waiting for the owner.** Nothing here is in the contract
-  until the owner approves it; the lead then applies it exactly as approved.
+- **Author:** lead, 2026-12-01. **Status: approved by the owner 2026-12-02 and applied to `docs/PRD.md` exactly as
+  written** (DECISIONS 2026-12-02). Still owed: which ROADMAP phase lists AC-36 (lead's proposal: Phase 2, beside
+  "`SettingsVersion` captured when an order opens"), which is ROADMAP wording for the owner.
 - **Ruling it implements:** DECISIONS 2026-12-01, "Tax and service charge each get an on/off switch in
   Settings, besides the rate", and the same day's placement of RESEARCH-square item 3 ("drafted as FR-B1
   wording now").

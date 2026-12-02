@@ -9,8 +9,8 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 
 ## Last updated
 
-2026-12-01: **Phase 1 closed** (#183); 11-18 feedback sorted, seven rulings (DECISIONS 12-01). Square researched (dashboard
-and help pages, `.agent/reviews/RESEARCH-square.md`); FR-B1 switches drafted. `development` `6bf52dc`.
+2026-12-02: **FR-B1 switches approved and applied** (PRD FR-B1, §4, AC-36); per-variant 86 no; dashboard day-level only
+(DECISIONS 12-02). Square researched (`.agent/reviews/RESEARCH-square.md`). `development` `6bf52dc`.
 Nothing running. Lead branch `agent/lead-1201`, unpushed. Narrative: [journal/2026-12-01.md](journal/2026-12-01.md).
 
 ## Phase and gates
@@ -117,9 +117,8 @@ Nothing here is decided. Detail is where each line points.
   switches (FR-B1), idle 10 min POS / 60 min back office (FR-A2, A2b, AC-28; architect checks B-13 first).
 - **Open:** fixed idle values, or manager-settable within bounds (item 7 asked for a setting)? Which BO-03 extras
   (bulk select, images, units, import: RESEARCH-square defers them)? **Push `agent/lead-1201`?**
-- **RESEARCH-square** (evidence `wt/evidence/RESEARCH-square/`; placement ruled 12-01): per-variant out of stock? guest
-  count and table timers? dashboard day-level only, or move hourly/item reporting into the MVP? **FR-B1 draft**
-  (`.agent/reviews/DRAFT-FR-B1-switches.md`): accept that tax off keeps the price (nett), approve its three wordings?
+- **Seats (RESEARCH-square Q2):** owner wrote "maybe put recommended guest seat for now"; lead reads a seat count per
+  table (BO-05, floor; FR-B2 wording; `0010` has none) and no table timers. Unconfirmed. **AC-36's phase:** Phase 2?
 - **DESIGN-023 F3:** does a browser offer to save a PIN or another's password typed on Staff (Add person, Reset PIN,
   Reset password)? Unverified; a headed Chrome/Firefox check, now possible on `development`; if a prompt appears, does
   the 2026-10-13 "does not fight the password manager" ruling extend?
@@ -142,7 +141,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **The owner answers RESEARCH-square's three questions and the FR-B1 draft;** then apply approved wording.
+1. **The owner confirms the seat-count reading** (then draft FR-B2 wording) and AC-36's ROADMAP phase.
 2. **Write the quick follow-up task** (one small FE task, `touches: none`); draft idle and responsive wording (architect
    consult on idle); the designer task (responsive, accent, BO-03 items 1-2, BO-08 switches, dashboard).
 3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square and the approved changes in it.
