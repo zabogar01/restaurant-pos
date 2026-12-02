@@ -1,7 +1,7 @@
 # Draft: a recommended seat count per table (FR-B2), and two ROADMAP lines
 
-- **Author:** lead, 2026-12-02. **Status: draft, waiting for the owner.** Nothing here is in the contract until
-  the owner approves it.
+- **Author:** lead, 2026-12-02. **Status: approved by the owner 2026-12-02 (bound 1 to 20 accepted) and applied to
+  `docs/PRD.md` and `docs/ROADMAP.md` exactly as written** (DECISIONS 2026-12-02).
 - **Ruling it implements:** DECISIONS 2026-12-02, a recommended seat count per table, set in BO-05 and shown on the
   floor; no guest count when a table opens; no table timers for now.
 - **Today:** a table has a label and an active flag only. Migration `0010` says so on purpose: "There is no seat
