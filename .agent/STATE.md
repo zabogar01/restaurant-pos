@@ -117,8 +117,8 @@ Nothing here is decided. Detail is where each line points.
   switches (FR-B1), idle 10 min POS / 60 min back office (FR-A2, A2b, AC-28; architect checks B-13 first).
 - **Open:** fixed idle values, or manager-settable within bounds (item 7 asked for a setting)? Which BO-03 extras
   (bulk select, images, units, import: RESEARCH-square defers them)?
-- **Contract edits uncommitted in the kit** (approved 12-02: FR-B1, AC-36, FR-B2 seats, ROADMAP Phase 2): the owner commits
-  `docs/PRD.md` and `docs/ROADMAP.md` with `ALLOW_CONTRACT=1`, then the lead pushes to PR #184. **ROADMAP stale:** Phase 0 idle values; Phase 6 "AC-1-33".
+- **Contract edits committed** `8432e38` (owner, 12-09: FR-B1, AC-36, FR-B2 seats, ROADMAP Phase 2); push to PR #184 pending.
+  **ROADMAP stale:** Phase 0 idle values; Phase 6 "AC-1-33".
 - **DESIGN-023 F3:** does a browser offer to save a PIN or another's password typed on Staff (Add person, Reset PIN,
   Reset password)? Unverified; a headed Chrome/Firefox check, now possible on `development`; if a prompt appears, does
   the 2026-10-13 "does not fight the password manager" ruling extend?
