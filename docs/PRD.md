@@ -120,12 +120,17 @@ enums and do not acquire redundant booleans.
 All of section B lives in the back-office client. None of it ships to the POS.
 
 - **FR-B1** Settings hold currency, minor-unit precision, tax rate, service
-  charge rate, and the business details printed on receipts. This
+  charge rate, a switch that turns tax on or off, a switch that turns the
+  service charge on or off, and the business details printed on receipts. This
   installation's currency and minor-unit precision are fixed at IDR and 0; the
-  back office shows them and never offers to change them. Changes to tax
-  or service-charge rates create a new settings version and affect only
-  orders opened afterwards.
-- **FR-B2** Manage tables: create, edit, deactivate and reactivate.
+  back office shows them and never offers to change them. A rate is kept while
+  its switch is off, so that turning the switch on again restores it. Changes
+  to either rate or either switch create a new settings version and affect
+  only orders opened afterwards.
+- **FR-B2** Manage tables: create, edit, deactivate and reactivate. Each
+  table carries a recommended seat count, a whole number from 1 to 20, which
+  the POS floor shows on the table. It is guidance for seating guests only: it
+  never limits an order, and changing it does not affect an open order.
 - **FR-B3** Manage users: create, assign a role or the kitchen classification,
   set and reset PIN, set a manager's back-office username and password and
   reset the password, deactivate and reactivate. A username, once set, never
@@ -411,7 +416,11 @@ arithmetic reads the same at any precision.
   maximum acceptable cash amount. Discounts are 0–100%; a fixed discount is
   capped at the subtotal; no order may reach a negative total.
 
-Order of operations, with `r` = tax rate and `s` = service-charge rate:
+Order of operations, with `r` = tax rate and `s` = service-charge rate, each
+taken from the settings version the order captured when it opened. Where that
+version has tax switched off, `r` is 0 and the order shows no tax line; where it
+has the service charge switched off, `s` is 0 and the order shows no service
+charge line.
 
 1. `subtotal` = sum of non-voided line totals (tax-inclusive)
 2. `discount` = percentage or fixed amount, rounded half-up
@@ -558,6 +567,7 @@ the browser is the wrong place to prove it.
 | AC-33 | A failed kitchen ticket raises the emergency incident in **both** clients; a failed receipt appears at lower urgency in both | FR-E3, E6 |
 | AC-34 | A refund allocation to a tender type the order was not paid with is rejected; an allocation above its tender's effective contribution is accepted when the allocations sum to the order total; an allocation of zero is not stored | FR-H5 |
 | AC-35 | A manager signs in to the back office with a username and password; a PIN is refused there. Five consecutive wrong passwords for one username block that username for five minutes (a username that has no account is refused every time and is never blocked), surviving restart, without affecting any other username, PIN login or manager approval; a successful PIN login does not reset it. After a 30-minute idle timeout the same manager resumes with their password alone and finds their unsaved work; a different manager who signs in instead does not | FR-A2b, A5b |
+| AC-36 | A manager switches tax off in the back office: an order opened afterwards shows no tax line and its total is unchanged, while an order opened before keeps its tax line. A manager switches the service charge off: an order opened afterwards carries no service charge and its total is lower by that amount. Switching either back on restores the stored rate for orders opened afterwards *(integration tests)* | FR-B1, FR-M4 |
 
 ## 8. Out of scope for MVP
 
