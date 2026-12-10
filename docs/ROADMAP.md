@@ -97,6 +97,10 @@ The order model and the arithmetic, without the kitchen or the money.
 - Price snapshotting with a non-negative resolved-unit-price floor
   (FR-C2, D4)
 - `SettingsVersion` captured when an order opens (FR-B1)
+- Tax and service-charge switches, captured with the settings version
+  (FR-B1)
+- A recommended seat count on each table, set in the back office and shown
+  on the floor (FR-B2)
 - Server-side order persistence across restarts (FR-D6)
 - Totals: subtotal, discount, derived tax, service charge (FR-M4)
 - Monetary and rate bounds (FR-M5)
@@ -109,7 +113,7 @@ The order model and the arithmetic, without the kitchen or the money.
   and availability revalidated when a line is added (FR-C6, C7)
 
 **Demonstrable:** an order is built on screen and its total matches the
-worked example exactly. **AC-4, AC-8, AC-9, AC-10, AC-24, AC-26, AC-31** pass
+worked example exactly. **AC-4, AC-8, AC-9, AC-10, AC-24, AC-26, AC-31, AC-36** pass
 here, with AC-32's second sentence and AC-12's rejection of an unavailable
 item when a line is added.
 

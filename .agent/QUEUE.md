@@ -170,6 +170,12 @@ have Frost artifacts (DESIGN-009, complete and merged); what is left builds them
       2026-11-05. *(Done: **S8a**, users server, `0015`, #173; **S8b**, credentials, #174; both merged 2026-11-06.)* **S8c1** (BO-06 list, create, deactivate, reactivate, D1) — merged 2026-11-09 as #177; **S8c2** (moves, resets, own changes, D2, D3) — merged 2026-11-09 as #178 (S8 complete); **S9**
       (POS-03's actor group and Release) — merged 2026-11-10 as #180; **S10** (BO-01 from DESIGN-016) — merged
       2026-11-10 as #181 (all eleven slices merged). Then the **Phase 1 gate** (plan's Definition of Done) — not written.
+    - **Owner feedback 2026-11-18 (no IDs yet)** — before the Phase 2 plan, in this order: (a) quick FE task: "86" →
+      "out of stock", BO-03's header with its rows, land on Menu not the blank frame, BO-04 variants/modifiers help;
+      (b) Square research — done 2026-12-01 (dashboard and help pages), `RESEARCH-square.md`, three owner questions; (c) contract
+      drafts: idle 10/60 min (FR-A2, A2b, AC-28, architect consult on B-13), tax/service switches (FR-B1), responsive
+      (NFR-5); (d) designer: responsive both clients, new accent, BO-03 item library, dashboard (built Phase 4-5) —
+      DECISIONS 2026-12-01; journal 2026-12-01 — not written.
     - **M-6 announces its cooldowns once (no ID yet)** — DESIGN-016 N3 and review F4: `Reauth.tsx:371` and `:490` put
       the ticking wait in `role="status"`, so it is re-announced every second; port S10's announce-once element (one
       write on a new lock or account key, the visible timer not live). N1's close guard is built (`Reauth.tsx:89-92`) —

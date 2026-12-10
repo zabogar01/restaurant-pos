@@ -9,13 +9,15 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 
 ## Last updated
 
-2026-11-10: **all eleven Phase 1 slices merged** (S9 #180, S10 #181; lead #179). `development` at `de82604`, main
-checkout fast-forwarded; verify there 180 files / 6284 tests, e2e:all 152. Nothing running. Lead branch
-`agent/lead-1110b` (the gate report; #182 merged before it), unpushed. Narrative: [journal/2026-11-10.md](journal/2026-11-10.md).
+2026-12-02: **FR-B1 switches approved and applied** (PRD FR-B1, §4, AC-36); per-variant 86 no; dashboard day-level only
+(DECISIONS 12-02). Square researched (`.agent/reviews/RESEARCH-square.md`). `development` `6bf52dc`.
+Nothing running. Lead branch `agent/lead-1201`, PR #184 open (pushed 12-09, `.agent` only). Narrative: [journal/2026-12-01.md](journal/2026-12-01.md).
 
 ## Phase and gates
 
-- **Phase 1 (Back office and catalog, ROADMAP `:60-90`): built; the gate is next.** Plan accepted 2026-10-20
+- **Phase 2 (order capture): not planned.** Before its plan: the feedback follow-ups and the Square answers below; the plan
+  then takes Square as its reference (owner, 12-01). Entry conditions: ARCH-013 items 2-3, FR-M3/B-2, Pasal 8 (Q3).
+- **Phase 1: CLOSED 2026-12-01** (`.agent/reviews/PHASE1-gate.md`). Plan accepted 2026-10-20
   (`docs/superpowers/plans/2026-10-19-phase-1-back-office-and-catalog.md`). 11 slices S0-S10. **Done and merged:** S0
   (#115: `0009`), S1a (#119: tables server, `0010`), S1b (#123: BO-05, the rail, the form pattern), S2a (#128: settings
   server, `0011`), S2b (#130: BO-08 settings), S3a (#134: tender methods, `0012`), S3b (#137: BO-08 methods), S4a (#140:
@@ -28,25 +30,22 @@ checkout fast-forwarded; verify there 180 files / 6284 tests, e2e:all 152. Nothi
 - **Architecture:** eleven accepted ADRs (001-007, 009-012); ADR-008 deferred. **Owed, not drafted:** ROADMAP Phase 1
   users: role change (Q1c); tender: "reactivate" (OQ1).
 - **Built:** POS-01 to POS-07; BO-01, M-6, BO-03 to BO-08. **Frost designed:** all but BO-09, BO-10, 11.
-- **Implementation gate: OPEN since 2026-09-14**; nothing open in PRD §9. **Last verify:** `development` `de82604`,
-  verify 180 files / 6284 tests, e2e:all 152 (lead, 2026-11-10).
+- **Implementation gate: OPEN since 2026-09-14.** **Last verify:** `de82604` 180 files / 6284 tests, e2e:all 152 (11-10;
+  `6bf52dc` adds only `.agent/`).
 
 ## Integration branch
 
-- **`development`** at `de82604` on GitHub; the main checkout matches it. `main` and `development` are protected: PR
+- **`development`** at `6bf52dc` on GitHub; the main checkout matches it. `main` and `development` are protected: PR
   required, 0 approvals, admins too. Only the owner merges.
 - **At every `/lead` and after every merge:** `git fetch`, fast-forward the main checkout, then `npm ci` if the lockfile
   changed, `npm run db:migrate` if a migration landed, **before reporting or dispatching**. No lockfile change since 10-26.
 - **Dev `pos` is at `0015`**, matching `development` (checked 11-10: S9 and S10 added no migration or lockfile change).
 - **Guard hooks** current (`--check` 2026-11-05); no agents.yaml or `.githooks/` change since 2026-10-17.
-- **Lead work: `../restaurant-pos-kit` on `agent/lead-1110b`** (from `origin/development` at `0d42d54` after #182
-  merged; unpushed). **After a dependency merges, merge `origin/development` into
-  the lead branch before a dry run:** the kit reads `depends_on` from its own task files (S8c1, S8c2). New lead branches:
-  from `origin/development`, `git branch --unset-upstream`, `-u origin` on push.
+- **Lead work: `../restaurant-pos-kit` on `agent/lead-1201`** (from `6bf52dc`; PR #184). After a dependency merges, merge
+  `origin/development` into the lead branch before a dry run. New lead branches: from `origin/development`, `--unset-upstream`.
 - **Pushing needs the owner's word, every time** (LESSONS); `gh pr view <n> --json state` before any follow-up push.
-- **Task worktrees:** none live; S9's and S10's removed 11-10 with runs and local branches. Left behind:
-  `wt/evidence/PHASE1-S9`, `-S10` (screenshots), `runs/PHASE1-S7a`, `runs/DESIGN-021`, `-023`, `wt/evidence/DESIGN-021`,
-  `-023`; `wt/ARCH-021`, `wt/DESIGN-021` (the owner's). Not ours: `restaurant-pos-design`, `keen-chebyshev-ccf255`.
+- **Task worktrees:** none live. Left behind: `runs/PHASE1-S7a`, `runs/DESIGN-021`, `-023`, `wt/evidence/*`;
+  `wt/ARCH-021`, `wt/DESIGN-021` (the owner's). Not ours: `restaurant-pos-design`, `keen-chebyshev-ccf255`.
 
 ## Running tasks and agents
 
@@ -54,9 +53,8 @@ checkout fast-forwarded; verify there 180 files / 6284 tests, e2e:all 152. Nothi
   credentials in native uncontrolled inputs, emptied when a command answers; the own-password cooldown in the model,
   keyed to the manager, its deadline fixed on arrival. S8c2's decisions 2, 3, 5 (a blocked form is not dirty; a
   `DUPLICATE` on an unshown field is general; the warning is hidden on a blocked form) accepted by the lead.
-- **S9 and S10 as built:** POS-03's routed bar draws `ActorChip` with Release (the floor's look). BO-01: the content
-  pane is a `div` with `role="main"` only while framed, kept mounted (ADR-011 rule 22); the lock is announced once
-  through a ref-written status element. M-6: N1 built, N3/F4 not (queued).
+- **S9, S10 as built:** POS-03's bar has `ActorChip` with Release; BO-01's pane is a `div`, `role="main"` only while framed,
+  kept mounted (ADR-011 rule 22). M-6: N1 built, N3/F4 not (queued).
 - **Frontend tasks carry design rules:** BO-13 DESIGN-013's N1, N2, async focus; BO-12 DESIGN-014's C1, density. **Open
   ACs (stand-ins, server owes them):** FE-032 AC-11/14/18/25/34; FE-035 AC-8/9/18/21; FE-036 AC-3/10/11/18/21/22.
 
@@ -91,10 +89,7 @@ checkout fast-forwarded; verify there 180 files / 6284 tests, e2e:all 152. Nothi
 
 ## Live bugs and known defects
 
-- **Owner to see in a browser, then close:** POS-03's Release (#180); BO-01 (#181); BO-06 Staff (#177, #178); the served POS (#169-171: the menu, M-2, the preset picker, whose layout
-  of 40 entries, a 32-code-point name, the full-width Cancel and the gated entries was never measured); BO-03 (with 86),
-  BO-04, BO-07 (48-row overflow unmeasured), BO-08's methods; the Burger-tile fix (FE-021 `7268943`); POS-03 Add (L353);
-  DESIGN-021's and DESIGN-023's states in the gallery (`docs/design/visual-directions/index.html`).
+- **The owner has walked Phase 1** ("I've seen it all", 11-18); the feedback below replaces the open-look list.
 - **Money (ARCH-003, 9.6):** `closeOrder` takes any drafts; only Add keeps a card under the balance (B-5).
 - **Must not become a guarantee:** optional `OrderLine.itemId` (C4 §5); the in-memory refund and change walk; S7b3's
   optional `DiscountChange.shown` (its one caller always passes it); every POS store check is a stand-in (Phase 2).
@@ -107,25 +102,28 @@ checkout fast-forwarded; verify there 180 files / 6284 tests, e2e:all 152. Nothi
   `0010`, `0011`), `D:1607`, DESIGN-019 and two client checks say; the client refuses more, never less. Queued cleanup.
 - **From S7b1:** other screens' `import.meta.env.DEV` fixture gates stay (Phase 2); `SessionStore.catalogReads` optional;
   the hidden-tab pause proved in jsdom only. DESIGN-021 R1's name collision (BO-04 hint) is the owner's.
-- **Noted, not filed:** C1 §3.2's S5-5 line; stale "eleven" test titles; `item-editor.html`'s money facts;
-  `menu-availability.test.tsx:168`'s fixture; act warnings in `staff-credentials` and `item` tests.
+- **Noted, not filed:** C1 §3.2's S5-5 line; stale "eleven" test titles; `item-editor.html`'s money facts; act warnings.
 
 ## Questions waiting for the owner
 
 Nothing here is decided. Detail is where each line points.
 
-- **Push `agent/lead-1110b` (the gate report) and open its PR?** **Close Phase 1** on `.agent/reviews/PHASE1-gate.md`?
+- **Owner feedback 11-18** (Google Doc "POS System Feedback"; screenshots `wt/evidence/FEEDBACK-2026-11-18/`; journal
+  12-01). Lead's sorting, accepted in outline, no task written: **quick follow-ups** — "86" → "out of stock" (both
+  clients), BO-03's column header with its rows, land on Menu (or a setup checklist) not the blank frame, a help line
+  for variants/modifiers in BO-04; **designer first** — responsive layouts for both clients, a new accent replacing
+  Frost's blue, BO-03 as an item library after Square (flat table, search, category/status filters, row status, "…"
+  menu), a Square-like dashboard drawn now and built once sales exist (Phase 4-5); **contract + build** — tax/service
+  switches (FR-B1), idle 10 min POS / 60 min back office (FR-A2, A2b, AC-28; architect checks B-13 first).
+- **Open:** fixed idle values, or manager-settable within bounds (item 7 asked for a setting)? Which BO-03 extras
+  (bulk select, images, units, import: RESEARCH-square defers them)?
+- **Contract edits committed** `8432e38` (owner, 12-09: FR-B1, AC-36, FR-B2 seats, ROADMAP Phase 2); push to PR #184 pending.
+  **ROADMAP stale:** Phase 0 idle values; Phase 6 "AC-1-33".
 - **DESIGN-023 F3:** does a browser offer to save a PIN or another's password typed on Staff (Add person, Reset PIN,
   Reset password)? Unverified; a headed Chrome/Firefox check, now possible on `development`; if a prompt appears, does
   the 2026-10-13 "does not fight the password manager" ruling extend?
-- **Lead rulings since 10-30, yours to overturn** (each in its task file): DESIGN-021 R1 and round 2; ARCH-021's
-  acceptances; DESIGN-023 R1, R2 and round 2; S7b1 round 2; S7b2 R3 (two or more removed choices show the generic
-  *changed* sentence; a drawn plural is queued, QUEUE 8c); S7b3 rulings 1-6 (presets from the catalog store in both
-  modes, the decimal comma, the gated label) and round 2 (an approval binds the snapshot it displays); S8a rulings 1-8
-  (C3's three readings accepted, audit rollback by privilege) and the lead's commit of the builder's forced test edit; S8b
-  rulings 1-13 and R1; **the S8c split** and S8c1 rulings 1-21 (`/back-office/staff`, no placeholders, row-command
-  refusals as definite failures); S8c2 rulings 1-16 and decision 5 (the warning hidden on a blocked form); S9
-  rulings 1-7 (routed bar only, the floor's look); S10 rulings 1-8 (one `main` by role) and round 2 (mixed fields).
+- **Lead rulings since 10-30, yours to overturn**, each in its task file: DESIGN-021, -023; ARCH-021's acceptances;
+  S7b1 to S10 (S7b2 R3, S7b3 1-6 and round 2, S8a 1-8, S8b 1-13, the S8c split, S8c1 1-21, S8c2 1-16, S9 1-7, S10 1-8).
 - **ARCH-013, *For the owner*** (lead: yes to each): (1) FR-J3/AC-18/FR-A5 wording; (2) best-effort cancel reports;
   (3) no Cancel while verifying (replaces POS-03 Q6); (4) accept the approval-entry flood and the PIN timing leak
   for §3.2; (5) commission an inline-approval ADR. 2 and 3 are needed before Phase 2.
@@ -143,7 +141,9 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Phase 1 gate report written** (`.agent/reviews/PHASE1-gate.md`, recommends closing); the owner closes Phase 1, then
-   commission the Phase 2 plan (architect, as ARCH-017).
-2. **Small, between slices:** the code-point cleanup (now also `contracts/src/users.ts`); the frame focus
+1. **The owner commits the contract edits;** then draft idle wording (FR-A2, A2b, AC-28, ROADMAP Phase 0; architect on B-13).
+2. **Write the quick follow-up task** (one small FE task, `touches: none`); draft idle and responsive wording (architect
+   consult on idle); the designer task (responsive, accent, BO-03 items 1-2, BO-08 switches, dashboard).
+3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square and the approved changes in it.
+4. **Small, between slices:** the code-point cleanup (now also `contracts/src/users.ts`); the frame focus
    (`OfficeApp.tsx`: Log out today, DESIGN-022/023 want the screen's create control); the dialog and name-check extraction.
