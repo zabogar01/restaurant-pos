@@ -10,8 +10,8 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 ## Last updated
 
 2026-12-02: **FR-B1 switches approved and applied** (PRD FR-B1, §4, AC-36); per-variant 86 no; dashboard day-level only
-(DECISIONS 12-02). Square researched (`.agent/reviews/RESEARCH-square.md`). `development` `6bf52dc`.
-Nothing running. Lead branch `agent/lead-1201`, PR #184 open (pushed 12-09, `.agent` only). Narrative: [journal/2026-12-01.md](journal/2026-12-01.md).
+(DECISIONS 12-02). Square researched (`.agent/reviews/RESEARCH-square.md`). `development` `b18605d` (PR #184 merged 12-10: FR-B1, AC-36, FR-B2 seats).
+Nothing running. Lead branch `agent/lead-1210`, unpushed. Narrative: [journal/2026-12-01.md](journal/2026-12-01.md).
 
 ## Phase and gates
 
@@ -41,7 +41,7 @@ Nothing running. Lead branch `agent/lead-1201`, PR #184 open (pushed 12-09, `.ag
   changed, `npm run db:migrate` if a migration landed, **before reporting or dispatching**. No lockfile change since 10-26.
 - **Dev `pos` is at `0015`**, matching `development` (checked 11-10: S9 and S10 added no migration or lockfile change).
 - **Guard hooks** current (`--check` 2026-11-05); no agents.yaml or `.githooks/` change since 2026-10-17.
-- **Lead work: `../restaurant-pos-kit` on `agent/lead-1201`** (from `6bf52dc`; PR #184). After a dependency merges, merge
+- **Lead work: `../restaurant-pos-kit` on `agent/lead-1210`** (from `b18605d`; unpushed). After a dependency merges, merge
   `origin/development` into the lead branch before a dry run. New lead branches: from `origin/development`, `--unset-upstream`.
 - **Pushing needs the owner's word, every time** (LESSONS); `gh pr view <n> --json state` before any follow-up push.
 - **Task worktrees:** none live. Left behind: `runs/PHASE1-S7a`, `runs/DESIGN-021`, `-023`, `wt/evidence/*`;
@@ -117,8 +117,8 @@ Nothing here is decided. Detail is where each line points.
   switches (FR-B1), idle 10 min POS / 60 min back office (FR-A2, A2b, AC-28; architect checks B-13 first).
 - **Open:** fixed idle values, or manager-settable within bounds (item 7 asked for a setting)? Which BO-03 extras
   (bulk select, images, units, import: RESEARCH-square defers them)?
-- **Contract edits committed** `8432e38` (owner, 12-09: FR-B1, AC-36, FR-B2 seats, ROADMAP Phase 2); push to PR #184 pending.
-  **ROADMAP stale:** Phase 0 idle values; Phase 6 "AC-1-33".
+- **Idle contract committed** `809f81f` (owner 12-11: FR-A2, A2b, B1, J3, AC-20, AC-28, AC-35, AC-37, ROADMAP 0/2/6).
+  Push to a PR pending. Later idea, not filed: idle "sync" to signed-in POS sessions.
 - **DESIGN-023 F3:** does a browser offer to save a PIN or another's password typed on Staff (Add person, Reset PIN,
   Reset password)? Unverified; a headed Chrome/Firefox check, now possible on `development`; if a prompt appears, does
   the 2026-10-13 "does not fight the password manager" ruling extend?
@@ -141,7 +141,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **The owner commits the contract edits;** then draft idle wording (FR-A2, A2b, AC-28, ROADMAP Phase 0; architect on B-13).
+1. **Push `agent/lead-1210` and open its PR** (owner's word); then the quick FE task and the designer task.
 2. **Write the quick follow-up task** (one small FE task, `touches: none`); draft idle and responsive wording (architect
    consult on idle); the designer task (responsive, accent, BO-03 items 1-2, BO-08 switches, dashboard).
 3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square and the approved changes in it.
