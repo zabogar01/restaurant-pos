@@ -1,40 +1,33 @@
-# Draft: idle limits of 10 minutes at the POS and 60 minutes at the back office
+# Draft: idle limits as a manager setting (POS default 10 minutes, back office default 60 minutes)
 
-- **Author:** lead, 2026-12-10. **Status: draft, waiting for the owner. The architect's check (B-13 and the ADR reasoning below) is proposed as part of the Phase 2 plan.**
-- **Ruling it implements:** DECISIONS 2026-12-01, "Idle limits change: back office 60 minutes (was 30, FR-A2b), POS
-  10 minutes (was 90 seconds, FR-A2)".
-- **Also fixes:** ROADMAP Phase 6 still reads "AC-1 through AC-33"; the PRD now runs to AC-36.
+- **Author:** lead, 2026-12-10; **revised 2026-12-11** after the owner's answers.
+- **Status: round 2, waiting for the owner.** Round 1 drafted fixed values. On 2026-12-11 the owner accepted the
+  attribution cost, asked for a manager setting instead of fixed values, and approved the wordings a setting does not
+  change (DECISIONS 2026-12-11). Sections 1, 2, 4, 6, 8, 9 and 10 below are new or redrafted; sections 3, 5 and 7 are
+  approved and only wait to be applied with the rest.
+- **Rulings it implements:** DECISIONS 2026-12-01 (10 minutes at the POS, 60 at the back office) and 2026-12-11
+  (a manager setting; the B-13 cost accepted).
+- **Architecture:** the architect's check moves into the Phase 2 plan. A setting makes it larger than in round 1: the
+  idle limit stops being a constant in the server's session policy and is read from the database (see the end).
 
-## What the change costs (read this first)
+## What a setting adds (read this first)
 
-**The POS limit protects attribution, not only privacy.** The POS is a shared till. A cashier who walks away without
-pressing Release leaves the till signed in under their name. Whoever takes the till next acts as that cashier until the
-session idles out, and the audit trail names the first cashier for everything done in that window. B-13 ("Every audited
-action records a specific, identified actor") is still met in form, since every record names a person, but the person
-it names can be the wrong one. At 90 seconds that window was short; at 10 minutes it covers a busy stretch of service.
-
-What still holds at 10 minutes:
-
-1. **Manager approval is unaffected.** Every void, refund or discount that needs a manager asks for the manager's
-   PIN at that moment and authorises that one action only (B-14). A cashier left signed in never lends anyone manager
-   authority.
-2. **Release is one tap from every POS screen**, and a released till asks for a PIN before anything else.
-3. **The back-office change carries no comparable risk.** The back office is a desk, signed in with a password, and its
-   eight-hour absolute lifetime is unchanged.
-
-What the owner accepts by approving this: in the worst case, up to ten minutes of ordinary cashier work (opening
-orders, adding items, taking payment) is recorded under the cashier who walked away. If that is not acceptable, the
-choices are a shorter POS limit (for example 3 or 5 minutes), or keeping 10 minutes and asking for a PIN again at every
-payment; the second is a larger change and is not drafted here.
-
-**Fixed values, or a setting?** The owner's original request (Square research item 7) asked for a setting; the
-2026-12-01 answer gave two fixed values. This draft writes them as fixed. A manager-settable limit within bounds would
-add two fields to Settings (FR-B1), a settings version for them, and a bound for each limit; it is a bigger change and
-is drafted only if the owner asks for it.
+1. **Two limits, each with a default and a bound.** The POS limit is a whole number of minutes from 1 to 30, default 10.
+   The back-office limit is a whole number of minutes from 15 to 120, default 60. The back office keeps its eight-hour
+   absolute lifetime, which is not a setting. The bounds are the lead's proposal (question 1).
+2. **A change applies to sessions signed in afterwards.** A session already signed in keeps the limit it started with,
+   the same way an order keeps the settings version it opened with. Nobody is signed out mid-task because a manager
+   shortened the limit, and nobody gains a longer session they did not sign in under. The alternative, applying a change
+   to every session at once, is simpler to build but can end a cashier's session the moment a manager saves
+   (question 2).
+3. **The change is audited.** Lengthening the POS limit widens the attribution window the owner accepted on
+   2026-12-11, up to 30 minutes at the top of the bound. The proposal records every change in the audit log, naming the
+   manager and the old and new values, as user changes already are (FR-J3). Without it, the audit trail cannot say who
+   set the till to 30 minutes (question 3).
 
 ## Proposed replacement wording
 
-### 1. FR-A2 (PRD §3.A)
+### 1. FR-A2 (PRD §3.A) — redrafted
 
 **Today:**
 
@@ -46,9 +39,11 @@ is drafted only if the owner asks for it.
 
 > - **FR-A2** On the POS client, cashiers and managers authenticate by PIN. A
 >   correct PIN identifies the staff member and establishes a server-side actor
->   context that expires after 10 minutes of inactivity or on explicit release.
+>   context that expires after the POS idle limit passes without activity, or on
+>   explicit release. The POS idle limit is a setting (FR-B1), 10 minutes unless
+>   a manager changes it.
 
-### 2. FR-A2b (PRD §3.A), first sentence only
+### 2. FR-A2b (PRD §3.A), first sentence only — redrafted
 
 **Today:**
 
@@ -59,24 +54,17 @@ is drafted only if the owner asks for it.
 **Proposed:**
 
 > - **FR-A2b** On the back-office client, managers sign in with a username and a
->   password into a conventional session with a 60-minute idle timeout, an
+>   password into a conventional session with an idle timeout set by the
+>   back-office idle limit (FR-B1, 60 minutes unless a manager changes it), an
 >   eight-hour absolute lifetime, and explicit logout.
 
 The rest of FR-A2b is unchanged.
 
-### 3. AC-20 (PRD §7)
-
-**Today:**
-
-> | AC-20 | A tender draft survives 90-second actor-session expiry in the same tab and requires re-authentication at close | FR-G9 |
-
-**Proposed:**
+### 3. AC-20 (PRD §7) — approved 2026-12-11
 
 > | AC-20 | A tender draft survives actor-session idle expiry in the same tab and requires re-authentication at close | FR-G9 |
 
-The number is dropped rather than changed, so that AC-20 follows FR-A2 without repeating it.
-
-### 4. AC-28 (PRD §7)
+### 4. AC-28 (PRD §7) — redrafted
 
 **Today:**
 
@@ -84,54 +72,89 @@ The number is dropped rather than changed, so that AC-20 follows FR-A2 without r
 
 **Proposed:**
 
-> | AC-28 | A POS actor context expires after 10 minutes idle; a back-office session survives 60 minutes idle and expires at 8 hours absolute. Background polling does not extend either | FR-A2, A2b |
+> | AC-28 | With the default limits, a POS actor context expires after 10 minutes idle; a back-office session survives 60 minutes idle and expires at 8 hours absolute. Background polling does not extend either | FR-A2, A2b |
 
-### 5. ROADMAP Phase 0, the session bullet
-
-Phase 0 is finished and built the 90-second and 30-minute limits. The bullet keeps saying what Phase 0 delivered, and
-the change is listed where it will be built.
-
-**Today:**
-
-> - Two session types with their own cookies and timeout policies: POS 90-second
->   idle, back office 30-minute idle and 8-hour absolute (FR-A2, A2b)
-
-**Proposed:**
+### 5. ROADMAP Phase 0, the session bullet — approved 2026-12-11
 
 > - Two session types with their own cookies and timeout policies (FR-A2, A2b);
 >   Phase 0 built them at POS 90-second idle and back office 30-minute idle and
 >   8-hour absolute, changed in Phase 2
 
-### 6. ROADMAP Phase 2, a new bullet
+### 6. ROADMAP Phase 2, a new bullet — redrafted
 
-**Proposed**, beside the two bullets added on 2026-12-02:
+> - Idle limits as a manager setting, defaults 10 minutes at the POS and 60 minutes at the back office (FR-A2, A2b, B1, AC-28, AC-37)
 
-> - Idle limits of 10 minutes at the POS and 60 minutes at the back office (FR-A2, A2b, AC-28)
+### 7. ROADMAP Phase 6, the acceptance pass — approved 2026-12-11, range moved to AC-37
 
-### 7. ROADMAP Phase 6, the acceptance pass
+> - Full acceptance pass, AC-1 through AC-37
 
-**Today:**
+### 8. FR-B1 (PRD §3.B) — new
 
-> - Full acceptance pass, AC-1 through AC-33
+**Today** (as merged on 2026-12-10):
+
+> - **FR-B1** Settings hold currency, minor-unit precision, tax rate, service
+>   charge rate, a switch that turns tax on or off, a switch that turns the
+>   service charge on or off, and the business details printed on receipts. This
+>   installation's currency and minor-unit precision are fixed at IDR and 0; the
+>   back office shows them and never offers to change them. A rate is kept while
+>   its switch is off, so that turning the switch on again restores it. Changes
+>   to either rate or either switch create a new settings version and affect
+>   only orders opened afterwards.
+
+**Proposed** (the last sentence is new):
+
+> - **FR-B1** Settings hold currency, minor-unit precision, tax rate, service
+>   charge rate, a switch that turns tax on or off, a switch that turns the
+>   service charge on or off, and the business details printed on receipts. This
+>   installation's currency and minor-unit precision are fixed at IDR and 0; the
+>   back office shows them and never offers to change them. A rate is kept while
+>   its switch is off, so that turning the switch on again restores it. Changes
+>   to either rate or either switch create a new settings version and affect
+>   only orders opened afterwards. Settings also hold the two idle limits: the
+>   POS idle limit, a whole number of minutes from 1 to 30, and the back-office
+>   idle limit, a whole number of minutes from 15 to 120. A change to either
+>   affects only sessions signed in afterwards.
+
+### 9. FR-J3 (PRD §3.J) — new clause
+
+**Today** (the clause it follows):
+
+> back-office reprint of a kitchen ticket (naming the actor, the order, and
+> the round reprinted), a back-office change to a user's status, role or
+> credentials (naming the acting manager and the user, and never a PIN or
+> password), and every manager-approval outcome.
 
 **Proposed:**
 
-> - Full acceptance pass, AC-1 through AC-36
+> back-office reprint of a kitchen ticket (naming the actor, the order, and
+> the round reprinted), a back-office change to a user's status, role or
+> credentials (naming the acting manager and the user, and never a PIN or
+> password), a back-office change to either idle limit (naming the acting
+> manager and the old and new values), and every manager-approval outcome.
+
+### 10. A new acceptance criterion (PRD §7, after AC-36)
+
+> | AC-37 | A manager sets the POS idle limit to 5 minutes: a POS session signed in afterwards expires after 5 minutes idle, while one signed in before keeps 10. A value outside 1 to 30 minutes for the POS, or 15 to 120 minutes for the back office, is refused. Each change is audited with the manager and the old and new values *(integration tests)* | FR-A2, A2b, B1, J3 |
 
 ## What else changes once approved (not contract text)
 
-- **Server:** one policy constant (`apps/server/src/domain/session.ts:12-13`, `idleSeconds` 90 and 1800 become 600 and
-  3600) and the tests that assert the old values. Clients hold no literal idle limit (ADR-011), so they follow.
-- **Architecture:** `docs/ARCHITECTURE.md` states 90 seconds and 30 minutes (`:451`, `:562-564`), and two accepted ADRs
-  use the 90 seconds in their reasoning: ADR-009 (`:251`, "A POS session lasts 90 seconds and a reset is rare") and
-  ADR-011 (`:220`, `:715`, "an unreleased POS session dies within 90 seconds"). Accepted ADRs are never edited; the
-  architect says whether the reasoning still holds at 10 minutes and how the documents record the change.
-- **Design:** SITEMAP (`:109`, `:258`) and SCREEN-INVENTORY (`:114`, `:599`, `:665`, `:1254`, `:1346`) state the old
-  values, and POS-01's idle countdown was drawn for 90 seconds. The designer updates them in the coming design task.
+- **Server:** today the limits are constants (`apps/server/src/domain/session.ts:12-13`, 90 and 1800 seconds). They
+  move into settings with a migration, the session row keeps the limit it was signed in under, the settings routes and
+  contracts carry the two values with their bounds, and the change writes an audit entry. Clients hold no literal idle
+  limit (ADR-011): the server already sends `idleSeconds`, so the clients follow.
+- **Architecture:** `docs/ARCHITECTURE.md` states the old values (`:451`, `:562-564`). ADR-011 says `idleSeconds` "comes
+  from the server's session policy and from nowhere else" (`:408`); a setting keeps it on the server but changes where
+  the server reads it. ADR-009 (`:251`) and ADR-011 (`:220`, `:715`) use the 90 seconds in their reasoning. Accepted ADRs
+  are never edited; the architect says whether that reasoning holds at up to 30 minutes and how the documents record
+  the change, in the Phase 2 plan.
+- **Design:** BO-08 gains the two limits beside the tax and service-charge switches, with their bounds. SITEMAP
+  (`:109`, `:258`) and SCREEN-INVENTORY (`:114`, `:599`, `:665`, `:1254`, `:1346`) state the old values, and POS-01's idle
+  countdown was drawn for 90 seconds. The designer covers both in the coming design task.
 
 ## Questions for the owner
 
-1. Do you accept the attribution cost above: a till left signed in records up to ten minutes of cashier work under the
-   cashier who walked away?
-2. Fixed values as drafted, or a manager setting within bounds?
-3. Approve the seven wordings as written, or say what to change?
+1. Bounds: POS 1 to 30 minutes, back office 15 to 120 minutes. Keep, or name others?
+2. A change applies to sessions signed in afterwards, not to sessions already signed in. Agree?
+3. Audit every change to either limit (section 9)? Recommended, because a longer POS limit widens the window you
+   accepted.
+4. Approve the redrafted wordings (sections 1, 2, 4, 6, 8, 9, 10), or say what to change?
