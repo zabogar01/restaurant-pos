@@ -67,9 +67,12 @@ enums and do not acquire redundant booleans.
   is deferred beyond the MVP.
 - **FR-A2** On the POS client, cashiers and managers authenticate by PIN. A
   correct PIN identifies the staff member and establishes a server-side actor
-  context that expires after 90 seconds of inactivity or on explicit release.
+  context that expires after the POS idle limit passes without activity, or on
+  explicit release. The POS idle limit is a setting (FR-B1), 10 minutes unless
+  a manager changes it.
 - **FR-A2b** On the back-office client, managers sign in with a username and a
-  password into a conventional session with a 30-minute idle timeout, an
+  password into a conventional session with an idle timeout set by the
+  back-office idle limit (FR-B1, 60 minutes unless a manager changes it), an
   eight-hour absolute lifetime, and explicit logout. A PIN is never accepted at
   the back office. After an idle timeout the same manager re-authenticates with
   their password, and unsaved form state is preserved behind that
@@ -126,7 +129,10 @@ All of section B lives in the back-office client. None of it ships to the POS.
   back office shows them and never offers to change them. A rate is kept while
   its switch is off, so that turning the switch on again restores it. Changes
   to either rate or either switch create a new settings version and affect
-  only orders opened afterwards.
+  only orders opened afterwards. Settings also hold the two idle limits: the
+  POS idle limit, a whole number of minutes from 1 to 30, and the back-office
+  idle limit, a whole number of minutes from 15 to 120. A change to either
+  affects only sessions signed in afterwards.
 - **FR-B2** Manage tables: create, edit, deactivate and reactivate. Each
   table carries a recommended seat count, a whole number from 1 to 20, which
   the POS floor shows on the table. It is guidance for seating guests only: it
@@ -370,7 +376,8 @@ back-office client.
   back-office reprint of a kitchen ticket (naming the actor, the order, and
   the round reprinted), a back-office change to a user's status, role or
   credentials (naming the acting manager and the user, and never a PIN or
-  password), and every manager-approval outcome. A
+  password), a back-office change to either idle limit (naming the acting
+  manager and the old and new values), and every manager-approval outcome. A
   successful approved action creates **one combined entry** naming actor and
   approver. A failed or cancelled approval creates one entry naming the
   initiating actor with approver null. A refund that is approved and then
@@ -551,7 +558,7 @@ the browser is the wrong place to prove it.
 | AC-17 | Editing a menu price or a preset value after an order was taken changes neither that order's total nor the closed day's report; a deactivated preset stays readable on orders carrying it *(integration tests)* | FR-D4, F4, F5 |
 | AC-18 | The audit log contains one combined entry per successful approved action naming actor and approver; one entry per failed or cancelled approval naming actor with approver null; one entry per approved refund that the server refuses, naming actor and approver, with outcome `REFUSED`, the refusal code and no amounts; and entries for whole-order void, fired-line void, discount apply/replace/remove, and refund. Unauthenticated PIN failures and throttle cooldowns appear only in security telemetry. Neither store contains a PIN value in any form *(integration, permission, and log-scan tests)* | FR-J3, J4 |
 | AC-19 | Five failed PIN verifications in a class cause a five-minute cooldown for that class only, surviving restart; a successful cashier login does not reset the manager-approval counter; clearing `ClientInstance` does not reset either | FR-A5, A7 |
-| AC-20 | A tender draft survives 90-second actor-session expiry in the same tab and requires re-authentication at close | FR-G9 |
+| AC-20 | A tender draft survives actor-session idle expiry in the same tab and requires re-authentication at close | FR-G9 |
 | AC-21 | While a tender draft is active, its tab disables add-line, discount change, fire, void, and competing settlement | FR-G12 |
 | AC-22 | A fired-line void creates exactly one cancellation ticket containing only the cancelled work, visually distinct from a work ticket | FR-H4, B-16 |
 | AC-23 | A kitchen print failure appears as an emergency incident while a receipt failure appears at lower urgency; they are never presented identically | FR-E3, E6 |
@@ -559,15 +566,16 @@ the browser is the wrong place to prove it.
 | AC-25 | A 20.00 cash / 4.41 change sale defaults to a 15.59 cash `RefundTender` allocation, not 20.00 | FR-H5 |
 | AC-26 | A negative variant delta snapshots a resolved unit price of zero rather than a negative value | FR-C2, D4 |
 | AC-27 | A POS session is rejected on a back-office route and a back-office session is rejected on a POS route, regardless of role. A manager holding an active back-office session must still enter a PIN for an inline POS approval | FR-A2c, A6 |
-| AC-28 | A POS actor context expires after 90 seconds idle; a back-office session survives 30 minutes idle and expires at 8 hours absolute. Background polling does not extend either | FR-A2, A2b |
+| AC-28 | With the default limits, a POS actor context expires after 10 minutes idle; a back-office session survives 60 minutes idle and expires at 8 hours absolute. Background polling does not extend either | FR-A2, A2b |
 | AC-29 | While a `CheckoutLease` is active, a back-office 86 affecting that leased quick-sale order is rejected and names the order; add-line, discount change, fire, and void are blocked; reads still succeed | FR-G13 |
 | AC-30 | A lease survives application restart with its remaining wall-clock time rather than a fresh interval, and expires within five minutes of the client ceasing to renew. Manager takeover is audited and the displaced client's close is rejected | FR-G14, J3 |
 | AC-31 | A POS command built on a stale catalog version is rejected with `CATALOG_CHANGED` and no line is added at the stale price | FR-C7 |
 | AC-32 | Deactivating a user in the back office invalidates that user's sessions, POS and back office, on their next authenticated request. Deactivating a table holding an open order is rejected | FR-B3, C8 |
 | AC-33 | A failed kitchen ticket raises the emergency incident in **both** clients; a failed receipt appears at lower urgency in both | FR-E3, E6 |
 | AC-34 | A refund allocation to a tender type the order was not paid with is rejected; an allocation above its tender's effective contribution is accepted when the allocations sum to the order total; an allocation of zero is not stored | FR-H5 |
-| AC-35 | A manager signs in to the back office with a username and password; a PIN is refused there. Five consecutive wrong passwords for one username block that username for five minutes (a username that has no account is refused every time and is never blocked), surviving restart, without affecting any other username, PIN login or manager approval; a successful PIN login does not reset it. After a 30-minute idle timeout the same manager resumes with their password alone and finds their unsaved work; a different manager who signs in instead does not | FR-A2b, A5b |
+| AC-35 | A manager signs in to the back office with a username and password; a PIN is refused there. Five consecutive wrong passwords for one username block that username for five minutes (a username that has no account is refused every time and is never blocked), surviving restart, without affecting any other username, PIN login or manager approval; a successful PIN login does not reset it. After an idle timeout the same manager resumes with their password alone and finds their unsaved work; a different manager who signs in instead does not | FR-A2b, A5b |
 | AC-36 | A manager switches tax off in the back office: an order opened afterwards shows no tax line and its total is unchanged, while an order opened before keeps its tax line. A manager switches the service charge off: an order opened afterwards carries no service charge and its total is lower by that amount. Switching either back on restores the stored rate for orders opened afterwards *(integration tests)* | FR-B1, FR-M4 |
+| AC-37 | A manager sets the POS idle limit to 5 minutes: a POS session signed in afterwards expires after 5 minutes idle, while one signed in before keeps 10. A value outside 1 to 30 minutes for the POS, or 15 to 120 minutes for the back office, is refused. Each change is audited with the manager and the old and new values *(integration tests)* | FR-A2, A2b, B1, J3 |
 
 ## 8. Out of scope for MVP
 
