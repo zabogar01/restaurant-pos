@@ -11,7 +11,7 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 
 2026-12-02: **FR-B1 switches approved and applied** (PRD FR-B1, §4, AC-36); per-variant 86 no; dashboard day-level only
 (DECISIONS 12-02). Square researched (`.agent/reviews/RESEARCH-square.md`). `development` `b18605d` (PR #184 merged 12-10: FR-B1, AC-36, FR-B2 seats).
-Nothing running. Lead branch `agent/lead-1210`, unpushed. Narrative: [journal/2026-12-01.md](journal/2026-12-01.md).
+Nothing running. Lead branch `agent/lead-1210`, PR #185 open. Narrative: [journal/2026-12-01.md](journal/2026-12-01.md).
 
 ## Phase and gates
 
@@ -41,7 +41,7 @@ Nothing running. Lead branch `agent/lead-1210`, unpushed. Narrative: [journal/20
   changed, `npm run db:migrate` if a migration landed, **before reporting or dispatching**. No lockfile change since 10-26.
 - **Dev `pos` is at `0015`**, matching `development` (checked 11-10: S9 and S10 added no migration or lockfile change).
 - **Guard hooks** current (`--check` 2026-11-05); no agents.yaml or `.githooks/` change since 2026-10-17.
-- **Lead work: `../restaurant-pos-kit` on `agent/lead-1210`** (from `b18605d`; unpushed). After a dependency merges, merge
+- **Lead work: `../restaurant-pos-kit` on `agent/lead-1210`** (from `b18605d`; PR #185). After a dependency merges, merge
   `origin/development` into the lead branch before a dry run. New lead branches: from `origin/development`, `--unset-upstream`.
 - **Pushing needs the owner's word, every time** (LESSONS); `gh pr view <n> --json state` before any follow-up push.
 - **Task worktrees:** none live. Left behind: `runs/PHASE1-S7a`, `runs/DESIGN-021`, `-023`, `wt/evidence/*`;
@@ -118,7 +118,7 @@ Nothing here is decided. Detail is where each line points.
 - **Open:** fixed idle values, or manager-settable within bounds (item 7 asked for a setting)? Which BO-03 extras
   (bulk select, images, units, import: RESEARCH-square defers them)?
 - **Idle contract committed** `809f81f` (owner 12-11: FR-A2, A2b, B1, J3, AC-20, AC-28, AC-35, AC-37, ROADMAP 0/2/6).
-  Push to a PR pending. Later idea, not filed: idle "sync" to signed-in POS sessions.
+  PR #185 open. Later idea, not filed: idle "sync" to signed-in POS sessions.
 - **DESIGN-023 F3:** does a browser offer to save a PIN or another's password typed on Staff (Add person, Reset PIN,
   Reset password)? Unverified; a headed Chrome/Firefox check, now possible on `development`; if a prompt appears, does
   the 2026-10-13 "does not fight the password manager" ruling extend?
@@ -141,7 +141,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Push `agent/lead-1210` and open its PR** (owner's word); then the quick FE task and the designer task.
+1. **Owner merges PR #185**; then the quick FE task and the designer task (BO-08 switches and idle limits).
 2. **Write the quick follow-up task** (one small FE task, `touches: none`); draft idle and responsive wording (architect
    consult on idle); the designer task (responsive, accent, BO-03 items 1-2, BO-08 switches, dashboard).
 3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square and the approved changes in it.
