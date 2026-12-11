@@ -117,8 +117,8 @@ Nothing here is decided. Detail is where each line points.
   switches (FR-B1), idle 10 min POS / 60 min back office (FR-A2, A2b, AC-28; architect checks B-13 first).
 - **Open:** fixed idle values, or manager-settable within bounds (item 7 asked for a setting)? Which BO-03 extras
   (bulk select, images, units, import: RESEARCH-square defers them)?
-- **Idle draft round 2** (`.agent/reviews/DRAFT-idle-limits.md`, 12-11): idle limits become a manager setting (DECISIONS
-  12-11). Asks bounds (POS 1-30, BO 15-120 min), sessions-after timing, audit, approve. Architect inside Phase 2 plan.
+- **Contract edits uncommitted in the kit** (idle round 2 approved 12-11: FR-A2, A2b, B1, J3, AC-20, AC-28, AC-35, AC-37,
+  ROADMAP 0/2/6): owner commits with `ALLOW_CONTRACT=1`. Later idea, not filed: idle "sync" to signed-in POS sessions.
 - **DESIGN-023 F3:** does a browser offer to save a PIN or another's password typed on Staff (Add person, Reset PIN,
   Reset password)? Unverified; a headed Chrome/Firefox check, now possible on `development`; if a prompt appears, does
   the 2026-10-13 "does not fight the password manager" ruling extend?
@@ -141,7 +141,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Owner rules on idle round 2** (4 questions); lead applies it, owner commits with `ALLOW_CONTRACT=1`.
+1. **Owner commits the idle contract edits**; then the quick FE task and the designer task (adds BO-08 idle limits).
 2. **Write the quick follow-up task** (one small FE task, `touches: none`); draft idle and responsive wording (architect
    consult on idle); the designer task (responsive, accent, BO-03 items 1-2, BO-08 switches, dashboard).
 3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square and the approved changes in it.

@@ -1,7 +1,9 @@
 # Draft: idle limits as a manager setting (POS default 10 minutes, back office default 60 minutes)
 
 - **Author:** lead, 2026-12-10; **revised 2026-12-11** after the owner's answers.
-- **Status: round 2, waiting for the owner.** Round 1 drafted fixed values. On 2026-12-11 the owner accepted the
+- **Status: round 2 approved by the owner 2026-12-11 and applied** (DECISIONS 2026-12-11), with two consequential
+  edits the owner sees before committing: AC-35's "After a 30-minute idle timeout" becomes "After an idle timeout", and
+  ROADMAP Phase 2's Demonstrable line adds AC-37. Earlier status: Round 1 drafted fixed values. On 2026-12-11 the owner accepted the
   attribution cost, asked for a manager setting instead of fixed values, and approved the wordings a setting does not
   change (DECISIONS 2026-12-11). Sections 1, 2, 4, 6, 8, 9 and 10 below are new or redrafted; sections 3, 5 and 7 are
   approved and only wait to be applied with the rest.
