@@ -141,9 +141,9 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Owner merges PR #186** (then remove `wt/FE-038`, update local `development`); designer task (a) being written.
-2. **Designer tasks, split in three:** (a) responsive rules + accent + copy/idle updates; (b) BO-03 library, BO-08
-   switches and idle limits, BO-05 seat count and floor mark; (c) day-level dashboard. (a) waits on the responsive ruling.
+1. **Owner merges #186; lead-1214 pushed + merged** (carries NFR-6); then cut `wt/DESIGN-024`, open pane `design024`.
+2. **DESIGN-024 written** (kit, untracked until its branch): accent options (owner picks), responsive rules + key screens at
+   AC-38 sizes, copy/idle updates. Then DESIGN-025 (BO-03 library, BO-08 settings, BO-05 seats) and DESIGN-026 (dashboard).
 3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square and the approved changes in it.
 4. **Small, between slices:** the code-point cleanup (now also `contracts/src/users.ts`); the frame focus
    (`OfficeApp.tsx`: Log out today, DESIGN-022/023 want the screen's create control); the dialog and name-check extraction.
