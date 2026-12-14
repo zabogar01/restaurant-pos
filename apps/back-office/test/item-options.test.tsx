@@ -124,6 +124,20 @@ describe('AC 1. the two lists draw from the read', () => {
     }
   });
 
+  it('says what a variant and a modifier are, in one line each under the heading, after the existing note', async () => {
+    const host = await edit(await open());
+    const lines = (id: string) =>
+      [...host.querySelector(`#${id}`)!.closest('.item-section-head')!.querySelectorAll('p')].map((p) => p.textContent);
+    expect(lines('variants-title')).toEqual([
+      'Single-select · one choice, with a positive or negative price change.',
+      'A variant is a choice the customer must make, such as size.',
+    ]);
+    expect(lines('modifiers-title')).toEqual([
+      'Multi-select · any number of choices, each adding zero or more.',
+      'A modifier is an optional extra, such as extra cheese.',
+    ]);
+  });
+
   it('an empty list shows its empty body', async () => {
     const host = await open();
     await newIn(h, host, 'Mains');

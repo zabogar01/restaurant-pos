@@ -17,11 +17,10 @@ import { workGuard } from './work/guard.js';
 
 /**
  * The screen the address names, mounted as the `children` of `OfficeApp`'s keyed working
- * area, so a different manager's sign-in destroys it with the key (rule 22). The landing
- * is the Phase 0 frame's empty content pane: it draws nothing.
+ * area, so a different manager's sign-in destroys it with the key (rule 22).
  *
  * What a screen has in flight belongs to the working area, not to the screen. BO-05's model
- * is made here, once per key, so that leaving Tables for the landing does not stop a command
+ * is made here, once per key, so that leaving Tables for another screen does not stop a command
  * already sent: Discard drops only the draft, and the answer still lands in the list,
  * silently, whether or not Tables is on screen. BO-08's, BO-03's, BO-04's and BO-07's models are made here
  * for the same reason. BO-04's also holds which item it edits (never part of the address), so a
@@ -68,8 +67,6 @@ export function Screens() {
       return <Presets model={presets} />;
     case 'settings':
       return <Settings model={settings} />;
-    case 'landing':
-      return null;
     default: {
       const unplaced: never = screen;
       return unplaced;

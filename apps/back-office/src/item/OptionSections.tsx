@@ -4,6 +4,7 @@ import {
   CHANGE_EMPTY,
   CHANGE_NEGATIVE,
   MODIFIERS,
+  MODIFIERS_EXPLAINED,
   MODIFIERS_HELP,
   MODIFIERS_NOTE,
   MOVE_DOWN,
@@ -16,6 +17,7 @@ import {
   UNDO,
   VARIANTS,
   VARIANTS_FLOOR,
+  VARIANTS_EXPLAINED,
   VARIANTS_HELP,
   VARIANTS_NOTE,
   WILL_BE_REMOVED,
@@ -102,6 +104,7 @@ export function OptionSection({ kind, form, model, pending }: SectionProps) {
         <div>
           <h2 id={titleId}>{heading}</h2>
           <p>{variant ? VARIANTS_NOTE : MODIFIERS_NOTE}</p>
+          <p>{variant ? VARIANTS_EXPLAINED : MODIFIERS_EXPLAINED}</p>
         </div>
         <button
           type="button"

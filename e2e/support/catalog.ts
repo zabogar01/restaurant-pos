@@ -91,13 +91,13 @@ async function pressAndAwait(office: Page, name: string, route: string): Promise
 
 /** A row's own 86 and restore controls: the answer is awaited, then the row says so. */
 export async function mark86(office: Page, name: string): Promise<void> {
-  await pressAndAwait(office, `Mark ${name} 86`, 'items/mark-unavailable');
-  await expect(office.locator('tr[data-item]', { hasText: name })).toContainText('Unavailable');
+  await pressAndAwait(office, `Mark ${name} out of stock`, 'items/mark-unavailable');
+  await expect(office.locator('tr[data-item]', { hasText: name }).locator('.menu-availability')).toHaveText('Out of stock');
 }
 
 export async function makeAvailable(office: Page, name: string): Promise<void> {
   await pressAndAwait(office, `Make available ${name}`, 'items/mark-available');
-  await expect(office.locator('tr[data-item]', { hasText: name })).not.toContainText('Unavailable');
+  await expect(office.locator('tr[data-item]', { hasText: name }).locator('.menu-availability')).not.toHaveText('Out of stock');
 }
 
 export async function archiveAtOffice(office: Page, name: string): Promise<void> {

@@ -89,8 +89,8 @@ test('P1. an 86 made in the back office reaches the POS tile in two seconds of p
   expect(await band.boundingBox()).toEqual(bandBox);
   const tagId = await satay.getAttribute('aria-describedby');
   expect(tagId).not.toBeNull();
-  await expect(pos.locator(`[id="${tagId}"]`)).toHaveText('86');
-  await expect(satay).toHaveAttribute('aria-label', /unavailable, 86$/);
+  await expect(pos.locator(`[id="${tagId}"]`)).toHaveText('Out of stock');
+  await expect(satay).toHaveAttribute('aria-label', /, out of stock$/);
   await expect(soup).not.toHaveAttribute('aria-disabled', 'true');
   const url = pos.url();
   // Forced: Playwright's own stability check waits on animation frames, which a paused clock does not deliver.

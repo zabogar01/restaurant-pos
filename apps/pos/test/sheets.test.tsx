@@ -477,7 +477,7 @@ describe('sheet-item86: 86’d mid-choice (acceptance criterion 3)', () => {
   it('says the item is no longer available, and why', () => {
     const notice = dialog()!.querySelector('.notice')!;
     expect(notice.querySelector('.notice__title')!.textContent).toBe(fixture.unavailable!.title);
-    expect(notice.textContent).toContain('A manager marked it 86 while you were choosing');
+    expect(notice.textContent).toContain('A manager marked it out of stock while you were choosing');
     expect(notice.textContent).toContain('Your selections are kept');
   });
 

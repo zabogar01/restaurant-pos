@@ -304,7 +304,7 @@ function buildItemSheets() {
       unavailable: {
         title: 'Burger is no longer available',
         body:
-          'A manager marked it 86 while you were choosing. Your selections are kept so you can note them, but it ' +
+          'A manager marked it out of stock while you were choosing. Your selections are kept so you can note them, but it ' +
           'cannot be added.',
       },
     },

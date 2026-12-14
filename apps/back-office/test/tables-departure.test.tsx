@@ -178,8 +178,9 @@ describe('AC 9. the decision before unsaved work is left', () => {
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     tap(named(decision()!, 'Discard'));
-    expect(window.location.pathname).toBe('/back-office/');
-    expect(host.querySelector('h1')).toBeNull();
+    await h.settle();
+    expect(window.location.pathname).toBe('/back-office/menu');
+    expect(host.querySelector('h1')!.textContent).toBe('Menu');
   });
 
   it('browser Back with a clean form leaves without asking', async () => {
@@ -190,8 +191,9 @@ describe('AC 9. the decision before unsaved work is left', () => {
       window.history.pushState(null, '', '/back-office/');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
+    await h.settle();
     expect(decision()).toBeNull();
-    expect(host.querySelector('h1')).toBeNull();
+    expect(host.querySelector('h1')!.textContent).toBe('Menu');
   });
 
   it('a pending save requires the decision even with an unchanged draft, and says leaving sends nothing again', async () => {
@@ -271,9 +273,67 @@ describe('AC 9. the decision before unsaved work is left', () => {
       window.history.pushState(null, '', '/back-office/');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
+    await h.settle();
     expect(decision()).toBeNull();
-    expect(host.querySelector('h1')).toBeNull();
-    expect(window.location.pathname).toBe('/back-office/');
+    expect(host.querySelector('h1')!.textContent).toBe('Menu');
+    expect(window.location.pathname).toBe('/back-office/menu');
+  });
+});
+
+/** Browser Back or Forward onto `path`: the address has already changed when popstate is heard. Returns the client's own pushes. */
+function arriveByHistory(path: string): number {
+  window.history.pushState(null, '', path);
+  const push = window.history.pushState.bind(window.history);
+  let pushed = 0;
+  window.history.pushState = (...args: Parameters<History['pushState']>) => {
+    pushed += 1;
+    push(...args);
+  };
+  try {
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+  } finally {
+    window.history.pushState = push;
+  }
+  return pushed;
+}
+
+describe.each(['/back-office/', '/back-office/nowhere'])('FE-038 F1: a history arrival at %s lands on Menu', (path) => {
+  it('with no unsaved work: the URL is replaced, not pushed, and Menu is shown', async () => {
+    const host = await open();
+    const length = window.history.length;
+    const pushed = arriveByHistory(path);
+    await h.settle();
+    expect(window.location.pathname).toBe('/back-office/menu');
+    expect(host.querySelector('h1')!.textContent).toBe('Menu');
+    expect(decision()).toBeNull();
+    expect(pushed).toBe(0);
+    // The one entry is the arrival's own.
+    expect(window.history.length).toBe(length + 1);
+  });
+
+  it('with unsaved work: the decision is asked first, and Stay keeps the screen, its URL and the draft', async () => {
+    const host = await open();
+    dirtyEdit(host);
+    arriveByHistory(path);
+    expect(decision()).not.toBeNull();
+    expect(host.querySelector('h1')!.textContent).toBe('Tables');
+    expect(window.location.pathname).toBe('/back-office/tables');
+    tap(named(decision()!, 'Stay'));
+    expect(window.location.pathname).toBe('/back-office/tables');
+    expect(labelField(host)!.value).toBe('Window 1');
+  });
+
+  it('with unsaved work: Discard lands on Menu', async () => {
+    const host = await open();
+    dirtyEdit(host);
+    arriveByHistory(path);
+    tap(named(decision()!, 'Discard'));
+    await h.settle();
+    expect(window.location.pathname).toBe('/back-office/menu');
+    expect(host.querySelector('h1')!.textContent).toBe('Menu');
+    expect(panel(host)).toBeNull();
   });
 });
 

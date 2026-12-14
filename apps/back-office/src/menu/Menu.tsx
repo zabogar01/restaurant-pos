@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useSyncExternalStore, type FormEvent } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type FormEvent } from 'react';
 import { DEPARTURE_BODY, DEPARTURE_BODY_UNCERTAIN } from '../copy.js';
 import { Decision } from '../forms/Decision.js';
 import { useSession } from '../session/useSession.js';
@@ -336,159 +336,166 @@ export function Menu({ model }: { model: MenuModel }) {
           </div>
         )}
         {usable && categories.length > 0 && (
-          <table className="office-table menu-table" id="menu-list">
-            <caption>{LIST_CAPTION}</caption>
-            <colgroup>
-              <col className="item-col" />
-              <col className="price-col" />
-              <col className="availability-col" />
-              <col className="actions-col" />
-            </colgroup>
-            <thead>
-              <tr>
-                <th scope="col">{COLUMN_ITEM}</th>
-                <th scope="col" className="num">
-                  {COLUMN_PRICE}
-                </th>
-                <th scope="col">{COLUMN_AVAILABILITY}</th>
-                <th scope="col">{COLUMN_ACTIONS}</th>
-              </tr>
-            </thead>
-            <tbody id="menu-rows">
+          <div id="menu-list">
+            <p className="menu-caption">{LIST_CAPTION}</p>
+            <div id="menu-rows">
               {grouped.map(({ category, items: rows }) => {
                 const id = category.categoryId;
                 const marked = holder?.kind === 'category' && holder.id === id;
                 const reorderOff = busy || !complete || noVersion || activeItemScope(items, id).length < 2;
+                const headingId = `menu-category-${id}`;
                 return (
-                  <Fragment key={id}>
-                    <tr className="category-row" data-category={id} data-active={category.isActive}>
-                      <td colSpan={4}>
-                        <div className="menu-category">
-                          <h2>{categoryHeading(category.name, category.isActive)}</h2>
-                          <div className="office-actions">
-                            <button
-                              type="button"
-                              className="office-button small"
-                              data-rename={id}
-                              aria-label={renameCategoryName(category.name)}
-                              {...inertProps(busy || noVersion)}
-                              onClick={() => model.openRename(id)}
-                            >
-                              {RENAME}
-                            </button>
-                            <button
-                              type="button"
-                              className="office-button small"
-                              data-category-state={id}
-                              aria-label={category.isActive ? archiveCategoryName(category.name) : restoreCategoryName(category.name)}
-                              {...inertProps(busy)}
-                              onClick={() => model.changeCategoryState(id)}
-                            >
-                              {category.isActive ? ARCHIVE : RESTORE}
-                            </button>
-                            {category.isActive && (
-                              <button
-                                type="button"
-                                className="office-button small"
-                                data-reorder={id}
-                                aria-label={reorderItemsName(category.name)}
-                                {...inertProps(reorderOff)}
-                                onClick={() => model.openReorderItems(id)}
-                              >
-                                {REORDER_ITEMS}
-                              </button>
-                            )}
-                            {category.isActive && (
-                              <button
-                                type="button"
-                                className="office-button small"
-                                data-new-item={id}
-                                aria-label={newItemName(category.name)}
-                                {...inertProps(read === 'loading' || busy)}
-                                onClick={() => model.openItemEditor({ kind: 'new', categoryId: id })}
-                              >
-                                {NEW_ITEM}
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                        <span className="menu-category-note">{category.isActive ? ACTIVE_NOTE : ARCHIVED_NOTE}</span>
-                        {marked && <span className="table-holder">{NAME_IN_USE}</span>}
-                      </td>
-                    </tr>
-                    {rows.length === 0 && (
-                      <tr data-empty-category={id}>
-                        <td colSpan={4}>{category.isActive ? EMPTY_CATEGORY : EMPTY_CATEGORY_ARCHIVED}</td>
-                      </tr>
-                    )}
-                    {rows.map((item) => {
-                      const reason = hiddenReason(item, category);
-                      const variants = item.variants.filter((v) => v.isActive).length;
-                      const modifiers = item.modifiers.filter((m) => m.isActive).length;
-                      return (
-                        <tr
-                          key={item.itemId}
-                          data-item={item.itemId}
-                          data-active={item.isActive}
-                          data-selected={state.selected === item.itemId ? 'true' : undefined}
-                        >
-                          <td>
-                            {item.name}
-                            {!item.isActive && <span className="menu-item-note">{ARCHIVED_ITEM}</span>}
-                            <span className="menu-item-note">{optionsLine(variants, modifiers)}</span>
-                            {holder?.kind === 'item' && holder.id === item.itemId && (
-                              <span className="table-holder">{NAME_IN_USE}</span>
-                            )}
-                          </td>
-                          <td className="num">{priceText(item.basePrice)}</td>
-                          <td>
-                            <span className="menu-availability">{item.isAvailable ? AVAILABLE : UNAVAILABLE}</span>
-                            <button
-                              type="button"
-                              className="office-button small"
-                              data-availability={item.itemId}
-                              aria-label={item.isAvailable ? eightySixName(item.name) : makeAvailableName(item.name)}
-                              {...inertProps(busy)}
-                              onClick={() => model.changeItemAvailability(item.itemId)}
-                            >
-                              {item.isAvailable ? EIGHTY_SIX : MAKE_AVAILABLE}
-                            </button>
-                            {reason !== null && (
-                              <span className="menu-item-note">{reason === 'category' ? HIDDEN_CATEGORY : HIDDEN_ITEM}</span>
-                            )}
-                          </td>
-                          <td>
+                  // One table per group: the category's name, then the column header of its own rows, then the
+                  // rows. An empty category has no rows to label, so it draws no column header.
+                  <table key={id} className="office-table menu-table" aria-labelledby={headingId}>
+                    <colgroup>
+                      <col className="item-col" />
+                      <col className="price-col" />
+                      <col className="availability-col" />
+                      <col className="actions-col" />
+                    </colgroup>
+                    <thead>
+                      <tr className="category-row" data-category={id} data-active={category.isActive}>
+                        <td colSpan={4}>
+                          <div className="menu-category">
+                            <h2 id={headingId}>{categoryHeading(category.name, category.isActive)}</h2>
                             <div className="office-actions">
                               <button
                                 type="button"
                                 className="office-button small"
-                                data-edit={item.itemId}
-                                aria-label={editItemName(item.name)}
-                                {...inertProps(read === 'loading' || busy)}
-                                onClick={() => model.openItemEditor({ kind: 'edit', itemId: item.itemId })}
+                                data-rename={id}
+                                aria-label={renameCategoryName(category.name)}
+                                {...inertProps(busy || noVersion)}
+                                onClick={() => model.openRename(id)}
                               >
-                                {EDIT}
+                                {RENAME}
                               </button>
                               <button
                                 type="button"
                                 className="office-button small"
-                                data-item-state={item.itemId}
-                                aria-label={item.isActive ? archiveItemName(item.name) : restoreItemName(item.name)}
+                                data-category-state={id}
+                                aria-label={category.isActive ? archiveCategoryName(category.name) : restoreCategoryName(category.name)}
                                 {...inertProps(busy)}
-                                onClick={() => model.changeItemState(item.itemId)}
+                                onClick={() => model.changeCategoryState(id)}
                               >
-                                {item.isActive ? ARCHIVE : RESTORE}
+                                {category.isActive ? ARCHIVE : RESTORE}
                               </button>
+                              {category.isActive && (
+                                <button
+                                  type="button"
+                                  className="office-button small"
+                                  data-reorder={id}
+                                  aria-label={reorderItemsName(category.name)}
+                                  {...inertProps(reorderOff)}
+                                  onClick={() => model.openReorderItems(id)}
+                                >
+                                  {REORDER_ITEMS}
+                                </button>
+                              )}
+                              {category.isActive && (
+                                <button
+                                  type="button"
+                                  className="office-button small"
+                                  data-new-item={id}
+                                  aria-label={newItemName(category.name)}
+                                  {...inertProps(read === 'loading' || busy)}
+                                  onClick={() => model.openItemEditor({ kind: 'new', categoryId: id })}
+                                >
+                                  {NEW_ITEM}
+                                </button>
+                              )}
                             </div>
-                          </td>
+                          </div>
+                          <span className="menu-category-note">{category.isActive ? ACTIVE_NOTE : ARCHIVED_NOTE}</span>
+                          {marked && <span className="table-holder">{NAME_IN_USE}</span>}
+                        </td>
+                      </tr>
+                      {rows.length > 0 && (
+                        <tr>
+                          <th scope="col">{COLUMN_ITEM}</th>
+                          <th scope="col" className="num">
+                            {COLUMN_PRICE}
+                          </th>
+                          <th scope="col">{COLUMN_AVAILABILITY}</th>
+                          <th scope="col">{COLUMN_ACTIONS}</th>
                         </tr>
-                      );
-                    })}
-                  </Fragment>
+                      )}
+                    </thead>
+                    <tbody>
+                      {rows.length === 0 && (
+                        <tr data-empty-category={id}>
+                          <td colSpan={4}>{category.isActive ? EMPTY_CATEGORY : EMPTY_CATEGORY_ARCHIVED}</td>
+                        </tr>
+                      )}
+                      {rows.map((item) => {
+                        const reason = hiddenReason(item, category);
+                        const variants = item.variants.filter((v) => v.isActive).length;
+                        const modifiers = item.modifiers.filter((m) => m.isActive).length;
+                        return (
+                          <tr
+                            key={item.itemId}
+                            data-item={item.itemId}
+                            data-active={item.isActive}
+                            data-selected={state.selected === item.itemId ? 'true' : undefined}
+                          >
+                            <td>
+                              {item.name}
+                              {!item.isActive && <span className="menu-item-note">{ARCHIVED_ITEM}</span>}
+                              <span className="menu-item-note">{optionsLine(variants, modifiers)}</span>
+                              {holder?.kind === 'item' && holder.id === item.itemId && (
+                                <span className="table-holder">{NAME_IN_USE}</span>
+                              )}
+                            </td>
+                            <td className="num">{priceText(item.basePrice)}</td>
+                            <td>
+                              <span className="menu-availability">{item.isAvailable ? AVAILABLE : UNAVAILABLE}</span>
+                              <button
+                                type="button"
+                                className="office-button small"
+                                data-availability={item.itemId}
+                                aria-label={item.isAvailable ? eightySixName(item.name) : makeAvailableName(item.name)}
+                                {...inertProps(busy)}
+                                onClick={() => model.changeItemAvailability(item.itemId)}
+                              >
+                                {item.isAvailable ? EIGHTY_SIX : MAKE_AVAILABLE}
+                              </button>
+                              {reason !== null && (
+                                <span className="menu-item-note">{reason === 'category' ? HIDDEN_CATEGORY : HIDDEN_ITEM}</span>
+                              )}
+                            </td>
+                            <td>
+                              <div className="office-actions">
+                                <button
+                                  type="button"
+                                  className="office-button small"
+                                  data-edit={item.itemId}
+                                  aria-label={editItemName(item.name)}
+                                  {...inertProps(read === 'loading' || busy)}
+                                  onClick={() => model.openItemEditor({ kind: 'edit', itemId: item.itemId })}
+                                >
+                                  {EDIT}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="office-button small"
+                                  data-item-state={item.itemId}
+                                  aria-label={item.isActive ? archiveItemName(item.name) : restoreItemName(item.name)}
+                                  {...inertProps(busy)}
+                                  onClick={() => model.changeItemState(item.itemId)}
+                                >
+                                  {item.isActive ? ARCHIVE : RESTORE}
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 );
               })}
-            </tbody>
-          </table>
+            </div>
+          </div>
         )}
       </section>
 

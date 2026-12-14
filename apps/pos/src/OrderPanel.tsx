@@ -802,7 +802,7 @@ function LineContent({ line, tagged }: { line: OrderLine; tagged: boolean }) {
           {tagged && (
             <>
               {' '}
-              <span className="tag-86">86</span>
+              <span className="tag-86">Out of stock</span>
             </>
           )}
         </span>

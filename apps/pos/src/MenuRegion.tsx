@@ -324,7 +324,7 @@ function Tile({
       type="button"
       className={off ? 'menu-tile menu-tile--off' : pressed ? 'menu-tile is-pressed' : 'menu-tile'}
       data-item={item.id}
-      aria-label={off ? `${item.name}, ${price}, unavailable, 86` : `${item.name}, ${price}`}
+      aria-label={off ? `${item.name}, ${price}, out of stock` : `${item.name}, ${price}`}
       aria-disabled={off ? 'true' : undefined}
       aria-describedby={off ? tag : undefined}
       onClick={() => {
@@ -338,7 +338,7 @@ function Tile({
         <span className="menu-tile__price">{price}</span>
         {off && (
           <span className="tag-86" id={tag}>
-            86
+            Out of stock
           </span>
         )}
       </span>

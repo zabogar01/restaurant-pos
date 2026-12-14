@@ -119,10 +119,10 @@ describe('11. an 86 holds the slot exactly, and its restoration re-enables the s
     expect(nasi.classList.contains('menu-tile--off')).toBe(true);
     expect(nasi.getAttribute('aria-disabled')).toBe('true');
     expect(nasi.hasAttribute('disabled')).toBe(false);
-    expect(nasi.getAttribute('aria-label')).toBe('Nasi Goreng, 45.000, unavailable, 86');
+    expect(nasi.getAttribute('aria-label')).toBe('Nasi Goreng, 45.000, out of stock');
     expect(nasi.querySelector('.menu-tile__price')!.textContent).toBe('45.000');
     const tag = nasi.querySelector('.tag-86')!;
-    expect(tag.textContent).toBe('86');
+    expect(tag.textContent).toBe('Out of stock');
     expect(nasi.getAttribute('aria-describedby')).toBe(tag.id);
     const before = window.location.href;
     press(nasi);

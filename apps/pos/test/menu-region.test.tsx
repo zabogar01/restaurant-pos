@@ -150,10 +150,17 @@ describe('eightysix: disabled in place (ruling C-3)', () => {
   it('greys Steak and tags it 86, with its name and price still readable', () => {
     const steak = host.querySelector<HTMLElement>('[data-item="steak"]')!;
     expect(steak.classList.contains('menu-tile--off')).toBe(true);
-    expect(steak.querySelector('.tag-86')!.textContent).toBe('86');
+    expect(steak.querySelector('.tag-86')!.textContent).toBe('Out of stock');
     expect(steak.textContent).toContain('Steak');
     expect(steak.querySelector('.menu-tile__price')!.textContent).toBe('240.000');
     expect(steak.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('says out of stock, never 86, in the tile’s text and its spoken label', () => {
+    const steak = host.querySelector<HTMLElement>('[data-item="steak"]')!;
+    expect(steak.getAttribute('aria-label')).toBe('Steak, 240.000, out of stock');
+    expect(steak.textContent).not.toMatch(/\b86\b/);
+    expect(steak.getAttribute('aria-label')).not.toMatch(/\b86\b/);
   });
 
   it('makes Steak an inert button (FE-024): aria-disabled, reachable by Tab, no link, nothing interactive inside', () => {

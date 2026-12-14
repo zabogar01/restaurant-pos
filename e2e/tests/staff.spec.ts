@@ -251,7 +251,7 @@ test('D1c. reactivating a person whose PIN is now held asks for a new PIN, sends
 
 const LIST = '/api/back-office/config/users';
 
-/** Signs a manager in at the back office in a second profile, and leaves it at the landing. */
+/** Signs a manager in at the back office in a second profile, and leaves it where sign-in lands. */
 async function signInSecond(page: Page, manager: Pick<Person, 'name' | 'username' | 'password'>): Promise<void> {
   await page.goto('/back-office/');
   await expect(rootState(page)).toHaveAttribute('data-session', 'signed-out');

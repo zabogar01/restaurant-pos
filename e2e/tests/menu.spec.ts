@@ -233,9 +233,9 @@ test('M5. a manager marks an item 86 and makes it available again from its row, 
   expect(before.isAvailable).toBe(true);
 
   // 86: no form, no confirmation, one request; the row says so and focus lands on its Edit.
-  await button(office, `Mark ${name} 86`).click();
-  await expect(status(office)).toHaveText(`${name} is now marked 86. At the POS it is disabled in place, not removed.`);
-  await expect(row).toContainText('86 · Unavailable');
+  await button(office, `Mark ${name} out of stock`).click();
+  await expect(status(office)).toHaveText(`${name} is now out of stock. At the POS it is disabled in place, not removed.`);
+  await expect(row.locator('.menu-availability')).toHaveText('Out of stock');
   await expect(button(office, `Edit ${name}`)).toBeFocused();
   expect(sent(oneProfile, 'items/mark-unavailable')).toBe(1);
   expect(await stored()).toEqual({ version: before.version + 1, isAvailable: false });
