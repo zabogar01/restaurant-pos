@@ -5,7 +5,7 @@ category: feature
 touches: []
 depends_on: []
 owns: [apps/pos/src/**, apps/pos/test/**, apps/back-office/src/**, apps/back-office/test/**, e2e/**]
-status: review
+status: active
 cycles: 0
 ---
 # FE-038 — The owner's quick fixes from the 2026-11-18 feedback
@@ -141,6 +141,27 @@ through Herdr as AGENTS.md says.
 - The two screenshots were moved out of the repository to `../restaurant-pos-wt/evidence/FE-038/`.
 - For the reviewer: the builder notes `Menu.tsx`'s table body is one indentation level short after the restructure,
   and that the list caption became a `<p>` above several tables. Judge both.
+
+## Round 2 (lead rulings, 2026-12-14), from the review
+
+The review is `.agent/reviews/FE-038-review.md`. Its one finding, F1, is accepted.
+
+1. **F1 — history arrivals.** Ruling 5 covers every arrival, not only the first load: a signed-in manager who reaches
+   `/back-office/` or a path that names no screen by Back or Forward also sees BO-03 at `/back-office/menu`, with the URL
+   replaced, not pushed. The unsaved-work decision and M-6 behave exactly as for any other departure: the decision is
+   asked first, and only an accepted departure lands on Menu. Stay keeps the screen and its URL as today. Add tests for
+   a history arrival at `/back-office/` and at an unknown path, each with no unsaved work, with Stay, and with Discard.
+   The departure tests that push `/back-office/` to prove a Back to a blank screen change to expect Menu (or to use a
+   real screen as the destination, whichever keeps what each test was proving); list each one you change. Keep the
+   `landing` screen only if something still needs it after this; say which.
+2. **Indentation.** Re-indent `Menu.tsx`'s table body to match the file, by hand, as its own commit, so the review can
+   read the logic diff apart from whitespace.
+3. **Red first** for item 1: run the new history tests against the current router and record the failures.
+4. Verify and `test:e2e:all` green again; state the counts. The reviewer saw one run of
+   `apps/server/test/catalog.test.ts:161` time out at 5,000 ms and pass on a re-run, on unchanged server code; if you
+   see it, report it and do not fix it.
+
+Append a *Round 2* section to the Handoff and end it with `DONE` or `BLOCKED: <one question>`.
 
 ## Handoff
 
