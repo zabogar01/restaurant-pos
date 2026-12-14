@@ -5,7 +5,7 @@ category: feature
 touches: []
 depends_on: []
 owns: [apps/pos/src/**, apps/pos/test/**, apps/back-office/src/**, apps/back-office/test/**, e2e/**]
-status: active
+status: complete
 cycles: 0
 ---
 # FE-038 — The owner's quick fixes from the 2026-11-18 feedback
@@ -162,6 +162,16 @@ The review is `.agent/reviews/FE-038-review.md`. Its one finding, F1, is accepte
    see it, report it and do not fix it.
 
 Append a *Round 2* section to the Handoff and end it with `DONE` or `BLOCKED: <one question>`.
+
+## Lead verify, round 2 (2026-12-14)
+
+- The lead reviewed round 2 directly (about 100 changed lines outside whitespace, no `touches` flag): `read()` replaces a
+  path that names no screen with Menu's on the first load and on Back and Forward; the `landing` screen is gone and the
+  compiler confirms nothing else named it. Discard after a held Back reaching Menu by restore-then-push is accepted: it
+  is how every other discarded Back behaves, which is what round 2's ruling 1 asked for.
+- `npm run verify`: 180 files, 6295 tests passed. `npm run test:e2e:all`: 152 passed (Chromium and WebKit), which walks
+  the new wording on BO-03 and on the POS menu in a real browser. The lead did not walk the screens by hand.
+- F1 closed. Status complete.
 
 ## Handoff
 
