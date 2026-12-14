@@ -10,8 +10,8 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 ## Last updated
 
 2026-12-02: **FR-B1 switches approved and applied** (PRD FR-B1, §4, AC-36); per-variant 86 no; dashboard day-level only
-(DECISIONS 12-02). Square researched (`.agent/reviews/RESEARCH-square.md`). `development` `b18605d` (PR #184 merged 12-10: FR-B1, AC-36, FR-B2 seats).
-Nothing running. Lead branch `agent/lead-1210`, PR #185 open. Narrative: [journal/2026-12-01.md](journal/2026-12-01.md).
+(DECISIONS 12-02). Square researched (`.agent/reviews/RESEARCH-square.md`). `development` `a7218cf` (PR #185 merged 12-14: idle limits as a manager setting).
+**Running: FE-038** (quick feedback fixes; Sonnet builder, pane `FE-038`, `../restaurant-pos-wt/FE-038`). Lead branch `agent/lead-1214`, unpushed.
 
 ## Phase and gates
 
@@ -41,7 +41,7 @@ Nothing running. Lead branch `agent/lead-1210`, PR #185 open. Narrative: [journa
   changed, `npm run db:migrate` if a migration landed, **before reporting or dispatching**. No lockfile change since 10-26.
 - **Dev `pos` is at `0015`**, matching `development` (checked 11-10: S9 and S10 added no migration or lockfile change).
 - **Guard hooks** current (`--check` 2026-11-05); no agents.yaml or `.githooks/` change since 2026-10-17.
-- **Lead work: `../restaurant-pos-kit` on `agent/lead-1210`** (from `b18605d`; PR #185). After a dependency merges, merge
+- **Lead work: `../restaurant-pos-kit` on `agent/lead-1214`** (from `a7218cf`; unpushed). After a dependency merges, merge
   `origin/development` into the lead branch before a dry run. New lead branches: from `origin/development`, `--unset-upstream`.
 - **Pushing needs the owner's word, every time** (LESSONS); `gh pr view <n> --json state` before any follow-up push.
 - **Task worktrees:** none live. Left behind: `runs/PHASE1-S7a`, `runs/DESIGN-021`, `-023`, `wt/evidence/*`;
@@ -117,8 +117,8 @@ Nothing here is decided. Detail is where each line points.
   switches (FR-B1), idle 10 min POS / 60 min back office (FR-A2, A2b, AC-28; architect checks B-13 first).
 - **Open:** fixed idle values, or manager-settable within bounds (item 7 asked for a setting)? Which BO-03 extras
   (bulk select, images, units, import: RESEARCH-square defers them)?
-- **Idle contract committed** `809f81f` (owner 12-11: FR-A2, A2b, B1, J3, AC-20, AC-28, AC-35, AC-37, ROADMAP 0/2/6).
-  PR #185 open. Later idea, not filed: idle "sync" to signed-in POS sessions.
+- **Responsive draft waiting** (`.agent/reviews/DRAFT-responsive.md`, 12-14): NFR-6, AC-38, PRD §1/§2, PRODUCT, ROADMAP.
+  Key point: MVP is loopback-only, so phone/tablet = layout sizes on the host until the pre-production gate. 3 questions.
 - **DESIGN-023 F3:** does a browser offer to save a PIN or another's password typed on Staff (Add person, Reset PIN,
   Reset password)? Unverified; a headed Chrome/Firefox check, now possible on `development`; if a prompt appears, does
   the 2026-10-13 "does not fight the password manager" ruling extend?
@@ -141,9 +141,9 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Owner merges PR #185**; then the quick FE task and the designer task (BO-08 switches and idle limits).
-2. **Write the quick follow-up task** (one small FE task, `touches: none`); draft idle and responsive wording (architect
-   consult on idle); the designer task (responsive, accent, BO-03 items 1-2, BO-08 switches, dashboard).
+1. **FE-038 running**; verify and review on its return. **Owner rules on DRAFT-responsive.**
+2. **Designer tasks, split in three:** (a) responsive rules + accent + copy/idle updates; (b) BO-03 library, BO-08
+   switches and idle limits, BO-05 seat count and floor mark; (c) day-level dashboard. (a) waits on the responsive ruling.
 3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square and the approved changes in it.
 4. **Small, between slices:** the code-point cleanup (now also `contracts/src/users.ts`); the frame focus
    (`OfficeApp.tsx`: Log out today, DESIGN-022/023 want the screen's create control); the dialog and name-check extraction.
