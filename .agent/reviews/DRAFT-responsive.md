@@ -1,6 +1,6 @@
 # Draft: both clients responsive (laptop, tablet, phone), and PRODUCT's session sentence
 
-- **Author:** lead, 2026-12-14. **Status: draft, waiting for the owner.**
+- **Author:** lead, 2026-12-14. **Status: approved by the owner 2026-12-14 and applied** (DECISIONS 2026-12-14); the sizes accepted "for now", untested by the owner.
 - **Ruling it implements:** DECISIONS 2026-12-01, "Both clients must work on a laptop, a tablet and a phone
   (responsive), replacing the fixed 1440px back office and the fixed POS device frame" ("needs design and contract
   wording (NFR-5 / DESIGN), not drafted").

@@ -11,7 +11,7 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 
 2026-12-02: **FR-B1 switches approved and applied** (PRD FR-B1, §4, AC-36); per-variant 86 no; dashboard day-level only
 (DECISIONS 12-02). Square researched (`.agent/reviews/RESEARCH-square.md`). `development` `a7218cf` (PR #185 merged 12-14: idle limits as a manager setting).
-Nothing running. **FE-038 complete** on `agent/fe-038` (8 commits, verify 6295, e2e 152), unpushed. Lead branch `agent/lead-1214`, unpushed.
+Nothing running. **FE-038: PR #186 open** (verify 6295, e2e 152). Lead branch `agent/lead-1214`, unpushed.
 
 ## Phase and gates
 
@@ -117,8 +117,8 @@ Nothing here is decided. Detail is where each line points.
   switches (FR-B1), idle 10 min POS / 60 min back office (FR-A2, A2b, AC-28; architect checks B-13 first).
 - **Open:** fixed idle values, or manager-settable within bounds (item 7 asked for a setting)? Which BO-03 extras
   (bulk select, images, units, import: RESEARCH-square defers them)?
-- **Responsive draft waiting** (`.agent/reviews/DRAFT-responsive.md`, 12-14): NFR-6, AC-38, PRD §1/§2, PRODUCT, ROADMAP.
-  Key point: MVP is loopback-only, so phone/tablet = layout sizes on the host until the pre-production gate. 3 questions.
+- **Responsive contract uncommitted in the kit** (approved 12-14: NFR-6, AC-38, PRD §1/§2/NFR-5, PRODUCT, ROADMAP): owner
+  commits with `ALLOW_CONTRACT=1`. ARCHITECTURE.md `:201`, `:218` still say tablet/desktop-shaped (architect, Phase 2 plan).
 - **DESIGN-023 F3:** does a browser offer to save a PIN or another's password typed on Staff (Add person, Reset PIN,
   Reset password)? Unverified; a headed Chrome/Firefox check, now possible on `development`; if a prompt appears, does
   the 2026-10-13 "does not fight the password manager" ruling extend?
@@ -141,7 +141,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Push `agent/fe-038` + PR** (owner's word); then remove its worktree. **Owner rules on DRAFT-responsive.**
+1. **Owner merges PR #186** (then remove `wt/FE-038`) and **commits the responsive contract edits**; then designer task (a).
 2. **Designer tasks, split in three:** (a) responsive rules + accent + copy/idle updates; (b) BO-03 library, BO-08
    switches and idle limits, BO-05 seat count and floor mark; (c) day-level dashboard. (a) waits on the responsive ruling.
 3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square and the approved changes in it.
