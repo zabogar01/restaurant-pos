@@ -11,7 +11,7 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 
 2026-12-02: **FR-B1 switches approved and applied** (PRD FR-B1, §4, AC-36); per-variant 86 no; dashboard day-level only
 (DECISIONS 12-02). Square researched (`.agent/reviews/RESEARCH-square.md`). `development` `a7218cf` (PR #185 merged 12-14: idle limits as a manager setting).
-**Running: FE-038** (quick feedback fixes; Sonnet builder, pane `FE-038`, `../restaurant-pos-wt/FE-038`). Lead branch `agent/lead-1214`, unpushed.
+Nothing running. **FE-038 complete** on `agent/fe-038` (8 commits, verify 6295, e2e 152), unpushed. Lead branch `agent/lead-1214`, unpushed.
 
 ## Phase and gates
 
@@ -141,7 +141,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **FE-038 running**; verify and review on its return. **Owner rules on DRAFT-responsive.**
+1. **Push `agent/fe-038` + PR** (owner's word); then remove its worktree. **Owner rules on DRAFT-responsive.**
 2. **Designer tasks, split in three:** (a) responsive rules + accent + copy/idle updates; (b) BO-03 library, BO-08
    switches and idle limits, BO-05 seat count and floor mark; (c) day-level dashboard. (a) waits on the responsive ruling.
 3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square and the approved changes in it.
