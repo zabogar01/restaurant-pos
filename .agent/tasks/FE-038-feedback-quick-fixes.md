@@ -255,4 +255,49 @@ clean baseline (it passed: 180 files, 6284 tests); I did not run `test:e2e:all` 
 **Next agent needs:** the lead's ruling on the two-line tag on the narrowest tile at the largest price; the designer to
 update the copy rows above.
 
+## Round 2
+
+**What I did.** Two commits on `agent/fe-038`: `3e6a265` (F1, the logic) and `b689940` (the re-indent of BO-03's table
+body; `git diff -w` for it is empty). This section and its commit follow them.
+
+**F1.** In `apps/back-office/src/router.ts`, `read()` now replaces (never pushes) a path that names no screen,
+`/back-office/` among them, with `/back-office/menu`. Both `start()` and the `popstate` handler go through it, so first
+load, Back and Forward behave the same. In `popstate` the replacement happens before the unsaved-work guard is asked, and
+the guard is then treated as for any other departure: Stay pushes the shown screen's path back, as before, and Discard
+goes to Menu. One consequence to judge: after a held decision, Discard reaches Menu through the router's existing
+restore-then-push mechanism (the header comment of `router.ts`), so that one path does add a history entry, as every
+other discarded Back does. With no unsaved work nothing is pushed.
+
+**The `landing` screen is removed**, because nothing reaches it any more: `routes.ts` (type and `PATHS`), the case in
+`Screens.tsx`, and the comments in `Rail.tsx`, `Screens.tsx`, `OfficeApp.tsx` and `e2e/tests/staff.spec.ts`.
+
+**New tests** (`tables-departure.test.tsx`, run for both `/back-office/` and `/back-office/nowhere`): no unsaved work
+(URL replaced, no push by the client, Menu shown), Stay (decision first, screen, URL and draft kept), Discard (Menu).
+
+**Red proof.** Against the round 1 router, 4 of the 6 failed: the no-unsaved-work and Discard cases at both paths
+(`expected '/back-office/' to be '/back-office/menu'`). The two Stay cases passed, as expected, since Stay already kept
+the screen. Mutation: changing `replaceState` to `pushState` in `read()` failed 4 tests (`expected 1 to be 0`): the two new
+no-unsaved-work cases and both first-load tests in `menu.test.tsx`; reverted. This also closes the round 1 gap where the
+no-history-entry guard had no mutation.
+
+**Existing tests changed.**
+- `menu-departure.test.tsx`, "browser Back with a dirty editor…": it starts on Menu, so a blank path would now lead back
+  to Menu and prove nothing. It now goes Back to `/back-office/tables` and expects Tables after Discard.
+- `tables-departure.test.tsx`: "browser Back with a dirty form…", "browser Back with a clean form leaves without asking"
+  and "a status command has no draft…" now expect Menu at `/back-office/menu` in place of no `h1`.
+- `settings-departure.test.tsx`, "browser Back with a dirty form…": the same.
+- `tables-round2.test.tsx`: the rename case and the every-visit-reads case expect Menu in place of no `h1`; one test
+  name and one comment said "landing" and now say "Menu".
+- `routes.test.ts`: `landing` left the manifest list and its name, and `/back-office/` joined the paths that name no
+  screen.
+- Where a test now arrives on Menu I added `await h.settle()`, because Menu reads its catalog when it mounts.
+- Other tests that push `/back-office/` as a place to leave to are unchanged and pass.
+
+**Verification** (on the final tree, after the re-indent): `npm run verify`: typecheck clean, 180 test files and 6295
+tests passed. `npm run test:e2e:all`: 152 passed. The `apps/server/test/catalog.test.ts` timeout the reviewer saw did not
+appear in my runs. No formatter was run.
+
+**Found, not fixed.** Nothing new. The e2e suite has no case for Back onto `/back-office/`; the new cases are jsdom
+tests that dispatch `popstate`, not a real browser's history.
+
 DONE
