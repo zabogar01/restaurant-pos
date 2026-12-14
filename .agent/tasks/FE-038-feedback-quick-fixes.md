@@ -5,7 +5,7 @@ category: feature
 touches: []
 depends_on: []
 owns: [apps/pos/src/**, apps/pos/test/**, apps/back-office/src/**, apps/back-office/test/**, e2e/**]
-status: not-started
+status: review
 cycles: 0
 ---
 # FE-038 — The owner's quick fixes from the 2026-11-18 feedback
@@ -131,6 +131,16 @@ Check that `git status` is clean before you end. Write the Handoff below in full
 is met, each criterion's red (the failure read and, for a mutation, reverted), the screenshots, the copy rows changed,
 and the real `verify` and `test:e2e:all` output. End with `DONE` or `BLOCKED: <one question>`, then report to the lead
 through Herdr as AGENTS.md says.
+
+## Lead verify (2026-12-14)
+
+- `npm run verify` in this worktree: 180 files, 6289 tests passed. The builder's `test:e2e:all` (152 passed) is taken
+  from the Handoff and is re-run by the lead before merge.
+- **Ruling on the open question:** the tag wrapping to two lines on the narrowest tile at the largest price, with no
+  clip and no overlap (screenshot read), meets ruling 3. The designer revisits tile sizes in the responsive task.
+- The two screenshots were moved out of the repository to `../restaurant-pos-wt/evidence/FE-038/`.
+- For the reviewer: the builder notes `Menu.tsx`'s table body is one indentation level short after the restructure,
+  and that the list caption became a `<p>` above several tables. Judge both.
 
 ## Handoff
 
