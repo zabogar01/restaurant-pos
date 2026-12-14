@@ -134,4 +134,94 @@ through Herdr as AGENTS.md says.
 
 ## Handoff
 
-(The builder writes this.)
+**What I did.** All four changes, on `agent/fe-038`, in one commit (the hash is in `git log`; I cannot write it into this
+file before the commit exists).
+
+1. **"86" becomes "out of stock"** wherever a person reads it. Back office: `apps/back-office/src/menu/copy.ts`
+   (`UNAVAILABLE` = "Out of stock", `EIGHTY_SIX` = "Out of stock", `eightySixName` = "Mark {name} out of stock",
+   `eightySixing` = "Marking {name} out of stock…", `eightySixed` = "{name} is now out of stock. " plus the unchanged second
+   sentence) and `apps/back-office/src/item/copy.ts` (`UNAVAILABLE` and `CONTEXT_EIGHTYSIX`, both now begin "Out of
+   stock"), plus the comment in `item/facts.ts`. POS: the tile tag and its spoken label in `MenuRegion.tsx` ("{name},
+   {price}, out of stock"), the order line's tag in `OrderPanel.tsx`, the sheet notice in `catalog/menuCopy.ts` and in
+   `menuFixtures.ts` ("A manager marked it out of stock…"), and three fixture-picker labels in `orderFixtures.ts`
+   ("Item out of stock — disabled in place", "Sheet — item out of stock mid-choice", "Fire blocked — out-of-stock pending
+   line"). Code identifiers, CSS classes (`tag-86`), comments and test names are untouched, as ruling 1 says.
+2. **BO-03 header.** `apps/back-office/src/menu/Menu.tsx` now draws one `<table>` per category group, inside
+   `#menu-list > #menu-rows`. Each table's `<thead>` holds the category-name row, then the four-column header row, so the
+   header is directly under the name and above its own rows; an empty category draws no header row. Each table is named by
+   its `<h2>` (`aria-labelledby`). The single header above the first group is gone. The list caption (`LIST_CAPTION`)
+   could not stay a `<caption>` with several tables, so it is a `<p className="menu-caption">` above them (CSS in
+   `office.css`). I kept the `#menu-list` and `#menu-rows` ids so the existing helpers still find rows.
+3. **Landing.** `apps/back-office/src/router.ts`: `start()` now replaces `/back-office/` and a path that names no screen
+   with `/back-office/menu` using `replaceState`, so there is no history entry. I kept the `landing` screen: nine
+   departure tests (tables, settings, methods, presets, staff, menu) push `/back-office/` mid-session to prove a Back to a
+   screen that draws nothing, and the rail comment says Back can reach it. Only the first load changes. A signed-out
+   visitor's URL is replaced too (the router starts before sign-in), so a later sign-in lands on Menu, and M-6 returns to the
+   screen the manager was on because nothing in that path was touched (the existing departure and reauth tests, for example
+   `menu-departure.test.tsx` "SESSION_IDLE on Save opens M-6…", still pass).
+4. **BO-04 help lines.** `OptionSections.tsx` adds a second `<p>` under each heading after the existing note, with
+   `VARIANTS_EXPLAINED` and `MODIFIERS_EXPLAINED` in `item/copy.ts`.
+
+**Decisions.** (a) BO-03's availability button label is "Out of stock" (visible) with the label "Mark {name} out of
+stock": the visible text stays inside the accessible name, as "86" was. (b) I chose the router, not the sign-in path, for
+the landing because it is one place and it satisfies "replace, don't push". (c) Per-group tables instead of a header row
+inside a shared `<tbody>`, because ruling 4 says "in the group's own table".
+
+**Red proof.** I stashed only `apps/*/src` (`git stash push -- apps/pos/src apps/back-office/src`, popped afterwards) and
+ran `npx vitest run apps/pos apps/back-office` against the updated tests. 42 tests failed, among them every new guard:
+`menu.test.tsx` "signing in at the landing…" and "a path that names no screen is replaced by Menu, with no history entry"
+(pathname stayed `/back-office/`), "draws one column header per non-empty group…" (`expected [] to have a length of 4`),
+the caption/headers test, `item-options.test.tsx` "says what a variant and a modifier are…", `menu-region.test.tsx`
+"says out of stock, never 86…", `fire.test.tsx` "tags the pending Steak line “Out of stock”…", the tables and settings
+landing tests, and every renamed wording assertion. After the pop the same tests passed. The history-entry guard counts
+calls to `pushState` made after the harness's own (`openCounting` in `menu.test.tsx`); I did not run a separate mutation that
+makes `start()` push instead of replace, so that one guard is red only against the old router, not against that mutation.
+
+**Existing tests changed, and why.** Wording only, unless noted: `apps/pos/test/{served-menu,menu-region,fire,
+served-item-sheet,sheets,off-actions}.test.tsx` ("Out of stock" for "86", the spoken label, the sheet notice;
+`off-actions.test.tsx:80`'s `reason: '86'` is the text the test looks for inside the described-by target, which is shown to a
+person, so it became `'Out of stock'` — task text said to keep it unless shown; it is shown). `apps/back-office/test/
+{menu,item,menu-availability,menu-versions}.test.tsx`. Beyond wording: (1) `menu-versions.test.tsx:208,217` asserted
+`not.toContain('86 · Unavailable')` on a row; the row now holds the available item's "Out of stock" button, so it asserts
+`not.toContain('Make available')` instead (same intent: the row shows the read's record, not the 86 answer). (2) `menu.test.tsx`
+caption/header test: `caption` became `.menu-caption`, and headers are checked per group (12 `th` over three groups);
+the "press on Menu from the landing" test became a landing test. (3) `tables.test.tsx` and `settings.test.tsx` start at
+`/back-office/` and asserted no `h1`; they now assert `Menu`, and `tables.test.tsx` expects the menu's catalog read before
+its own list read (`MENU_READ`); `tables.test.tsx:62`'s test now expects `/back-office/menu`. These two files were not
+in the task's list for the landing (only `tables.test.tsx:62-67` and `menu.test.tsx:54-56` were); they failed for the same
+reason. `routes.test.ts` is unchanged because `landing` stays. E2E: `menu.spec.ts`, `pos-catalog.spec.ts`,
+`support/catalog.ts` (wording; the helper asserts the row's `.menu-availability` span, because the available row's own
+button now also says "Out of stock").
+
+**Screenshots (ruling 3).** `evidence/FE-038/pos-tile-out-of-stock.png` (the 150px tile with the largest price,
+99.999.999) and `evidence/FE-038/pos-order-line-out-of-stock.png` (an order line), taken by a throwaway Playwright spec
+that I deleted. The pre-commit hook refuses `evidence/` for the builder role (not in its owned paths), so the two files are
+left untracked in the worktree and `git status` is not clean by exactly that directory; the lead should commit or move them. Measured: the tag stays inside the tile and does not overlap the price. The order line's tag sits on one
+line, clear of the amount and the 56px remove slot. **Open question for the lead:** on the narrowest tile with the largest
+price the tag does not fit on one line; it wraps to two ("Out of / stock", 45 by 32px inside the 96px tile) with no clip
+and no overlap. I read ruling 3's three failures (clip, overlap, pushed control) as the test and did not block; if one line
+is required, the tile needs a design decision (a shorter word, or a taller tile), which is the designer's. With ordinary
+prices such as 240.000 I did not measure.
+
+**Copy rows changed (for the designer's SCREEN-INVENTORY).** BO-03 availability: "86 · Unavailable" to "Out of stock". BO-03
+action button: "86" to "Out of stock"; its name "Mark {name} 86" to "Mark {name} out of stock". BO-03 progress "Marking {name}
+86…" to "Marking {name} out of stock…". BO-03 result "{name} is now marked 86. …" to "{name} is now out of stock. …". BO-04
+status "86 · Unavailable" to "Out of stock"; BO-04 context sentence "86 · Unavailable. Saving does not make it
+available. …" to "Out of stock. Saving …". BO-04 new: variants "A variant is a choice the customer must make, such as size."
+and modifiers "A modifier is an optional extra, such as extra cheese.". POS tile tag and order-line tag "86" to "Out of
+stock"; POS tile spoken label "{name}, {price}, unavailable, 86" to "{name}, {price}, out of stock"; POS M-2 notice "A
+manager marked it 86." to "A manager marked it out of stock.". Three fixture picker labels (listed above).
+
+**Found, not fixed.** (1) The indentation of the table body in `Menu.tsx` is one level short after the restructure; I did
+not re-indent about 120 lines of unchanged markup, to keep the diff readable. (2) `docs/design/` still says "86" (the
+designer's). (3) A signed-out visitor at `/back-office/` has the URL replaced with `/back-office/menu` before sign-in; harmless
+but worth knowing. (4) The first baseline `npm run verify` run overlapped my first source edits, so its 6284 tests are not a
+clean baseline (it passed: 180 files, 6284 tests); I did not run `test:e2e:all` before changing anything either.
+
+**Verification.** `npm run verify`: typecheck clean; 180 test files passed, 6289 tests passed (the 5 extra are my new tests).
+`npm run test:e2e:all`: 152 passed (chromium and webkit), 0 failed. No formatter was run.
+
+**Next agent needs:** the lead's ruling on the two-line tag on the narrowest tile at the largest price; the designer to
+update the copy rows above.
+
+DONE

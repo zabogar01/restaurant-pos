@@ -49,12 +49,12 @@ export const EDIT = 'Edit';
 export const editItemName = (name: string): string => `Edit ${name}`;
 export const ARCHIVED_ITEM = 'Archived item';
 export const AVAILABLE = 'Available';
-export const UNAVAILABLE = '86 · Unavailable';
+export const UNAVAILABLE = 'Out of stock';
 export const archiveItemName = (name: string): string => `Archive item ${name}`;
 export const restoreItemName = (name: string): string => `Restore item ${name}`;
-export const EIGHTY_SIX = '86';
+export const EIGHTY_SIX = 'Out of stock';
 export const MAKE_AVAILABLE = 'Make available';
-export const eightySixName = (name: string): string => `Mark ${name} 86`;
+export const eightySixName = (name: string): string => `Mark ${name} out of stock`;
 export const makeAvailableName = (name: string): string => `Make available ${name}`;
 export const HIDDEN_CATEGORY = 'Hidden from the POS · category archived';
 export const HIDDEN_ITEM = 'Hidden from the POS · item archived';
@@ -146,11 +146,11 @@ export const itemArchived = (name: string, categoryArchivedToo: boolean): string
   `${name} archived. It is kept for history.${categoryArchivedToo ? ITEM_IN_ARCHIVED_CATEGORY : ''}`;
 export const itemRestored = (name: string, categoryArchivedToo: boolean): string =>
   `${name} restored.${categoryArchivedToo ? ITEM_IN_ARCHIVED_CATEGORY : ''}`;
-export const eightySixing = (name: string): string => `Marking ${name} 86…`;
+export const eightySixing = (name: string): string => `Marking ${name} out of stock…`;
 export const makingAvailable = (name: string): string => `Making ${name} available…`;
 const STAYS_HIDDEN = 'It stays hidden from the POS while it or its category is archived.';
 export const eightySixed = (name: string, hidden: boolean): string =>
-  `${name} is now marked 86. ${hidden ? STAYS_HIDDEN : 'At the POS it is disabled in place, not removed.'}`;
+  `${name} is now out of stock. ${hidden ? STAYS_HIDDEN : 'At the POS it is disabled in place, not removed.'}`;
 export const availableAgain = (name: string, hidden: boolean): string =>
   `${name} is available again.${hidden ? ` ${STAYS_HIDDEN}` : ''}`;
 export const stateUnknown = (name: string): string =>

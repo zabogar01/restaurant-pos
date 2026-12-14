@@ -13,7 +13,7 @@ import {
 // BO-04's status and context, the pure half (DESIGN-020 round 2, F5; PHASE1-S4c2a ruling 17).
 // Availability and archive status are facts here; changing them is Menu's.
 
-/** `[Archived item · ]Available` or `[Archived item · ]86 · Unavailable`, as the comparison also reads it. */
+/** `[Archived item · ]Available` or `[Archived item · ]Out of stock`, as the comparison also reads it. */
 export const itemFacts = (item: ItemView): string =>
   `${item.isActive ? '' : ARCHIVED_PREFIX}${item.isAvailable ? AVAILABLE : UNAVAILABLE}`;
 

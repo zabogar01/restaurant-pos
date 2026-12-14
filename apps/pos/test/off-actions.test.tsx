@@ -77,7 +77,7 @@ const ROWS: ReadonlyArray<Row> = [
   { name: 'stepper − at 1 (line sheet)', setup: () => order('sheet-line'), find: () => named('Decrease quantity'), reason: 'Minimum 1' },
   { name: 'Update to n, unchanged', setup: () => order('sheet-line'), find: () => q('[data-action="update-quantity"]') },
   { name: 'Add to order, item 86’d', setup: () => order('sheet-item86'), find: () => named('Add to order'), reason: 'no longer available' },
-  { name: '86’d tile', setup: () => order('eightysix'), find: () => q('.menu-tile--off'), reason: '86' },
+  { name: '86’d tile', setup: () => order('eightysix'), find: () => q('.menu-tile--off'), reason: 'Out of stock' },
   { name: 'Send to kitchen, fire refused', setup: () => order('fireblocked'), find: () => q('.order-actions [data-action="fire"]'), reason: 'Cannot send to the kitchen' },
   { name: 'Send to kitchen, locked', setup: () => order('lock-draft'), find: () => q('.order-actions .action--off') },
   { name: 'void Continue, no reason chosen', setup: () => order('sheet-voidline'), find: () => named('Continue') },

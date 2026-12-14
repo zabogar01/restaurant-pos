@@ -125,7 +125,7 @@ export const CEILING_REASON = (limit: bigint) => ({
 export const cannotIncrease = (ceilingSentence: string) => `Cannot increase quantity. ${ceilingSentence}`;
 
 export const UNAVAILABLE_NOTICE = (name: string) =>
-  `${name} is no longer available. A manager marked it 86. Your choices are kept, but it cannot be added.`;
+  `${name} is no longer available. A manager marked it out of stock. Your choices are kept, but it cannot be added.`;
 export const GONE_NOTICE = (name: string) => `${name} is no longer on the menu. Your choices are kept, but it cannot be added.`;
 
 /**

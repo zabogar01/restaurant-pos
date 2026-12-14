@@ -17,7 +17,7 @@ const notify = () => {
   for (const listener of [...listeners]) listener();
 };
 
-/** The screen the address bar names; an unknown path reads as the landing until it is replaced. */
+/** The screen the address bar names; an unknown path reads as the landing (`start` replaces it with Menu). */
 const read = (): Screen => screenAt(window.location.pathname) ?? 'landing';
 
 /** The screen the work area shows. Differs from the address bar only while a decision restores it. */
@@ -38,9 +38,14 @@ export const router = {
     };
   },
 
-  /** Replaces a path that names no screen with the landing; listens for Back and Forward. Returns the stop. */
+  /**
+   * Replaces the landing and a path that names no screen with Menu, so a manager who signs in sees BO-03
+   * and not an empty frame; listens for Back and Forward. Returns the stop. The landing stays a screen:
+   * browser Back can still reach it, and it draws nothing there.
+   */
   start(): () => void {
-    if (screenAt(window.location.pathname) === null) window.history.replaceState(null, '', PATHS.landing);
+    const named = screenAt(window.location.pathname);
+    if (named === null || named === 'landing') window.history.replaceState(null, '', PATHS.menu);
     shown = read();
     notify();
     const onPop = () => {

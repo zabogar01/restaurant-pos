@@ -48,23 +48,24 @@ describe('AC 1. the rail and the route', () => {
     expect(sessionState(host)).toBe('signed-in');
     const rail = host.querySelector('.bonav')!;
     expect(rail.querySelector('[role="group"] .bonav__sec')!.textContent).toBe('Configuration');
-    expect(host.querySelector('h1')).toBeNull();
-    expect(configCalls(h)).toEqual([]);
+    expect(host.querySelector('h1')!.textContent).toBe('Menu');
+    const MENU_READ = 'GET /api/back-office/config/catalog';
+    expect(configCalls(h)).toEqual([MENU_READ]);
 
     tap(named(rail as HTMLElement, 'Tables'));
     await h.settle();
     expect(window.location.pathname).toBe('/back-office/tables');
     expect(host.querySelector('h1')!.textContent).toBe('Tables');
     expect(named(rail as HTMLElement, 'Tables').getAttribute('aria-current')).toBe('page');
-    expect(configCalls(h)).toEqual([LIST]);
+    expect(configCalls(h)).toEqual([MENU_READ, LIST]);
   });
 
-  it('replaces a path that names no screen with the landing, dropping the query', async () => {
+  it('replaces a path that names no screen with Menu, dropping the query', async () => {
     h = harness('/back-office/nowhere?draft=1');
     view = await openScreens(h);
-    expect(window.location.pathname).toBe('/back-office/');
+    expect(window.location.pathname).toBe('/back-office/menu');
     expect(window.location.search).toBe('');
-    expect(view.host.querySelector('h1')).toBeNull();
+    expect(view.host.querySelector('h1')!.textContent).toBe('Menu');
   });
 
   it('a reload at the Tables path signs in to BO-05', async () => {

@@ -198,23 +198,23 @@ describe('AC 8 (FE-037). a read and a command that overlap are reconciled by the
   });
 
   describe('(d) items', () => {
-    const toggle86 = { key: ITEM_86, press: 'Mark Burger 86', answer: itemAnswer(13, burger86) };
+    const toggle86 = { key: ITEM_86, press: 'Mark Burger out of stock', answer: itemAnswer(13, burger86) };
     const newerBurger = catalog(14, undefined, MENU_ITEMS.map((i) => (i.itemId === BURGER.itemId ? bigBurger : i)));
 
     it('the read (14, renamed and still available) arrives first, then the 86 answer (13): the row shows the read’s record', async () => {
       const host = await overlapping(toggle86, newerBurger, 'read-first');
       const row = rowText(itemRow(host, BURGER.itemId));
       expect(row).toContain('Big burger');
-      expect(row).not.toContain('86 · Unavailable');
+      expect(row).not.toContain('Make available');
       // The answer is still announced.
-      expect(text(pageStatus(host))).toContain('Burger is now marked 86.');
+      expect(text(pageStatus(host))).toContain('Burger is now out of stock.');
     });
 
     it('the 86 answer (13) arrives first, then the read (14): the row shows the read’s record', async () => {
       const host = await overlapping(toggle86, newerBurger, 'answer-first');
       const row = rowText(itemRow(host, BURGER.itemId));
       expect(row).toContain('Big burger');
-      expect(row).not.toContain('86 · Unavailable');
+      expect(row).not.toContain('Make available');
     });
   });
 });

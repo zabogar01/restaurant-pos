@@ -49,7 +49,7 @@ describe('AC 1. navigation', () => {
     const host = await open(undefined, '/back-office/');
     const rail = host.querySelector<HTMLElement>('.bonav')!;
     expect(text(rail)).toBe('ConfigurationMenuTablesStaffDiscount presetsSettings');
-    expect(host.querySelector('h1')).toBeNull();
+    expect(host.querySelector('h1')!.textContent).toBe('Menu');
     expect(h.count(READ)).toBe(0);
 
     tap(named(rail, 'Settings'));

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useSyncExternalStore, type FormEvent } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type FormEvent } from 'react';
 import { DEPARTURE_BODY, DEPARTURE_BODY_UNCERTAIN } from '../copy.js';
 import { Decision } from '../forms/Decision.js';
 import { useSession } from '../session/useSession.js';
@@ -336,35 +336,29 @@ export function Menu({ model }: { model: MenuModel }) {
           </div>
         )}
         {usable && categories.length > 0 && (
-          <table className="office-table menu-table" id="menu-list">
-            <caption>{LIST_CAPTION}</caption>
-            <colgroup>
-              <col className="item-col" />
-              <col className="price-col" />
-              <col className="availability-col" />
-              <col className="actions-col" />
-            </colgroup>
-            <thead>
-              <tr>
-                <th scope="col">{COLUMN_ITEM}</th>
-                <th scope="col" className="num">
-                  {COLUMN_PRICE}
-                </th>
-                <th scope="col">{COLUMN_AVAILABILITY}</th>
-                <th scope="col">{COLUMN_ACTIONS}</th>
-              </tr>
-            </thead>
-            <tbody id="menu-rows">
+          <div id="menu-list">
+            <p className="menu-caption">{LIST_CAPTION}</p>
+            <div id="menu-rows">
               {grouped.map(({ category, items: rows }) => {
                 const id = category.categoryId;
                 const marked = holder?.kind === 'category' && holder.id === id;
                 const reorderOff = busy || !complete || noVersion || activeItemScope(items, id).length < 2;
+                const headingId = `menu-category-${id}`;
                 return (
-                  <Fragment key={id}>
+                  // One table per group: the category's name, then the column header of its own rows, then the
+                  // rows. An empty category has no rows to label, so it draws no column header.
+                  <table key={id} className="office-table menu-table" aria-labelledby={headingId}>
+                    <colgroup>
+                      <col className="item-col" />
+                      <col className="price-col" />
+                      <col className="availability-col" />
+                      <col className="actions-col" />
+                    </colgroup>
+                    <thead>
                     <tr className="category-row" data-category={id} data-active={category.isActive}>
                       <td colSpan={4}>
                         <div className="menu-category">
-                          <h2>{categoryHeading(category.name, category.isActive)}</h2>
+                          <h2 id={headingId}>{categoryHeading(category.name, category.isActive)}</h2>
                           <div className="office-actions">
                             <button
                               type="button"
@@ -416,6 +410,18 @@ export function Menu({ model }: { model: MenuModel }) {
                         {marked && <span className="table-holder">{NAME_IN_USE}</span>}
                       </td>
                     </tr>
+                    {rows.length > 0 && (
+                      <tr>
+                        <th scope="col">{COLUMN_ITEM}</th>
+                        <th scope="col" className="num">
+                          {COLUMN_PRICE}
+                        </th>
+                        <th scope="col">{COLUMN_AVAILABILITY}</th>
+                        <th scope="col">{COLUMN_ACTIONS}</th>
+                      </tr>
+                    )}
+                    </thead>
+                    <tbody>
                     {rows.length === 0 && (
                       <tr data-empty-category={id}>
                         <td colSpan={4}>{category.isActive ? EMPTY_CATEGORY : EMPTY_CATEGORY_ARCHIVED}</td>
@@ -484,11 +490,12 @@ export function Menu({ model }: { model: MenuModel }) {
                         </tr>
                       );
                     })}
-                  </Fragment>
+                    </tbody>
+                  </table>
                 );
               })}
-            </tbody>
-          </table>
+            </div>
+          </div>
         )}
       </section>
 

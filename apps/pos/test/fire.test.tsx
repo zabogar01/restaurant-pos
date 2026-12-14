@@ -145,7 +145,7 @@ describe('fireblocked: the artifact’s composition', () => {
   it('86s the Steak tile in place, keeping its slot (ruling C-3)', () => {
     const steak = host.querySelector<HTMLElement>('.menu-tile[data-item="steak"]')!;
     expect(steak.classList.contains('menu-tile--off')).toBe(true);
-    expect(steak.querySelector('.tag-86')!.textContent).toBe('86');
+    expect(steak.querySelector('.tag-86')!.textContent).toBe('Out of stock');
     expect([...host.querySelectorAll<HTMLElement>('.menu-grid > .menu-tile')].findIndex((t) => t.dataset.item === 'steak')).toBe(2);
   });
 
@@ -157,6 +157,12 @@ describe('fireblocked: the artifact’s composition', () => {
     ]);
     expect(taggedNames()).toEqual(['Steak']);
     expect(text('.round-head__tag')).toEqual(['MANAGER TO VOID', 'MANAGER TO VOID', 'REMOVE FREELY']);
+  });
+
+  it('tags the pending Steak line “Out of stock”, and no panel text says 86', () => {
+    const tags = [...host.querySelectorAll('.order-lines .tag-86')].map((t) => t.textContent);
+    expect(tags).toEqual(['Out of stock']);
+    expect(host.querySelector('.order-panel')!.textContent).not.toMatch(/\b86\b/);
   });
 
   it('puts the refusal between the lines and the totals, naming the line, as a standing condition', () => {
@@ -254,7 +260,7 @@ describe('fireblocked-overflow: the block clears while the order still has work 
     act(() => [...host.querySelectorAll<HTMLElement>('.menu-category')].find((c) => c.textContent === 'Drinks')!.click());
     const coffee = host.querySelector<HTMLElement>('.menu-tile[data-item="coffee"]')!;
     expect(coffee.classList.contains('menu-tile--off')).toBe(true);
-    expect(coffee.querySelector('.tag-86')!.textContent).toBe('86');
+    expect(coffee.querySelector('.tag-86')!.textContent).toBe('Out of stock');
     expect(host.querySelectorAll('.menu-tile--off')).toHaveLength(1);
     // Never removed, never moved: a hand already going for Coffee finds Coffee.
     expect([...host.querySelectorAll<HTMLElement>('.menu-grid > .menu-tile')].findIndex((t) => t.dataset.item === 'coffee')).toBe(2);

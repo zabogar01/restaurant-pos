@@ -217,7 +217,7 @@ describe('7. the open sheet follows the item between polls', () => {
     await change([{ ...FULL, available: false }, SATE, TEA]);
     expect(dialog()).not.toBeNull();
     expect([pressed('small'), pressed('egg')]).toEqual([true, true]);
-    expect(notice().textContent).toBe('Nasi Goreng is no longer available. A manager marked it 86. Your choices are kept, but it cannot be added.');
+    expect(notice().textContent).toBe('Nasi Goreng is no longer available. A manager marked it out of stock. Your choices are kept, but it cannot be added.');
     expect(off(add())).toBe(true);
     expect(reason().textContent).toBe('This item is unavailable.');
     expect(add().getAttribute('aria-describedby')).toBe('served-add-reason');
@@ -349,7 +349,7 @@ describe('7. the open sheet follows the item between polls', () => {
     await chosen();
     await change([{ ...FULL, price: '50000', available: false }, SATE, TEA]);
     expect(notice().textContent).toBe(
-      `Nasi Goreng is no longer available. A manager marked it 86. Your choices are kept, but it cannot be added. ${CHANGED}`
+      `Nasi Goreng is no longer available. A manager marked it out of stock. Your choices are kept, but it cannot be added. ${CHANGED}`
     );
     await change([{ ...FULL, price: '50000' }, SATE, TEA]);
     expect(notice().textContent).toBe(CHANGED);
