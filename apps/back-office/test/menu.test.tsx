@@ -32,7 +32,24 @@ const open = async (first?: Parameters<typeof openMenu>[1], path?: string) => {
   view = await openMenu(h, first);
   return view.host;
 };
-const focusedName = () => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? null;
+/** Opens at a path, counting the history entries the client itself adds (the harness's own push is not counted). */
+let pushed = 0;
+const openCounting = async (path: string) => {
+  h = harness(path);
+  const push = window.history.pushState.bind(window.history);
+  pushed = 0;
+  window.history.pushState = (...args: Parameters<History['pushState']>) => {
+    pushed += 1;
+    push(...args);
+  };
+  try {
+    view = await openMenu(h);
+  } finally {
+    window.history.pushState = push;
+  }
+  return view.host;
+};
+const focusedName =() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? null;
 
 describe('AC 1. the rail and the route', () => {
   it('lists Menu, Tables, Staff, Discount presets and Settings in that order under Configuration, Menu current on BO-03', async () => {
@@ -51,14 +68,22 @@ describe('AC 1. the rail and the route', () => {
     expect(window.location.pathname).toBe('/back-office/menu');
   });
 
-  it('a press on Menu from the landing opens BO-03 and reads the catalog once', async () => {
-    const host = await open(undefined, '/back-office/');
-    expect(host.querySelector('h1')).toBeNull();
-    tap(named(rail(host), 'Menu'));
-    await h.settle();
+  it('signing in at the landing shows BO-03 at its path, replacing the URL, and reads the catalog once', async () => {
+    const host = await openCounting('/back-office/');
     expect(window.location.pathname).toBe('/back-office/menu');
     expect(host.querySelector('h1')!.textContent).toBe('Menu');
     expect(h.count(READ)).toBe(1);
+    expect(pushed).toBe(0);
+  });
+});
+
+describe('the landing', () => {
+  it('a path that names no screen is replaced by Menu, with no history entry and the query dropped', async () => {
+    const host = await openCounting('/back-office/nowhere?draft=1');
+    expect(window.location.pathname).toBe('/back-office/menu');
+    expect(window.location.search).toBe('');
+    expect(host.querySelector('h1')!.textContent).toBe('Menu');
+    expect(pushed).toBe(0);
   });
 });
 
@@ -88,18 +113,24 @@ describe('AC 2. grouping, order and counts', () => {
     expect(rowText(itemRow(host, APPLE.itemId))).toContain('Archived item');
     expect(rowText(itemRow(host, BURGER.itemId))).not.toContain('Hidden from the POS');
     expect(rowText(itemRow(host, BURGER.itemId))).toContain('Available');
-    expect(rowText(itemRow(host, SODA.itemId))).toContain('86 · Unavailable');
+    expect(rowText(itemRow(host, SODA.itemId))).toContain('Out of stock');
   });
 
   it('draws the table’s caption and headers, and the category notes', async () => {
     const host = await open();
-    expect(text(host.querySelector('caption'))).toBe('Active categories first · Archived items stay in their category');
-    expect([...host.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual([
-      'Item',
-      'Base price · IDR',
-      'Availability',
-      'Actions',
-    ]);
+    expect(text(host.querySelector('.menu-caption'))).toBe('Active categories first · Archived items stay in their category');
+    // One header row per non-empty group, in the group's own table; none above the first group alone.
+    const tables = [...host.querySelectorAll('#menu-rows table')];
+    expect(tables).toHaveLength(3);
+    for (const table of tables) {
+      expect([...table.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual([
+        'Item',
+        'Base price · IDR',
+        'Availability',
+        'Actions',
+      ]);
+    }
+    expect(host.querySelectorAll('thead th')).toHaveLength(12);
     expect(text(categoryRow(host, MAINS.categoryId))).toContain('Archiving this category hides its items from the POS without changing them.');
     expect(text(categoryRow(host, SEASONAL.categoryId))).toContain(
       'Hidden from the POS. Item status and availability are kept. Restore this category to show its active, available items again.'
@@ -109,17 +140,37 @@ describe('AC 2. grouping, order and counts', () => {
     );
   });
 
+  it('draws one column header per non-empty group, in the group’s own table below its name, and none for an empty category', async () => {
+    const empty = cat(9, 'Specials', 3);
+    const host = await open(catalog(5, [MAINS, SEASONAL, DRINKS, empty]));
+    const tables = [...host.querySelectorAll('#menu-rows table')];
+    expect(tables).toHaveLength(4);
+    const nonEmpty = tables.filter((t) => t.querySelector('[data-empty-category]') === null);
+    expect(nonEmpty).toHaveLength(3);
+    expect(host.querySelectorAll('thead tr:not(.category-row)')).toHaveLength(nonEmpty.length);
+    for (const table of nonEmpty) {
+      const rows = [...table.querySelectorAll('thead tr')];
+      // The category's name first, then the header of this group's own rows.
+      expect(rows[0]!.classList.contains('category-row')).toBe(true);
+      expect(rows[1]!.querySelectorAll('th')).toHaveLength(4);
+      expect(table.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+    }
+    const emptyTable = tables.find((t) => t.querySelector('[data-empty-category]') !== null)!;
+    expect(emptyTable.querySelectorAll('th')).toHaveLength(0);
+    expect(emptyTable.getAttribute('aria-labelledby')).toBe(emptyTable.querySelector('h2')!.id);
+  });
+
   it('has one availability control on every item row, archived and hidden ones included, beside Edit and New item', async () => {
     const host = await open();
     const names = [...host.querySelectorAll('button, a')].map((el) => el.getAttribute('aria-label') ?? el.textContent ?? '');
-    expect(names.filter((n) => /\b86\b|Make available/.test(n))).toEqual([
-      'Mark Burger 86',
-      'Mark Item 2 86',
-      'Mark Item 10 86',
-      'Mark Apple 86',
+    expect(names.filter((n) => /out of stock$|Make available/.test(n))).toEqual([
+      'Mark Burger out of stock',
+      'Mark Item 2 out of stock',
+      'Mark Item 10 out of stock',
+      'Mark Apple out of stock',
       'Make available Soda',
-      'Mark Pie 86',
-      'Mark Stew 86',
+      'Mark Pie out of stock',
+      'Mark Stew out of stock',
     ]);
     // Exactly one per item row, a button, labelled for its state and named to begin with the label.
     for (const item of MENU_ITEMS) {
@@ -128,9 +179,9 @@ describe('AC 2. grouping, order and counts', () => {
       const control = controls[0]!;
       expect(control.tagName).toBe('BUTTON');
       expect(control.getAttribute('data-availability')).toBe(item.itemId);
-      expect(control.textContent).toBe(item.isAvailable ? '86' : 'Make available');
+      expect(control.textContent).toBe(item.isAvailable ? 'Out of stock' : 'Make available');
       expect(control.getAttribute('aria-label')).toBe(
-        item.isAvailable ? `Mark ${item.name} 86` : `Make available ${item.name}`
+        item.isAvailable ? `Mark ${item.name} out of stock` : `Make available ${item.name}`
       );
       expect(control.getAttribute('aria-disabled')).toBeNull();
       expect(control.hasAttribute('disabled')).toBe(false);

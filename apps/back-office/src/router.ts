@@ -17,11 +17,19 @@ const notify = () => {
   for (const listener of [...listeners]) listener();
 };
 
-/** The screen the address bar names; an unknown path reads as the landing until it is replaced. */
-const read = (): Screen => screenAt(window.location.pathname) ?? 'landing';
+/**
+ * The screen the address bar names. A path that names none, `/back-office/` among them, is first replaced
+ * with Menu's, on the first load and on every arrival by Back or Forward, so there is no empty frame.
+ */
+function read(): Screen {
+  const named = screenAt(window.location.pathname);
+  if (named !== null) return named;
+  window.history.replaceState(null, '', PATHS.menu);
+  return 'menu';
+}
 
 /** The screen the work area shows. Differs from the address bar only while a decision restores it. */
-let shown: Screen = read();
+let shown: Screen = 'menu';
 
 function arrive(destination: Screen): void {
   if (screenAt(window.location.pathname) !== destination) window.history.pushState(null, '', PATHS[destination]);
@@ -38,9 +46,8 @@ export const router = {
     };
   },
 
-  /** Replaces a path that names no screen with the landing; listens for Back and Forward. Returns the stop. */
+  /** Reads where the address bar is, and listens for Back and Forward. Returns the stop. */
   start(): () => void {
-    if (screenAt(window.location.pathname) === null) window.history.replaceState(null, '', PATHS.landing);
     shown = read();
     notify();
     const onPop = () => {

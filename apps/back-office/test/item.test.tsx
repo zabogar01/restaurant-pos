@@ -453,9 +453,9 @@ describe('AC 17. the status and the facts', () => {
 
   it('an 86’d item: 86 · Unavailable, with the 86 sentence', async () => {
     const host = await statusOf('Soda');
-    expect(statusLine(host)).toBe('86 · Unavailable');
+    expect(statusLine(host)).toBe('Out of stock');
     expect(context(host)).toBe(
-      '86 · Unavailable. Saving does not make it available. Availability and archive actions are on Menu. Existing orders keep their saved names and prices.'
+      'Out of stock. Saving does not make it available. Availability and archive actions are on Menu. Existing orders keep their saved names and prices.'
     );
   });
 
@@ -472,7 +472,7 @@ describe('AC 17. the status and the facts', () => {
       'Stew',
       MENU_ITEMS.map((i) => (i.itemId === STEW.itemId ? { ...i, isAvailable: false } : i))
     );
-    expect(statusLine(host)).toBe('Archived item · 86 · Unavailable · Hidden from the POS · category archived');
+    expect(statusLine(host)).toBe('Archived item · Out of stock · Hidden from the POS · category archived');
     expect(context(host)).toContain('Archived item. Saving does not restore it.');
   });
 
@@ -513,9 +513,9 @@ describe('AC 18. BO-03’s two new controls', () => {
     ]);
     expect(controls(categoryRow(host, SEASONAL.categoryId))).toEqual(['Rename category Seasonal', 'Restore category Seasonal']);
     // The availability control (PHASE1-S5) sits in the Availability cell, ahead of the Actions cell.
-    expect(controls(itemRow(host, BURGER.itemId))).toEqual(['Mark Burger 86', 'Edit Burger', 'Archive item Burger']);
-    expect(controls(itemRow(host, APPLE.itemId))).toEqual(['Mark Apple 86', 'Edit Apple', 'Restore item Apple']);
-    expect(controls(itemRow(host, STEW.itemId))).toEqual(['Mark Stew 86', 'Edit Stew', 'Restore item Stew']);
+    expect(controls(itemRow(host, BURGER.itemId))).toEqual(['Mark Burger out of stock', 'Edit Burger', 'Archive item Burger']);
+    expect(controls(itemRow(host, APPLE.itemId))).toEqual(['Mark Apple out of stock', 'Edit Apple', 'Restore item Apple']);
+    expect(controls(itemRow(host, STEW.itemId))).toEqual(['Mark Stew out of stock', 'Edit Stew', 'Restore item Stew']);
     // Each is a button that names no record in an address, never a link.
     expect([...host.querySelectorAll('[data-edit], [data-new-item]')].map((el) => el.tagName)).toEqual(
       Array(host.querySelectorAll('[data-edit], [data-new-item]').length).fill('BUTTON')

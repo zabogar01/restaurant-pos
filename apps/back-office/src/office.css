@@ -224,7 +224,8 @@ b, strong { font-weight: var(--frost-weight-semibold); }
 .menu-table .office-actions { gap: var(--frost-space-2); }
 .menu-table tr[data-active='false'] td { color: var(--frost-muted); }
 .menu-availability { display: block; margin-bottom: var(--frost-space-2); }
-.menu-table caption { text-align: left; font-size: var(--frost-text-12); color: var(--frost-muted); padding-bottom: var(--frost-space-3); }
+.menu-caption { margin: 0; text-align: left; font-size: var(--frost-text-12); color: var(--frost-muted); padding-bottom: var(--frost-space-3); }
+.menu-table + .menu-table { margin-top: var(--frost-space-6); }
 .menu-table [aria-disabled='true'] { color: var(--frost-unavailable-text); background: var(--frost-unavailable); cursor: default; }
 .menu-reorder { list-style: none; padding: 0; margin: 0; }
 .menu-reorder li { display: flex; gap: var(--frost-space-3); align-items: center; padding-block: var(--frost-space-3); border-bottom: var(--frost-divider-stroke); }

@@ -39,7 +39,7 @@ const open = async (first?: Parameters<typeof openMenu>[1]) => {
   return view.host;
 };
 
-const mark86 = (name: string) => `Mark ${name} 86`;
+const mark86 = (name: string) => `Mark ${name} out of stock`;
 const makeAvailable = (name: string) => `Make available ${name}`;
 const decision = () => dialogNamed('Discard unsaved changes?');
 const m6 = () => dialogNamed('Your session timed out')!;
@@ -87,7 +87,7 @@ describe('86 and Make available, from the row', () => {
     await h.settle();
     expect(h.count(ITEM_86)).toBe(1);
     expect(bodyOf(h, ITEM_86)).toEqual({ itemId: BURGER.itemId });
-    expect(text(pageStatus(host))).toBe('Marking Burger 86…');
+    expect(text(pageStatus(host))).toBe('Marking Burger out of stock…');
     expect(document.activeElement).toBe(pageStatus(host));
     for (const name of [
       mark86('Burger'), mark86('Item 10'), makeAvailable('Soda'), 'Edit Burger', 'New category', 'Rename category Mains',
@@ -109,8 +109,8 @@ describe('86 and Make available, from the row', () => {
     h.reply(ITEM_86, itemAnswer(6, { ...BURGER, isAvailable: false }));
     tap(named(host, mark86('Burger')));
     await h.settle();
-    expect(text(pageStatus(host))).toBe(`Burger is now marked 86. ${DISABLED_IN_PLACE}`);
-    expect(rowText(itemRow(host, BURGER.itemId))).toContain('86 · Unavailable');
+    expect(text(pageStatus(host))).toBe(`Burger is now out of stock. ${DISABLED_IN_PLACE}`);
+    expect(rowText(itemRow(host, BURGER.itemId))).toContain('Out of stock');
     expect(named(host, makeAvailable('Burger')).textContent).toBe('Make available');
     expect(document.activeElement).toBe(named(host, 'Edit Burger'));
     expect(aria(named(host, mark86('Item 10')))).toBe(false);
@@ -125,7 +125,7 @@ describe('86 and Make available, from the row', () => {
     expect(bodyOf(h, ITEM_AVAILABLE)).toEqual({ itemId: SODA.itemId });
     expect(text(pageStatus(host))).toBe('Soda is available again.');
     expect(rowText(itemRow(host, SODA.itemId))).toContain('Available');
-    expect(named(host, mark86('Soda')).textContent).toBe('86');
+    expect(named(host, mark86('Soda')).textContent).toBe('Out of stock');
     expect(document.activeElement).toBe(named(host, 'Edit Soda'));
   });
 
@@ -142,13 +142,13 @@ describe('86 and Make available, from the row', () => {
     h.reply(ITEM_86, itemAnswer(6, { ...APPLE, isAvailable: false }));
     tap(named(host, mark86('Apple')));
     await h.settle();
-    expect(text(pageStatus(host))).toBe(`Apple is now marked 86. ${STAYS_HIDDEN}`);
+    expect(text(pageStatus(host))).toBe(`Apple is now out of stock. ${STAYS_HIDDEN}`);
     expect(text(pageStatus(host))).not.toContain('disabled in place');
 
     h.reply(ITEM_86, itemAnswer(7, { ...PIE, isAvailable: false }));
     tap(named(host, mark86('Pie')));
     await h.settle();
-    expect(text(pageStatus(host))).toBe(`Pie is now marked 86. ${STAYS_HIDDEN}`);
+    expect(text(pageStatus(host))).toBe(`Pie is now out of stock. ${STAYS_HIDDEN}`);
     expect(document.activeElement).toBe(named(host, 'Edit Pie'));
   });
 
@@ -171,8 +171,8 @@ describe('86 and Make available, from the row', () => {
     h.reply(ITEM_86, itemAnswer(5, { ...BURGER, isAvailable: false }));
     tap(named(host, mark86('Burger')));
     await h.settle();
-    expect(text(pageStatus(host))).toBe(`Burger is now marked 86. ${DISABLED_IN_PLACE}`);
-    expect(rowText(itemRow(host, BURGER.itemId))).toContain('86 · Unavailable');
+    expect(text(pageStatus(host))).toBe(`Burger is now out of stock. ${DISABLED_IN_PLACE}`);
+    expect(rowText(itemRow(host, BURGER.itemId))).toContain('Out of stock');
     expect(document.activeElement).toBe(named(host, 'Edit Burger'));
     // The version did not move: the next edit still carries 5.
     h.reply(CATEGORY_UPDATE, category(6, { ...MAINS, name: 'Main plates' }));
@@ -254,9 +254,9 @@ describe('the unknown, failed and refused outcomes of an 86', () => {
     held.deliver(itemAnswer(6, { ...BURGER, isAvailable: false }));
     await h.settle();
     expect(m6()).not.toBeNull();
-    expect(text(pageStatus(host))).toBe('Marking Burger 86…');
+    expect(text(pageStatus(host))).toBe('Marking Burger out of stock…');
     await resume(host);
-    expect(text(pageStatus(host))).toBe(`Burger is now marked 86. ${DISABLED_IN_PLACE}`);
+    expect(text(pageStatus(host))).toBe(`Burger is now out of stock. ${DISABLED_IN_PLACE}`);
     expect(document.activeElement).toBe(named(host, 'Edit Burger'));
     expect(h.count(ITEM_86)).toBe(1);
   });
@@ -293,7 +293,7 @@ describe('F7. over an open editor', () => {
     expect(h.count(ITEM_86)).toBe(1);
     expect(panelName(host)).toBe('Rename Mains');
     expect(nameField(host)!.value).toBe('Main plates');
-    expect(text(pageStatus(host))).toBe(`Burger is now marked 86. ${DISABLED_IN_PLACE}`);
+    expect(text(pageStatus(host))).toBe(`Burger is now out of stock. ${DISABLED_IN_PLACE}`);
     expect(document.activeElement).toBe(named(host, 'Edit Burger'));
   });
 

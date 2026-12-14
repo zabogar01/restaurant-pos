@@ -115,7 +115,7 @@ describe('F2. a command outlives the screen, not the working area', () => {
     return host;
   }
 
-  it('a rename: Discard, leave for the landing, return before the answer: waiting, inert, then the record silently', async () => {
+  it('a rename: Discard, leave for Menu, return before the answer: waiting, inert, then the record silently', async () => {
     const host = await open('/back-office/');
     await leaveWithOutstanding(host);
     tap(named(host, 'Edit Table 1 — active'));
@@ -126,8 +126,9 @@ describe('F2. a command outlives the screen, not the working area', () => {
 
     back();
     tap(named(dialogNamed('Discard unsaved changes?')!, 'Discard'));
-    expect(window.location.pathname).toBe('/back-office/');
-    expect(host.querySelector('h1')).toBeNull();
+    await h.settle();
+    expect(window.location.pathname).toBe('/back-office/menu');
+    expect(host.querySelector('h1')!.textContent).toBe('Menu');
 
     tap(named(rail(host), 'Tables'));
     await h.settle();
@@ -158,7 +159,7 @@ describe('F2. a command outlives the screen, not the working area', () => {
 
     back();
     tap(named(dialogNamed('Discard unsaved changes?')!, 'Discard'));
-    // The answer arrives while the landing is shown.
+    // The answer arrives while Menu is shown.
     held.deliver(table({ tableId: '44444444-4444-4444-8444-444444444444', label: 'Window 2', isActive: true }));
     await h.settle();
     // The visit's read now sees the committed create.
@@ -258,7 +259,8 @@ describe('Round 3. every visit to Tables reads the list', () => {
     expect(h.count(LIST)).toBe(1);
 
     back();
-    expect(host.querySelector('h1')).toBeNull();
+    await h.settle();
+    expect(host.querySelector('h1')!.textContent).toBe('Menu');
     const extra = { tableId: '55555555-5555-4555-8555-555555555555', label: 'Window 5', isActive: true };
     const visit = h.hold(LIST);
     tap(named(rail(host), 'Tables'));

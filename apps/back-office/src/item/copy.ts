@@ -19,14 +19,14 @@ export const NOT_SAVED_YET = 'Not saved yet';
 // The status line and the context paragraph.
 export const ARCHIVED_PREFIX = 'Archived item · ';
 export const AVAILABLE = 'Available';
-export const UNAVAILABLE = '86 · Unavailable';
+export const UNAVAILABLE = 'Out of stock';
 export const HIDDEN_FROM_POS = ' · Hidden from the POS · category archived';
 export const CONTEXT_ORDINARY =
   'Save the item, its variants and its modifiers together. Existing orders keep their saved names and prices.';
 export const CONTEXT_ARCHIVED =
   'Archived item. Saving does not restore it. Availability and archive actions are on Menu. Existing orders keep their saved names and prices.';
 export const CONTEXT_EIGHTYSIX =
-  '86 · Unavailable. Saving does not make it available. Availability and archive actions are on Menu. Existing orders keep their saved names and prices.';
+  'Out of stock. Saving does not make it available. Availability and archive actions are on Menu. Existing orders keep their saved names and prices.';
 export const CONTEXT_CATEGORY_ARCHIVED =
   'Its category is archived, so it stays hidden from the POS. Category actions are on Menu. Existing orders keep their saved names and prices.';
 export const versionFacts = (version: number): string =>
@@ -153,10 +153,12 @@ export const USE_CURRENT = 'Use current item';
 
 export const VARIANTS = 'Variants';
 export const VARIANTS_NOTE = 'Single-select · one choice, with a positive or negative price change.';
+export const VARIANTS_EXPLAINED = 'A variant is a choice the customer must make, such as size.';
 export const VARIANTS_HELP = 'Names: 1–32 characters. Type a minus sign for a reduction, such as -10.000.';
 export const VARIANTS_FLOOR = 'The final unit price includes selected modifiers, then floors at zero.';
 export const MODIFIERS = 'Modifiers';
 export const MODIFIERS_NOTE = 'Multi-select · any number of choices, each adding zero or more.';
+export const MODIFIERS_EXPLAINED = 'A modifier is an optional extra, such as extra cheese.';
 export const MODIFIERS_HELP = 'Names: 1–32 characters. Price changes: 0–99.999.999; whole rupiah.';
 export const REMOVAL_NOTE =
   'Removed variants and modifiers stay on existing orders. After saving, they cannot be restored; adding the name again creates a new one.';

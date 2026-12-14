@@ -267,7 +267,7 @@ describe('AC 13. the decision, M-6 and BO-01', () => {
     const host = await open(undefined, '/back-office/menu');
     dirtyRename(host);
     act(() => {
-      window.history.pushState(null, '', '/back-office/');
+      window.history.pushState(null, '', '/back-office/tables');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     expect(window.location.pathname).toBe('/back-office/menu');
@@ -276,12 +276,13 @@ describe('AC 13. the decision, M-6 and BO-01', () => {
     expect(nameField(host)!.value).toBe('Main plates');
 
     act(() => {
-      window.history.pushState(null, '', '/back-office/');
+      window.history.pushState(null, '', '/back-office/tables');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     tap(named(decision()!, 'Discard'));
-    expect(window.location.pathname).toBe('/back-office/');
-    expect(host.querySelector('h1')).toBeNull();
+    await h.settle();
+    expect(window.location.pathname).toBe('/back-office/tables');
+    expect(host.querySelector('h1')!.textContent).toBe('Tables');
   });
 
   it('a pending save requires the decision even with an unchanged draft', async () => {
