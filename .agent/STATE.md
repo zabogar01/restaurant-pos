@@ -41,7 +41,7 @@ Nothing running. Narrative: [journal/2026-12-14.md](journal/2026-12-14.md).
   changed, `npm run db:migrate` if a migration landed, **before reporting or dispatching** (`dispatch.sh` cuts from the
   local `development`; LESSONS 12-14). No lockfile change since 10-26; dev `pos` at `0015`, matching.
 - **Guard hooks** current (`--check` 2026-12-14 dry run: ok).
-- **Lead work: `../restaurant-pos-kit` on `agent/lead-1214`**, PR open (`gh pr list --head agent/lead-1214`): the owner's
+- **Lead work: `../restaurant-pos-kit` on `agent/lead-1214`**, PR #187 open: the owner's
   responsive contract commit `3c75cd7`, decisions, drafts. New lead branches: from `origin/development`, `--unset-upstream`.
 - **Pushing needs the owner's word, every time** (LESSONS); `gh pr view <n> --json state` before any follow-up push.
 - **Contract commits are the owner's:** the lead applies approved wording, then gives `! cd "<kit>" && ALLOW_CONTRACT=1
@@ -137,7 +137,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Owner merges the `agent/lead-1214` PR**; then fast-forward the main checkout.
+1. **Owner merges PR #187** (`agent/lead-1214`); then fast-forward the main checkout.
 2. **Start DESIGN-024:** cut `wt/DESIGN-024` from `development`, commit the kit's untracked task file there first
    (then delete the kit copy), open pane `design024` (Codex; the owner accepts folder trust). Relay the accent options
    to the owner; the designer applies only the owner's pick.
