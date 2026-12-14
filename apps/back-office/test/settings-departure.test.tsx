@@ -184,8 +184,9 @@ describe('the decision before unsaved work is left', () => {
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     tap(named(decision()!, 'Discard'));
-    expect(window.location.pathname).toBe('/back-office/');
-    expect(host.querySelector('h1')).toBeNull();
+    await h.settle();
+    expect(window.location.pathname).toBe('/back-office/menu');
+    expect(host.querySelector('h1')!.textContent).toBe('Menu');
   });
 
   it('a pending save requires the decision even with an unchanged draft, and says leaving sends nothing again', async () => {

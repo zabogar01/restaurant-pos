@@ -5,7 +5,7 @@
 // record id, no draft, no query string. Nothing here or anywhere in src reads the
 // address bar's query or hash, in either build (a test scans for it).
 
-export type Screen = 'landing' | 'menu' | 'item' | 'tables' | 'staff' | 'presets' | 'settings';
+export type Screen = 'menu' | 'item' | 'tables' | 'staff' | 'presets' | 'settings';
 
 /**
  * One row per screen: a screen added to the type stops compiling until it has a path. `item` is
@@ -13,7 +13,6 @@ export type Screen = 'landing' | 'menu' | 'item' | 'tables' | 'staff' | 'presets
  * of the path.
  */
 export const PATHS = {
-  landing: '/back-office/',
   menu: '/back-office/menu',
   item: '/back-office/menu/item',
   tables: '/back-office/tables',
@@ -26,7 +25,7 @@ export const MANIFEST: ReadonlyArray<{ path: string; screen: Screen }> = (Object
   (screen) => ({ path: PATHS[screen], screen })
 );
 
-/** The screen a pathname names, or null when it names none (the caller replaces it with the landing). */
+/** The screen a pathname names, or null when it names none (the caller replaces it with Menu's). */
 export function screenAt(pathname: string): Screen | null {
   return MANIFEST.find((entry) => entry.path === pathname)?.screen ?? null;
 }

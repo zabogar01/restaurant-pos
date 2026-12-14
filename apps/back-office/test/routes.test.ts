@@ -8,8 +8,8 @@ import { MANIFEST, PATHS, screenAt } from '../src/routes.js';
 // answers with the entry point, and a client path names a screen and nothing else.
 
 describe('the route manifest', () => {
-  it('lists the landing, Menu, the item editor, Tables, Staff, Discount presets and Settings', () => {
-    expect(MANIFEST.map((m) => m.screen).sort()).toEqual(['item', 'landing', 'menu', 'presets', 'settings', 'staff', 'tables']);
+  it('lists Menu, the item editor, Tables, Staff, Discount presets and Settings', () => {
+    expect(MANIFEST.map((m) => m.screen).sort()).toEqual(['item', 'menu', 'presets', 'settings', 'staff', 'tables']);
     expect(PATHS.menu).toBe('/back-office/menu');
     expect(PATHS.item).toBe('/back-office/menu/item');
     expect(PATHS.tables).toBe('/back-office/tables');
@@ -36,7 +36,7 @@ describe('the route manifest', () => {
 
   it('names a screen for each of its paths and for nothing else', () => {
     for (const { path, screen } of MANIFEST) expect(screenAt(path)).toBe(screen);
-    for (const stray of ['/', '/back-office', '/back-office/tables/', '/back-office/tables.html', '/back-office/x'])
+    for (const stray of ['/', '/back-office', '/back-office/','/back-office/tables/', '/back-office/tables.html', '/back-office/x'])
       expect(screenAt(stray), stray).toBeNull();
   });
 });
