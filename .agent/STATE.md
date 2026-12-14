@@ -117,8 +117,8 @@ Nothing here is decided. Detail is where each line points.
   switches (FR-B1), idle 10 min POS / 60 min back office (FR-A2, A2b, AC-28; architect checks B-13 first).
 - **Open:** fixed idle values, or manager-settable within bounds (item 7 asked for a setting)? Which BO-03 extras
   (bulk select, images, units, import: RESEARCH-square defers them)?
-- **Responsive contract uncommitted in the kit** (approved 12-14: NFR-6, AC-38, PRD §1/§2/NFR-5, PRODUCT, ROADMAP): owner
-  commits with `ALLOW_CONTRACT=1`. ARCHITECTURE.md `:201`, `:218` still say tablet/desktop-shaped (architect, Phase 2 plan).
+- **Responsive contract committed** `3c75cd7` (owner 12-14: NFR-6, AC-38, PRD §1/§2/NFR-5, PRODUCT, ROADMAP); push pending.
+  ARCHITECTURE.md `:201`, `:218` still say tablet/desktop-shaped (architect, Phase 2 plan).
 - **DESIGN-023 F3:** does a browser offer to save a PIN or another's password typed on Staff (Add person, Reset PIN,
   Reset password)? Unverified; a headed Chrome/Firefox check, now possible on `development`; if a prompt appears, does
   the 2026-10-13 "does not fight the password manager" ruling extend?
@@ -141,7 +141,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Owner merges PR #186** (then remove `wt/FE-038`) and **commits the responsive contract edits**; then designer task (a).
+1. **Owner merges PR #186** (then remove `wt/FE-038`, update local `development`); designer task (a) being written.
 2. **Designer tasks, split in three:** (a) responsive rules + accent + copy/idle updates; (b) BO-03 library, BO-08
    switches and idle limits, BO-05 seat count and floor mark; (c) day-level dashboard. (a) waits on the responsive ruling.
 3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square and the approved changes in it.
