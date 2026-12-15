@@ -19,7 +19,7 @@ table is the summary; agents.yaml wins where they differ.
 |---|---|---|
 | **Lead** | Claude Opus 5.5, interactive, permanent pane `lead` | STATE, QUEUE, DECISIONS, LESSONS, journal, task files (all but each Handoff), the kit. **Drafts** contract changes; only the owner approves them |
 | **Architect** | Claude Opus 5.5, interactive, on demand | `docs/ARCHITECTURE*.md`, `docs/decisions/` |
-| **Designer** | Codex `gpt-6-astra` (high effort), interactive, on demand | `docs/design/`, `docs/DESIGN.md` |
+| **Designer** | Codex `gpt-6.3-astra` (high effort), interactive, on demand | `docs/design/`, `docs/DESIGN.md` |
 | **Builder** | Claude Sonnet one-shot, own worktree, at most one at a time. Profiles `economy` / `heavy` on OpenCode | Source, tests, root build files, its task's Handoff |
 | **Reviewer** | One-shot, always the other model family from the builder | `reviews/<ID>-review.md` only |
 | **Explorer / librarian** | Claude Haiku 5.5 subagents via `bin/ask.sh` (owner, 2026-10-09); Codex `gpt-6-luna` read-only as fallback | Nothing; they return a summary |

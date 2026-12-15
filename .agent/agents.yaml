@@ -146,7 +146,7 @@ roles:
     caveman: off
     owns: [docs/ARCHITECTURE*.md, docs/decisions/**]
   designer:
-    default: { cli: codex, model: gpt-6-astra, effort: high }
+    default: { cli: codex, model: gpt-6.3-astra, effort: high }
     mode: interactive
     skills: [impeccable]
     caveman: off

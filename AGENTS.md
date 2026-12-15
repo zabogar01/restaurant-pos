@@ -97,7 +97,7 @@ One role owns a file; the exact globs are `owns:` in
   file and CLAUDE.md. The lead **drafts** changes to the four product
   documents; only the owner approves them.
 - **Architect** (Claude Opus 5.5): `docs/ARCHITECTURE*.md`, `docs/decisions/`.
-- **Designer** (Codex `gpt-6-astra`): `docs/design/`, `docs/DESIGN.md`.
+- **Designer** (Codex `gpt-6.3-astra`): `docs/design/`, `docs/DESIGN.md`.
 - **Builder:** source, tests and root build files, plus the **Handoff** of its
   own task file — nothing else.
 - **Reviewer** (always the other model family from the builder): its review
