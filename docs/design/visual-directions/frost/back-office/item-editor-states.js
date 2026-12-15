@@ -34,7 +34,7 @@ window.WF = {id:"BO-04",client:"bo",nav:"menu",name:"Item editor",reqs:"FR-B4, C
   ],
   [
     "archived-eightysix",
-    "Editing an archived, 86’d item"
+    "Editing an archived item that is out of stock"
   ],
   [
     "in-archived-category",

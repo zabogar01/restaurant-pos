@@ -29,7 +29,7 @@ const check=(passed,name,detail)=>report.checks.push({passed:!!passed,name,...(!
    report.states.push({viewport,...m});check(m.state===state&&m.overflow===0&&m.contentOverflow<=1&&m.main===1&&m.passwords&&!m.day,'state geometry '+state+'/'+viewport.width,m);
    check(m.dialogs.every(d=>d.y>=0&&d.bottom<=viewport.height),'dialogs contained '+state+'/'+viewport.width,m.dialogs);
    check(m.commands.every(c=>c.kind==='create'?c.expected===null:Number.isInteger(c.expected)),'create unversioned; edit versioned '+state+'/'+viewport.width);
-   check(!m.controls.some(s=>/^(Archive|Restore|86|Make available)$/.test(s)),'state commands absent '+state+'/'+viewport.width);
+   check(!m.controls.some(s=>/^(Archive|Restore|Out of stock|Make available)$/.test(s)),'state commands absent '+state+'/'+viewport.width);
    if(state.startsWith('invalid-'))check(await p.locator('[aria-invalid=true]').count()>0&&(await fx('commands')).length===0,'invalid state refuses locally '+state+'/'+viewport.width);
    await p.screenshot({path:path.join(out,state+'-'+viewport.width+'.png')});
   }
@@ -115,7 +115,7 @@ const check=(passed,name,detail)=>report.checks.push({passed:!!passed,name,...(!
  await go('stale-duplicate');await p.locator('[data-option="external"] [data-option-action=remove]').click();check(await p.locator('[aria-invalid=true]').count()===0&&await p.locator('#save-item').isEnabled(),'F4 removing the current holder after Keep clears the duplicate');await save();check((await fx('commands')).length===1,'F4 save after Keep and removal sends once');
  await go('invalid-variant-duplicate');await p.locator('#variant-variant-3-name').fill('regular');check(await p.locator('[aria-invalid=true]').count()===1,'F4 an edit adds no new refusal before Save');
  // F5: both status facts, and the archived category as a plain fact.
- await go('archived-eightysix');check((await p.locator('#item-status').innerText())==='Archived item · 86 · Unavailable','F5 archived and 86 both shown');
+ await go('archived-eightysix');check((await p.locator('#item-status').innerText())==='Archived item · Out of stock','F5 archived and 86 both shown');
  await go('archived');check((await p.locator('#item-status').innerText())==='Archived item · Available','F5 archived shows availability');
  await go('in-archived-category');check((await p.locator('#item-status').innerText())==='Available · Hidden from the POS · category archived'&&(await p.locator('#item-context').innerText()).startsWith('Its category is archived'),'F5 item in an archived category says it is hidden');
  // F7: the "not a whole number" base state draws a decimal.

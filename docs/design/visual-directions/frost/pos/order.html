@@ -9,10 +9,10 @@
 ['linecontrols','Line controls — pending vs fired'],
 ['quick-line','Quick sale — line editor'],
 ['overflow','Overflow — long order'],['zero','Zero total (100% comp)'],
-['eightysix','Item 86’d — disabled in place'],['fireblocked','Fire blocked — 86’d pending line'],
+['eightysix','Item out of stock — disabled in place'],['fireblocked','Fire blocked — out-of-stock pending line'],
 ['catalog','CATALOG_CHANGED'],['lock-draft','Locked — your payment'],['lock-lease','Locked — another client'],
 ['fireerror','Fire FAILED — legacy alias'],['loading','Loading'],['error','Command rejected'],
-['sheet-item','Sheet — item configuration'],['sheet-item86','Sheet — item 86’d mid-selection'],
+['sheet-item','Sheet — item configuration'],['sheet-item86','Sheet — item out of stock mid-choice'],
 ['sheet-line','Sheet — line editor'],['sheet-discount','Sheet — preset picker'],
 ['sheet-freeform','Sheet — free-form discount'],['sheet-remove','Sheet — remove/replace discount'],
 ['sheet-voidline','Sheet — void fired line'],['sheet-voidorder','Sheet — void order (unfired)'],
@@ -35,7 +35,7 @@
 ["served-categories", "Served menu — many categories"],
 ["served-overflow", "Served menu — many items"],
 ["served-extremes", "Served menu — longest name, maximum and zero price"],
-["served-86", "Served menu — Nasi Goreng 86"],
+["served-86", "Served menu — Nasi Goreng out of stock"],
 ["served-restored", "Served menu — Nasi Goreng restored"],
 ["served-archived", "Served menu — item archived"],
 ["served-price", "Served menu — price changed"],
@@ -46,7 +46,7 @@
 ["served-item-many", "Served M-2 — many options"],
 ["served-item-extremes", "Served M-2 — longest names and deltas"],
 ["served-item-floor", "Served M-2 — unit price floors at zero"],
-["served-item-86", "Served M-2 — 86 while open"],
+["served-item-86", "Served M-2 — out of stock while open"],
 ["served-item-archived", "Served M-2 — archived while open"],
 ["served-item-price", "Served M-2 — price changed"],
 ["served-item-options", "Served M-2 — options changed"],
@@ -75,12 +75,12 @@
 ["served-presets-loading", "Served presets — first read"],
 ["served-presets-error", "Served presets — first read failed"],
 ["served-presets-changed", "Served presets — value changed"],
-["served-fireblocked", "Served pending lines — plural 86 refusal"],
+["served-fireblocked", "Served pending lines — multiple out-of-stock lines"],
 ["served-loading-order", "First read — existing order stays live"],
 ["served-error-order", "First read failed — existing order stays live"],
 ["served-item-many-removed", "Served M-2 — scrolled, selected modifier removed"],
 ["served-fireblocked-same", "Served pending lines — one unavailable item on several lines"],
-["served-extremes-86", "Served menu — largest price with 86 tag"],
+["served-extremes-86", "Served menu — largest price with Out of stock tag"],
 ["served-presets-error-internal", "Served presets — unexpected first-read failure"],
 ["served-error-internal-order", "Served menu — unexpected failure with existing order"]] };</script>
 <script defer src="../../mockup.js"></script>
@@ -198,8 +198,8 @@ if (!['open-t7','open-t9','open-t12','quick-new'].includes(new URLSearchParams(l
           <div>Burger</div><div class="tile__p">100.000</div></a>
         <a class="tile" href="order.html?state=sheet-item-wings" style="text-decoration:none;color:inherit">Chicken Wings<div class="tile__p">90.000</div></a>
         <a class="tile" data-unless="eightysix fireblocked sheet-item86" href="order.html?state=sheet-item-steak" style="text-decoration:none;color:inherit">Steak<div class="tile__p">240.000</div></a>
-        <div class="tile tile--off" data-when="eightysix fireblocked sheet-item86">
-          <div>Steak <span class="tag tag--86">86</span></div><div class="tile__p">240.000</div></div>
+        <div class="tile tile--off" role="button" aria-disabled="true" aria-label="Steak, 240.000, out of stock" data-when="eightysix fireblocked sheet-item86">
+          <div>Steak <span class="tag tag--86">Out of stock</span></div><div class="tile__p">240.000</div></div>
         <a class="tile" href="order.html?state=sheet-item-fish" style="text-decoration:none;color:inherit">Fish &amp; Chips<div class="tile__p">140.000</div></a>
         <a class="tile" href="order.html?state=sheet-item-salad" style="text-decoration:none;color:inherit">Caesar Salad<div class="tile__p">75.000</div></a>
         <a class="tile" href="order.html?state=sheet-item-soup" style="text-decoration:none;color:inherit">Soup of the Day<div class="tile__p">55.000</div></a>
@@ -356,7 +356,7 @@ if (!['open-t7','open-t9','open-t12','quick-new'].includes(new URLSearchParams(l
             <a class="line__t" href="order.html?state=sheet-line">
               <div class="line__q">1</div>
               <div class="line__b"><div class="line__n">Steak
-                <span class="tag tag--86" data-when="eightysix fireblocked sheet-item86">86</span></div>
+                <span class="tag tag--86" data-when="eightysix fireblocked sheet-item86">Out of stock</span></div>
                 <div class="line__m">Medium rare</div></div>
               <div class="line__a">240.000</div>
             </a>

@@ -1978,6 +1978,102 @@
         ],
         "why": "A desktop sign-in column keeps two stacked native fields and the full reviewed notice readable at both desktop targets. It is separate from the POS lock-box geometry."
       }
+    },
+    "--frost-compact-columns": {
+      "value": "repeat(2, minmax(0, 1fr))",
+      "group": "Geometry",
+      "source": null,
+      "designed": {
+        "task": ".agent/tasks/DESIGN-024-responsive-and-accent.md",
+        "date": "2026-12-15",
+        "by": "design024 (Codex designer)",
+        "status": "Awaiting design review under DESIGN-024.",
+        "stylesheet": "docs/design/visual-directions/frost/responsive.css — .menugrid, .floor-grid, .settlement-methods",
+        "shown": [
+          "docs/design/visual-directions/frost/responsive.html?screen=order&size=360x740"
+        ],
+        "why": "Two equal tracks let a narrow POS grid wrap long content without borrowing the report layout."
+      }
+    },
+    "--frost-floor-cell-min-width": {
+      "value": "220px",
+      "group": "Geometry",
+      "source": null,
+      "designed": {
+        "task": ".agent/tasks/DESIGN-024-responsive-and-accent.md",
+        "date": "2026-12-15",
+        "by": "design024 (Codex designer)",
+        "status": "Awaiting design review under DESIGN-024.",
+        "stylesheet": "docs/design/visual-directions/frost/responsive.css — .floor-grid",
+        "shown": [
+          "docs/design/visual-directions/frost/responsive.html?screen=floor&size=1280x800"
+        ],
+        "why": "The laptop floor fits as many table cells as can show their labels and amounts at this width."
+      }
+    },
+    "--frost-floor-cell-min-height": {
+      "value": "144px",
+      "group": "Geometry",
+      "source": null,
+      "designed": {
+        "task": ".agent/tasks/DESIGN-024-responsive-and-accent.md",
+        "date": "2026-12-15",
+        "by": "design024 (Codex designer)",
+        "status": "Awaiting design review under DESIGN-024.",
+        "stylesheet": "docs/design/visual-directions/frost/responsive.css — .floor-table",
+        "shown": [
+          "docs/design/visual-directions/frost/responsive.html?screen=floor&size=360x740"
+        ],
+        "why": "Each table needs room for its label, status and amount at every width."
+      }
+    },
+    "--frost-office-tablet-nav-width": {
+      "value": "172px",
+      "group": "Geometry",
+      "source": null,
+      "designed": {
+        "task": ".agent/tasks/DESIGN-024-responsive-and-accent.md",
+        "date": "2026-12-15",
+        "by": "design024 (Codex designer)",
+        "status": "Awaiting design review under DESIGN-024.",
+        "stylesheet": "docs/design/visual-directions/frost/responsive.css — .bo .bonav",
+        "shown": [
+          "docs/design/visual-directions/frost/responsive.html?screen=shell&size=768x1024"
+        ],
+        "why": "The tablet rail preserves navigation labels alongside a narrower office workspace."
+      }
+    },
+    "--frost-modal-action-min-width": {
+      "value": "172px",
+      "group": "Geometry",
+      "source": null,
+      "designed": {
+        "task": ".agent/tasks/DESIGN-024-responsive-and-accent.md",
+        "date": "2026-12-15",
+        "by": "design024 (Codex designer)",
+        "status": "Awaiting design review under DESIGN-024.",
+        "stylesheet": "docs/design/visual-directions/frost/responsive.css — .modal__foot",
+        "shown": [
+          "docs/design/visual-directions/frost/pos/order.html?state=approval&size=window"
+        ],
+        "why": "POS modal decisions stack when a column would be too narrow for its label."
+      }
+    },
+    "--frost-tender-amount-min-width": {
+      "value": "180px",
+      "group": "Geometry",
+      "source": null,
+      "designed": {
+        "task": ".agent/tasks/DESIGN-024-responsive-and-accent.md",
+        "date": "2026-12-15",
+        "by": "design024 (Codex designer)",
+        "status": "Awaiting design review under DESIGN-024.",
+        "stylesheet": "docs/design/visual-directions/frost/responsive.css — .tender-body > .rowflex",
+        "shown": [
+          "docs/design/visual-directions/frost/responsive.html?screen=settlement&size=768x1024"
+        ],
+        "why": "The amount field needs room for an intact payment amount before Add wraps below it."
+      }
     }
   }
 }

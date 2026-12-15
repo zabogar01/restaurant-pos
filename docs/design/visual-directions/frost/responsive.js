@@ -23,10 +23,11 @@
     if (idle) idle.textContent = 'Idle 30s';
     if (WF.id === 'BO-shell') $('#idle').textContent = 'Simulate idle timeout';
 
-    // Reveal restored focus even when the opener and its form are now stacked.
+    // A pointer press must keep its target under the finger through release.
+    // Only centre keyboard focus when a ring needs room inside its scroller.
     document.addEventListener('focusin', event => {
-      if (event.target.closest('.bocontent, .office-dialog, .bonav')) {
-        event.target.scrollIntoView({block:'nearest', inline:'nearest'});
+      if (event.target.matches(':focus-visible') && event.target.closest('.bocontent, .office-dialog, .bonav, .login-page')) {
+        event.target.scrollIntoView({block:'center', inline:'nearest'});
       }
     });
 
@@ -48,6 +49,15 @@
       const value = document.createElement('span');
       value.textContent = total.textContent;
       row.append(value);
+      const tax = total.closest('.totals').querySelector('.t--incl .mono:not([hidden])');
+      if (tax) {
+        const included = document.createElement('small');
+        included.textContent = tax.parentElement.firstElementChild.textContent;
+        const amount = document.createElement('b');
+        amount.textContent = tax.textContent;
+        included.append(amount);
+        row.append(included);
+      }
       strip.append(row);
       if (!order) {
         const balance = panel.children[1].querySelector('.rowflex .mono:not([hidden])');

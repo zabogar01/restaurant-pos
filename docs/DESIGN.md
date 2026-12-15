@@ -1,6 +1,6 @@
 ---
 name: Restaurant POS — Frost
-description: The Frost light direction, chosen 2026-09-14, stated as values an implementation can consume. 170 tokens trace to a reviewed Frost artifact; six are designed and await review (four under DESIGN-005, the office form grid under DESIGN-012, and the login width under DESIGN-016). Updated by DESIGN-016, awaiting review.
+description: The Frost light direction, chosen 2026-09-14, stated as values an implementation can consume. 170 tokens trace to a reviewed Frost artifact. Twelve are designed, including six responsive dimensions and layouts under DESIGN-024.
 colors:
   surface: "#fafafa"
   elevated: "#ffffff"
@@ -492,15 +492,16 @@ with a path, line, selector, property and the authored value. Two of them,
 registered by DESIGN-010 after the fact. Their source cites the declaration
 that consumes them, so the authored value there is the token itself; the
 values were first authored in DESIGN-009 round 1 (`06f3a25`, `closed.css:12`
-and `:17`) and approved by the lead's ruling on round 2's question 4. Six tokens
-are designed (updated by DESIGN-016, awaiting review). Four were
+and `:17`) and approved by the lead's ruling on round 2's question 4. Twelve tokens
+are designed. Four were
 designed under DESIGN-005 — `--frost-pressed-ring`, `--frost-invalid`,
 `--frost-invalid-border`, `--frost-round-tag-size` — and carry `source: null`
 and a `designed` block naming the task, the date, the author, the review
 status, the stylesheet that holds the rule, the fixture states that show it,
 and why. The fifth, `--frost-office-form-columns`, was designed under DESIGN-012
 with the same null-source provenance; see the shared back-office supplement.
-The sixth, `--frost-office-login-width`, is designed under DESIGN-016; see below.
+DESIGN-016 added the sixth, `--frost-office-login-width`. DESIGN-024 adds the
+six geometry tokens listed under Responsive, pending review.
 A designed token never cites a file and line as if it had been read
 there; a null is the honest answer. The frontmatter above is the
 same values in the portable DESIGN.md schema, for tools that read it. That
@@ -876,8 +877,17 @@ Nothing at a window edge may cut off a control or its focus indicator.
 Leave room for the 6px focus ring inside scroll owners. Keep keyboard focus
 in reading order, including when an editor moves above its list. The spacing,
 type, colours, focus treatment and POS touch minima above apply at every
-size. All measurements here compose existing tokens. The width and height
-conditions select layouts and do not introduce component sizes.
+size. The registry now holds 182 entries. These six geometry tokens keep
+the responsive layouts independent of unrelated component sizes.
+
+| Token | Value | Use |
+|---|---|---|
+| `--frost-compact-columns` | `repeat(2, minmax(0, 1fr))` | The phone floor, narrow menu and phone and tablet tender methods use two equal tracks. |
+| `--frost-floor-cell-min-width` | 220px | This sets the minimum laptop floor column. |
+| `--frost-floor-cell-min-height` | 144px | Every floor cell starts at this height. |
+| `--frost-office-tablet-nav-width` | 172px | This sets the tablet office rail width. |
+| `--frost-modal-action-min-width` | 172px | POS modal actions stack when two columns no longer fit. |
+| `--frost-tender-amount-min-width` | 180px | Add wraps below the tender amount before the field narrows further. |
 
 ### POS shell and floor
 
@@ -919,12 +929,14 @@ conditions select layouts and do not introduce component sizes.
 | Quantity and decision | Centre the stepper above Cancel and Add or Update. | Use the same two rows as on the phone. | Keep the stepper beside the commit action. Cancel stays in the footer. |
 
 **Menu and lines.** Use 12px grid padding, 8px gaps, tiles at least 150×96
-and categories at least 172×72. Where categories move above the tiles,
+and categories at least 172×72. Draw the rail divider over its edge so the
+button keeps the entire width. Where categories move above the tiles,
 wrap them into as many columns as fit, with up to two rows visible and
 vertical scrolling beyond that. Preserve the selected category, the
 reserved menu status band, and the unavailable tile's slot. Keep the
 “Out of stock” tag readable next to the full price, allowing two lines in
-the tag. Order names wrap fully. Round headings grow around the trailing
+the tag. The gallery shows the 99.999.999 price beside this tag at
+360×740. Order names wrap fully. Round headings grow around the trailing
 instruction. Keep the 56px slot outside the line target and empty on fired
 and locked lines. On a phone bound the line list at two minimum lines plus
 two round headings (208px), then scroll it. The totals breakdown and two
@@ -945,9 +957,13 @@ when the sheet closes. The same placement applies to discounts, line edits,
 void reasons and refund allocations. Retain each sheet's own confirmation
 and gating rules.
 
-**Short windows.** Move the committed total to the strip below the actor
-at any width and omit the repeated grand row from the breakdown. Scroll
-the heading, quantity controls, options and summary within the sheet above
+**Pinned figures.** On a phone and in any short window, show the committed
+Total in the strip below the actor. Put “Includes tax” and its amount
+directly beneath Total in muted text. Omit both rows from the scrolling
+breakdown so the included tax stays with its parent figure (B-4).
+
+**Short windows.** Scroll the heading, quantity controls, options and
+summary within the sheet above
 a sticky decision row. Let the reason wrap below the buttons. Reserve the
 footer's height as scroll padding. If an unusually long name or notice would
 leave less than one complete option visible, use this same arrangement.
@@ -972,8 +988,8 @@ with total, balance and Close fixed. Keep the 56px methods and Add, the
 88×72 keys, the blank decimal position and the whole remaining balance as
 the prefill.
 
-On a phone put Total and Balance once in the pinned strip below the actor.
-Retain the itemised calculation, included tax, any change due, draft lines,
+On a phone put Total with its included tax on the left of the pinned strip
+and Balance on the right. Retain the itemised calculation, change due, draft lines,
 Cancel payment and its explanation in the scroller, followed by the two
 columns of methods, amount, Add, guidance and centred keypad. Keep Close
 in its own full-width bottom row. The strip uses the committed order total
@@ -1013,8 +1029,11 @@ the right edge with 8px gaps. Wrap names and status. Where a denser table
 cannot fit its full figures, headers and controls, contain horizontal
 scrolling in a keyboard-focusable region labelled by the table caption.
 Keep the subject visible while comparing amounts, preserve every column,
-and scroll the focused action fully into view. Reports stack their figure
-groups in reading order. For an editor with children, stack name, amount,
+and scroll the focused action fully into view. None of the eight drawings
+needs this scroller. The first dense example is the BO-12 audit table,
+where the time, action, outcome, actor, approver, order, summary and detail
+columns need to stay together. Reports stack figure groups in reading order.
+For an editor with children, stack name, amount,
 validation and move controls within each numbered row. Stack a stale
 comparison after its draft and keep both decisions together.
 
@@ -1156,7 +1175,7 @@ Behavior and copy are the screen inventory's; only presentation is stated.
 - `button-office-primary`: spruce fill, white text.
 - `button-office-small`: 28px (`--frost-office-action-small-height`),
   `0 9px` (`--frost-office-button-small-padding`), 12px text — the row-level
-  *86* and *Put back on* actions.
+  *Out of stock* and *Make available* actions.
 - Hover and disabled as the POS.
 
 ### Menu tile
@@ -1170,7 +1189,7 @@ Behavior and copy are the screen inventory's; only presentation is stated.
   edge (`--frost-pressed-ring`); the selected tile with a white one. The
   tile does not fill on press — a fill is selection.
 - **Unavailable / 86'd** (`menu-tile-unavailable`): grey fill, grey name and
-  price, dashed #90999a border, a filled grey `tag-86` reading *86*. Same
+  price, dashed #90999a border, a filled grey `tag-86` reading *Out of stock*. Same
   150×96px box, same grid position, `aria-disabled`. It is never removed and
   never reflows.
 
@@ -1966,8 +1985,8 @@ compose the existing registry.
 DESIGN-016 designed record. `entry.css` uses it for the BO-01 form column,
 including its stacked 40px fields and full-width amber notices. The column
 centres within the viewport with 24px outer padding and scrolls at short heights.
-It is a desktop width, independent of the POS lock-box token. The registry now
-has 176 entries: 170 sourced and six designed. No new colour or weight is added.
+It is a desktop width, independent of the POS lock-box token. At DESIGN-016 the registry
+had 176 entries, 170 sourced and six designed. No new colour or weight is added.
 
 ### Configuration forms — DESIGN-019 additions (awaiting review)
 
@@ -2009,7 +2028,7 @@ this sentence is about BO-03's inline editors. BO-04, a screen of its own, build
 on its own read of the item and the catalog version when it opens.)
 
 **State commands on grouped lists — behaviour.** Grouping does not change the
-status-command rule: 86, available again, archive and restore open no form and
+status-command rule. Out of stock, Make available, Archive and Restore open no form and
 carry no catalog version. Category creation also carries no version. These
 commands cannot be refused because a catalog version is stale, but each
 committed change advances that version. A category archive changes only the
@@ -2022,7 +2041,7 @@ never implicitly restores a record. Pending, unknown and definite failure focus
 the page status; success focuses the affected category's Rename or item's Edit.
 No archive confirmation is added: these actions are reversible, and the named
 category control and result explain their scope.
-86 and Make available act at once while an editor holds unsaved changes: no
+Out of stock and Make available act at once while an editor holds unsaved changes: no
 departure decision, and the draft is kept. They change availability only, which
 never changes a rename or a reorder scope. Their answer, when it is the list's
 standing version plus one, is the page's own write and nothing else, so the open
@@ -2033,7 +2052,7 @@ going through the departure decision, whose body then reads “Your edits have n
 been saved. Stay to keep editing, or discard them to continue.” When the draft's
 own save is unknown, that body reads “The save may or may not have succeeded. Continuing does not send it again. Stay to keep the draft, or discard it to continue.”
 While a save of
-the draft is pending, the one-command-per-screen rule holds: 86 is inert until
+the draft is pending, the one-command-per-screen rule holds. Out of stock is inert until
 the answer arrives.
 
 **BO-03 copy and composition.** `frost/back-office/menu.html` uses the shared
@@ -2213,9 +2232,9 @@ read-only currency and decimal places, Item name, Category, Base price), then
 sticky footer with the save hint, Cancel and Save. In the stale state the form
 narrows to two thirds and *Current item* sits beside it. The heading is the
 item's name with its status as plain facts: “Archived item · ” when archived,
-then “Available” or “86 · Unavailable”, then “ · Hidden from the POS · category
+then “Available” or “Out of stock”, then “ · Hidden from the POS · category
 archived” when its category is archived (BO-03's wording); or “New item” with
-“Not saved yet”. BO-04 offers no 86, available again, archive or restore:
+“Not saved yet”. BO-04 omits Out of stock, Make available, Archive and Restore because
 they are BO-03's row actions. It reads the item and the catalog version itself
 when it opens, and its draft builds on that read (lead ruling, DESIGN-020
 Question 4). Save returns to BO-03 on the

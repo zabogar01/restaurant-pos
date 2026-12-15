@@ -146,7 +146,7 @@ const check=(passed,name,detail)=>report.checks.push({passed:!!passed,name,...(!
  check((await fx('commands')).at(-1).expected===13&&(await fx('categories')).find(x=>x.id==='mains').name==='Main plates','F1 contiguous answer: list advances, rename accepted');
  // F2: 86 on an item the POS does not offer does not claim it is disabled in place.
  for(const id of ['pie','stew']){await go();await row(id).locator('[data-availability]').click();const text=await p.locator('#page-status').innerText();
-  check(text===(await named(id)).name+' is now marked 86. It stays hidden from the POS while it or its category is archived.','F2 hidden item 86 result '+id,text);}
+  check(text===(await named(id)).name+' is now out of stock. It stays hidden from the POS while it or its category is archived.','F2 hidden item 86 result '+id,text);}
  await go();await row('steak').locator('[data-availability]').click();check((await p.locator('#page-status').innerText()).includes('disabled in place'),'F2 offered item keeps disabled in place');
  // F3: a reorder needs a complete read.
  for(const state of ['loading','error','partial']){await go(state);check(await p.locator('#reorder-categories').isDisabled()&&await p.locator('[data-reorder]').count()>0&&await p.locator('[data-reorder]:enabled').count()===0,'F3 reorder openers disabled '+state);}
@@ -160,7 +160,7 @@ const check=(passed,name,detail)=>report.checks.push({passed:!!passed,name,...(!
   check(new URL(p.url()).pathname.endsWith('/frost/back-office/'+to+'.html')&&await p.locator('.bonav [aria-current=page]').innerText()===label,'F5 walk '+from+' → '+to);
  }
  // F6: accessible names begin with the visible label.
- await go();check(await row('soda').locator('[data-availability]').getAttribute('aria-label')==='Make available Soda'&&await row('steak').locator('[data-availability]').getAttribute('aria-label')==='Mark Steak 86','F6 availability names');
+ await go();check(await row('soda').locator('[data-availability]').getAttribute('aria-label')==='Make available Soda'&&await row('steak').locator('[data-availability]').getAttribute('aria-label')==='Mark Steak out of stock','F6 availability names');
  for(const state of ['reorder-categories-edit','reorder-items-edit']){await go(state);check(await p.evaluate(()=>[...document.querySelectorAll('#draft-order li')].every(li=>{const n=li.querySelector('.menu-order-name').textContent.replace(/^\d+\. /,''),[u,d]=li.querySelectorAll('button');return u.getAttribute('aria-label')==='Move up '+n&&d.getAttribute('aria-label')==='Move down '+n;})),'F6 move names '+state);}
  // F7: 86 and Make available act at once over a dirty editor; archive and restore keep the decision, worded to continue.
  await go();await p.locator('[data-rename=mains]').click();await p.locator('#menu-name').fill('Main plates');await row('steak').locator('[data-availability]').click();

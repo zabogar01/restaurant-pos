@@ -117,7 +117,7 @@ Only the final 30 seconds show a countdown. Visitor mode is Operate.
 │   ├── [GLOBAL] Kitchen print emergency banner ................. FR-E3
 │   ├── [GLOBAL] Receipt print warning chip .................... FR-E6
 │   ├── [GLOBAL] Actor identity + release control .............. FR-A2
-│   └── [GLOBAL] Final 30 seconds / idle expiry   .............. FR-A2
+│   └── [GLOBAL] Idle countdown (final 30 seconds) / expiry takeover  ... FR-A2
 │
 ├── POS-01 [SCREEN] Lock / PIN entry ........................... FR-A2, A5, A7
 │   ├── [INLINE] Throttle cooldown (LOGIN class, 5 min) ........ FR-A5

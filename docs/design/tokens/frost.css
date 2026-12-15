@@ -5,6 +5,7 @@
  * source is null and a "designed" block says why. They await design-reviewer.
  * DESIGN-012 adds the designed office form grid; source: null, awaiting review.
  * DESIGN-016 adds the designed desktop login width; source: null, awaiting review.
+ * DESIGN-024 adds six responsive geometry tokens with null sources pending review.
  * Import in either client; these properties do not apply layout or behavior.
  */
 :root {
@@ -184,4 +185,10 @@
   --frost-allocation-field-width: 180px;
   --frost-office-form-columns: minmax(0, 1fr) minmax(0, 2fr);
   --frost-office-login-width: 420px;
+  --frost-compact-columns: repeat(2, minmax(0, 1fr));
+  --frost-floor-cell-min-width: 220px;
+  --frost-floor-cell-min-height: 144px;
+  --frost-office-tablet-nav-width: 172px;
+  --frost-modal-action-min-width: 172px;
+  --frost-tender-amount-min-width: 180px;
 }

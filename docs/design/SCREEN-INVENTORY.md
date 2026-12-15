@@ -1221,7 +1221,7 @@ FR-J3, B-14, B-20.
 **States.** *empty* (no selections) · *loading* · *error* · *overflow* (many
 modifiers) · **item 86'd while the sheet is open**: the user's choices are
 preserved, the item is marked unavailable, Add is disabled, and the change is
-explained with “A manager marked it out of stock.” (FR-C6, AC-12) · *resolved unit price floors at zero* (FR-C2, AC-26).
+explained with “A manager marked it out of stock.” (FR-C6, AC-12, this exact behaviour is specified, not a suggestion) · *resolved unit price floors at zero* (FR-C2, AC-26).
 
 DESIGN-021 served states: *no options*, *variants only*, *modifiers only*,
 *both*, *many options*, *long names and extreme deltas*, *variant required*,

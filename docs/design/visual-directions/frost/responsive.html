@@ -15,7 +15,7 @@
   h2 { margin: var(--frost-space-8) 0 var(--frost-space-3); }
   .row, header { display: flex; align-items: center; gap: var(--frost-space-3); flex-wrap: wrap; }
   .row { padding: var(--frost-space-4); background: var(--frost-elevated); border-bottom: var(--frost-divider-stroke); }
-  .row strong { flex: 1 1 var(--frost-office-nav-width); }
+  .row strong { flex: 1 1 max-content; }
   .sizes { display: flex; gap: var(--frost-space-2); flex-wrap: wrap; }
   .row a { min-width: var(--frost-action-height); padding-inline: var(--frost-space-2); }
   header { padding: var(--frost-space-3); border-bottom: var(--frost-divider-stroke); }
@@ -43,6 +43,7 @@
     ['lock', 'POS-01 · Enter PIN', 'pos/lock.html'],
     ['floor', 'POS-02 · Floor', 'pos/floor.html'],
     ['order', 'POS-03 · Item sheet', 'pos/order.html?state=served-item-both'],
+    ['stock', 'POS-03 · Out of stock at the largest price', 'pos/order.html?state=served-extremes-86', ['360x740']],
     ['settlement', 'POS-04 · Split payment', 'pos/settlement.html?state=partial'],
     ['login', 'BO-01 · Sign in', 'back-office/login.html'],
     ['shell', 'Back-office navigation', 'back-office/shell.html?state=none'],
@@ -66,7 +67,7 @@
     frame.src = url.href;
     document.querySelector('#live').href = url.href;
   } else {
-    for (const [id, title] of screens) {
+    for (const [id, title, , windows = sizes] of screens) {
       if (id === 'lock' || id === 'login') {
         const heading = document.createElement('h2');
         heading.textContent = id === 'lock' ? 'Point of sale' : 'Back office';
@@ -78,7 +79,7 @@
       label.textContent = title;
       const links = document.createElement('div');
       links.className = 'sizes';
-      for (const size of sizes) {
+      for (const size of windows) {
         const a = document.createElement('a');
         a.className = 'office-button';
         a.href = '?screen=' + id + '&size=' + size;
