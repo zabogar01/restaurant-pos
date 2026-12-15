@@ -168,6 +168,15 @@ is for the Phase 2/4 plan and the owner. Draw POS-04 at every size with the acto
 Release, and add no new fixture state for it. Name the `S:120` versus POS-04 gap in the Handoff. The incidents screen
 is the same.
 
+R3. **Review scope and the lead's evidence (for the reviewer).** This review covers Parts B and C and Part A steps 1-3
+(`8fc1c8b` to `918b434`). Part A step 4, the accent, waits on the owner; the Handoff's closing BLOCKED is that
+question and nothing else, and step 4 gets its own look once applied. The reviewer cannot reach a browser, so the
+lead's runs are the evidence: run 4 on `f903dc1` with a clean tree, `design024.cjs` exit 0, 68 measurements, 0 failures,
+58 screenshots, in `../restaurant-pos-wt/evidence/DESIGN-024/run4/` (`design024.json`); the earlier suite on the same
+commit, design012 to design023, all exit 0 with no failures (`run4/earlier/`, one log per script). Runs 1 to 3 are
+beside it and show how the check was corrected. Lead's `npm run verify` on `918b434`: 180 files, 6295 tests passed.
+Judge whether `design024.cjs` measures what Part B and AC-38 require, not only whether it passed.
+
 ## Handoff
 
 **Part A, steps 1–3.** I agree that the accent under review is Grouping. In
