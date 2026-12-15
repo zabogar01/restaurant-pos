@@ -12,7 +12,7 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 2026-12-15. Since 12-02: FR-B1 switches and FR-B2 seats (#184), idle limits as a manager setting (#185), FE-038 quick
 feedback fixes (#186), the responsive contract NFR-6/AC-38 and DESIGN-024's groundwork (#187, merged 12-15) are all on
 `development`. The designer now runs on Codex `gpt-6.3-astra` (owner, 12-15; on `agent/lead-1215`).
-Nothing running. Narrative: [journal/2026-12-14.md](journal/2026-12-14.md).
+DESIGN-024 running (Part A). Narrative: [journal/2026-12-14.md](journal/2026-12-14.md).
 
 ## Phase and gates
 
@@ -50,12 +50,10 @@ Nothing running. Narrative: [journal/2026-12-14.md](journal/2026-12-14.md).
 
 ## Running tasks and agents
 
-- **Nothing running; only `lead` in Herdr.**
-- **DESIGN-024 is written, not started:** `.agent/tasks/DESIGN-024-responsive-and-accent.md` is **untracked in the
-  kit**, waiting for its branch. Parts: A, three accent candidates on `F/accent-options.html`, then **stop for the
-  owner's pick** (lead's reading: the pale grouping blue `#e2f4ff`; the owner has not confirmed which blue); B,
-  responsive rules in `docs/DESIGN.md` with POS-01/02/03, settlement, BO-01, shell, BO-05, BO-08 at AC-38's five sizes;
-  C, "out of stock" copy (from FE-038's Handoff), idle-limit wording and the countdown rule in SITEMAP/SCREEN-INVENTORY.
+- **DESIGN-024 running** (12-15): worktree `../restaurant-pos-wt/DESIGN-024` on `agent/design-024` (task file committed
+  `2b71d35`; kit copy deleted), Herdr pane `w2:pAR` named `design024`, Codex `gpt-6.3-astra` high. Briefed for Part A
+  only: three accent candidates on `F/accent-options.html`, then **stop for the owner's pick** (lead's reading: the pale
+  grouping blue `#e2f4ff`; unconfirmed). Then B (responsive rules, key screens at AC-38's five sizes) and C (copy, idle).
 - **FE-038 as built** (#186): "out of stock" for users (ids, `tag-86`, the PRD term stay "86"); BO-03 one table per
   category; `router.ts` `read()` sends unnamed paths to Menu; `landing` removed; BO-04 help lines (journal 12-14).
 - **Frontend tasks carry design rules:** BO-13 DESIGN-013's N1, N2, async focus; BO-12 DESIGN-014's C1, density. **Open
@@ -137,9 +135,7 @@ Nothing here is decided. Detail is where each line points.
 ## Next up
 
 1. **Push `agent/lead-1215` and open its PR** (owner's word); the owner merges.
-2. **Start DESIGN-024:** cut `wt/DESIGN-024` from `development`, commit the kit's untracked task file there first
-   (then delete the kit copy), open pane `design024` (Codex; the owner accepts folder trust). Relay the accent options
-   to the owner; the designer applies only the owner's pick.
+2. **DESIGN-024 Part A:** relay the accent options to the owner; the designer applies only the owner's pick, then B and C.
 3. **Then write DESIGN-025** (BO-03 item library per RESEARCH-square items 1-2; BO-08 tax/service switches and the two
    idle limits with bounds; BO-05 seat count 1-20 and its mark on the POS floor) and **DESIGN-026** (day-level dashboard).
 4. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square, the scope above and the architecture
