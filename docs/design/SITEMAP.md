@@ -106,8 +106,10 @@ Markers used below:
 
 ## 2. POS client — `/pos/`
 
-Tablet landscape, 1280×800. Touch. Standing cashier. 90-second idle expiry
-(FR-A2). Visitor mode: Operate.
+The POS stays touch-first for a standing cashier across the phone, tablet and
+laptop classes in [Responsive](../DESIGN.md#responsive), in either orientation.
+A manager sets the idle limit in BO-08. It defaults to 10 minutes (FR-A2, FR-B1).
+Only the final 30 seconds show a countdown. Visitor mode is Operate.
 
 ```
 /pos/
@@ -116,7 +118,7 @@ Tablet landscape, 1280×800. Touch. Standing cashier. 90-second idle expiry
 │   ├── [GLOBAL] Kitchen print emergency banner ................. FR-E3
 │   ├── [GLOBAL] Receipt print warning chip .................... FR-E6
 │   ├── [GLOBAL] Actor identity + release control .............. FR-A2
-│   └── [GLOBAL] Idle countdown / expiry takeover .............. FR-A2
+│   └── [GLOBAL] Final 30 seconds / idle expiry   .............. FR-A2
 │
 ├── POS-01 [SCREEN] Lock / PIN entry ........................... FR-A2, A5, A7
 │   ├── [INLINE] Throttle cooldown (LOGIN class, 5 min) ........ FR-A5
@@ -138,8 +140,8 @@ Tablet landscape, 1280×800. Touch. Standing cashier. 90-second idle expiry
 │   │       Round 2: reserved status band; growing wrapped category rows.
 │   ├── [INLINE] Order line list, grouped by round .............. FR-E1, E2
 │   ├── [INLINE] Totals panel (subtotal/discount/tax/svc/total) . FR-M4
-│   ├── [INLINE] 86'd item DISABLED IN PLACE, never removed (≤3s) C-3, FR-C5, C6
-│   ├── [INLINE] Fire blocked — pending line holds 86'd item .... FR-E4
+│   ├── [INLINE] “Out of stock” on the disabled tile in place (≤3s) C-3, FR-C5, C6
+│   ├── [INLINE] Fire blocked — pending item out of stock ....... FR-E4
 │   ├── [INLINE] CATALOG_CHANGED refresh notice ................. FR-C7
 │   ├── [INLINE] Settlement lock — YOUR draft, you can undo it .. FR-G12, C-5
 │   ├── [INLINE] Settlement lock — ANOTHER client's lease ....... FR-G13, C-5
@@ -156,7 +158,7 @@ Tablet landscape, 1280×800. Touch. Standing cashier. 90-second idle expiry
 │   │       live prices and options, removed choices, zero floor, full names;
 │   │       no-longer-on-menu notice; Add/Update share money ceilings.
 │   │       Round 2: fixed notice/line total; reason space always reserved.
-│   │   └── [INLINE] Item 86'd mid-selection; choices kept,
+│   │   └── [INLINE] Item out of stock mid-selection; choices kept,
 │   │                Add disabled, reason shown ................. FR-C6
 │   ├── [INLINE] PENDING line — remove control in the trailing slot
 │   │             (one tap, no prompt, nothing written) .......... FR-H2, AC-3, I-12
@@ -255,9 +257,10 @@ Tablet landscape, 1280×800. Touch. Standing cashier. 90-second idle expiry
 
 ## 3. Back-office client — `/back-office/`
 
-Web, desktop, 1440 wide. Seated manager, dense tables. 30-minute idle,
-8-hour absolute (FR-A2b). Visitor mode: Operate; Read characteristics in
-reports and audit.
+Managers use the back office across the phone, tablet and laptop classes in
+[Responsive](../DESIGN.md#responsive), in either orientation. A manager sets the
+idle limit in BO-08. It defaults to 60 minutes. The absolute limit stays at
+eight hours (FR-A2b, FR-B1). Reports and audit prioritise reading dense tables.
 
 ```
 /back-office/
@@ -276,7 +279,7 @@ reports and audit.
 │
 ├── Menu ................................................. FR-B4, C1–C5
 │   ├── BO-03 [SCREEN] Items and categories ............... FR-B4, C1, B6
-│   │   ├── [INLINE] 86 / available again per item row .... FR-B6, C5
+│   │   ├── [INLINE] Out of stock / Make available per row FR-B6, C5
 │   │   ├── [INLINE] Phase 4: 86 refused — leased quick sale, order named  FR-G13
 │   │   ├── [INLINE] Category create / rename — non-modal panel  FR-B4
 │   │   ├── [INLINE] Category name invalid / name in use .. FR-B4
@@ -327,6 +330,7 @@ reports and audit.
 │
 ├── BO-08 [SCREEN] Settings ......................... FR-B1, B7, M1, M5, G1
 │   ├── [INLINE] Currency + precision — fixed, shown only .. FR-B1, M1
+│   ├── [INLINE] POS and back-office idle limits for new sessions  FR-B1
 │   ├── [INLINE] Settings edit — whole set, one version .... FR-B1
 │   ├── [MODAL] Rate change — applies to future orders only  FR-B1
 │   ├── [INLINE] Settings changed — draft kept, manager decides  FR-B1

@@ -19,8 +19,9 @@ if it looks better.
   `permission-denied`, `overflow`, plus screen-specific states. Where a
   standard state genuinely cannot occur, it says so and why — that is a
   finding, not an omission.
-- **Overflow** means: what happens when the content exceeds the viewport at
-  the design target (1280×800 POS, 1440 back office).
+- **Overflow** describes how content stays reachable at every window size.
+  Use the phone, tablet and laptop classes in [Responsive](../DESIGN.md#responsive)
+  for both clients (NFR-6, AC-38).
 - **Permission-denied** on the POS is rarely a blank wall. The POS has two
   authenticating roles and almost every POS action is cashier-permitted; the
   denial surface is the manager-approval modal failing, not a locked screen.
@@ -32,10 +33,22 @@ if it looks better.
 
 # POS client — 7 screens
 
-Tablet landscape 1280×800. One-handed, at speed, mid-conversation. 90-second
-idle expiry. The cashier will not read a confirmation dialog — every
+On a phone, tablet or laptop the cashier works by touch, often one-handed
+and mid-conversation. The cashier will not read a confirmation dialog — every
 destructive path is either ungated by design (FR-H2) or gated by a PIN that
 cannot be dismissed by muscle memory (FR-A6).
+
+**Shared POS chrome.** Keep the actor and Release visible throughout signed-in
+work. A manager sets the POS idle limit in BO-08, from 1 to 30 whole minutes,
+defaulting to 10. Each session keeps the limit in force at sign-in (FR-A2,
+FR-B1, AC-37). Reserve space beside the actor but show nothing there until
+30 seconds remain. Show “Idle 30s”, then the remaining whole seconds rounded
+up through “Idle 1s”. Use the session deadline, including after a background
+tab resumes. At expiry clear the chip and follow the screen's existing expiry
+path, including POS-04's draft recovery. Activity that extends the session
+clears the countdown until the next final 30 seconds. Background polling
+never extends either client's session (AC-28). The payment lease has its own
+label and deadline.
 
 ---
 
@@ -44,7 +57,7 @@ cannot be dismissed by muscle memory (FR-A6).
 **Purpose.** Identify the staff member for the next stretch of work, on a
 device that is shared and unattended between uses.
 
-**Reached by / from.** Cold start; 90-second idle expiry from any POS screen;
+**Reached by / from.** Cold start; expiry at the configured POS idle limit;
 explicit release; session invalidation from the back office (FR-B3). It is the
 POS's default state, not an exception.
 
@@ -72,7 +85,7 @@ never invent a duration.
 | Something went wrong | General failure group below | Shared general-state copy below, on the lock screen. |
 | Tender draft waiting | A payment draft exists in this tab, not an error code | “Payment in progress on this tab” / “{order label} — {outstanding} outstanding, {tender count} tenders drafted. Sign in to continue. Nothing has been recorded yet.” Use “1 tender drafted” for one. Figures come from the tab's draft store; the artifact is illustrative. |
 | Emergency print incident present | Future incident presence signal | “Kitchen printer needs attention” / “Tap to sign in and view. No order details are shown before sign-in.” No Phase 0 state: no incident route exists. Keep the future fixture for C-6. |
-| Overflow | None at the target size | No separate state; the pad and notice fit 1280×800. |
+| Overflow | The notice and pad exceed the window height | Scroll vertically to reach every key at full size. |
 
 A fresh `UNAUTHENTICATED` response to the initial session lookup means resting,
 not “Your session has ended”. There is no separate permission refusal at PIN
@@ -111,8 +124,8 @@ uses the general state. Local empty/oversize checks use the copy below; a server
 **Must not invent.**
 - Six digits, numeric (FR-A1). Not a password, not a username field, not a
   staff picker followed by a PIN.
-- No "remember me", no biometric, no stay-signed-in. 90 seconds is the policy
-  (FR-A2, AC-28).
+- No "remember me", no biometric, no stay-signed-in. The manager sets the
+  idle limit, which defaults to 10 minutes (FR-A2, FR-B1, AC-28).
 - No PIN value is ever echoed, logged, or partially revealed (FR-J4, B-12).
   Masked entry only; no "show PIN" toggle.
 - PIN throttling is per class across the installation (FR-A5). A successful cashier login here
@@ -137,7 +150,7 @@ table order, or a quick sale.
 - *error* — floor state unavailable.
 - *permission-denied* — not reachable; both authenticating roles may open
   orders (FR-D1, D2).
-- *overflow* — more tables than fit at 1280×800. Must scroll, never shrink
+- *overflow* — more tables than fit in the window. Must scroll, never shrink
   targets below touch size.
 - *table occupied* — table holds an OPEN order; it opens that order rather
   than starting a new one (FR-D1).
@@ -198,7 +211,7 @@ affordances only.
   falls back to the first. Only an 86 preserves its slot; projection removals,
   additions and reorder reflow at refresh. Price changes have no tile badge
   and never change a line snapshot. Round 2 draws the maximum price beside
-  an 86 tag and several blocked lines for one item; refusal counts lines and
+  an “Out of stock” tag and several blocked lines for one item; refusal counts lines and
   deduplicates item names. Wrapped category names grow beyond the 72px minimum.
 - *line states* — PENDING, FIRED, VOIDED must be distinguishable at a glance
   in greyscale (FR-D5, E1, H4). **Ruling I-12:** the distinction is carried by
@@ -210,7 +223,11 @@ affordances only.
   kitchen?" without asking anyone.
 - *86'd item* — item unavailable within 3 seconds of a back-office toggle
   (FR-C6, AC-12). **Ruling C-3: disabled in place, never removed** — the tile keeps
-  its position, greys, and carries an 86 marker.
+  its position, greys, and carries the “Out of stock” tag. Its accessible
+  name is “{name}, {price}, out of stock”. The affected pending order line
+  also carries “Out of stock”. The fixture picker reads “Item out of stock —
+  disabled in place”, “Sheet — item out of stock mid-choice” and “Fire
+  blocked — out-of-stock pending line”.
 - *fire blocked* — a PENDING line holds an 86'd item. Fire is refused and the
   offending lines are named; resolution is voiding the line or restoring the
   item (FR-E4, B-17).
@@ -388,7 +405,7 @@ client-side and tab-local until close (FR-G9).
 - *zero-total* — closes with no Tender records, still produces a receipt
   (FR-G11, AC-24).
 - *table order with PENDING lines* — close rejected (FR-G10).
-- *actor expired, draft alive* — the 90-second actor context expired; the
+- *actor expired, draft alive* — the manager-set POS idle limit elapsed; the
   draft survives in this tab and re-authentication is required before close
   (FR-G9, AC-20).
 - *lease held / renewing / expiring* — the lease renews in 5-minute
@@ -596,8 +613,10 @@ chip, from any POS screen. Application-wide, not per-actor-session (FR-E3).
 
 # Back-office client — 13 screens (12 specified, 1 ruled in; BO-14 deferred)
 
-Desktop 1440. Seated manager, dense tables, 30-minute idle / 8-hour absolute.
-Reporting and audit are read surfaces; everything else operates.
+The phone, tablet and laptop layouts retain the manager identity and Log out.
+A manager sets the idle limit in BO-08, from 15 to 120 whole minutes, defaulting
+to 60. Each session keeps its sign-in limit. The absolute limit stays at eight
+hours (FR-A2b, FR-B1). Background polling does not extend the session (AC-28).
 
 ---
 
@@ -662,7 +681,8 @@ ordinary error/cooldown mapping, including counted failures.
 - Manager only (FR-B preamble, PRODUCT). No cashier back-office view.
 - A back-office session is never accepted on a POS route and never satisfies a
   POS approval (FR-A2c, AC-27).
-- 30-minute idle, 8-hour absolute, explicit logout (FR-A2b, AC-28).
+- The manager sets the idle limit, which defaults to 60 minutes. The eight-hour
+  absolute limit and explicit logout still apply (FR-A2b, FR-B1, AC-28).
 - Idle expiry **preserves unsaved form state behind re-authentication**
   (FR-A2b) — that is a modal over the work, not a bounce to this screen.
 
@@ -701,7 +721,13 @@ notice placement and repeat-logout action in the shared failures table above.
 
 ## BO-03 — Menu: items and categories
 
-**Purpose.** See and manage the whole menu; toggle 86 status fast.
+**Purpose.** See and manage the whole menu and change availability quickly.
+
+**Availability copy (FE-038).** The availability cell and the action to take
+an item off sale both read “Out of stock”. The action's accessible name is
+“Mark {name} out of stock”. While pending, say “Marking {name} out of stock…”.
+On success, begin “{name} is now out of stock.” and keep the existing second
+sentence. The reverse action reads “Make available”.
 
 **Reached by / from.** Manager, from navigation.
 
@@ -715,7 +741,7 @@ and rename*, including archived categories · *local invalid category name*
 *name in use* on category create, rename or restore, and on item restore ·
 *category and item archived / restored* (retained rows; archived categories
 show all their items and explain that they are hidden from the POS without
-changing their status or availability) · *86 / available again*, directly
+changing their status or availability) · *Out of stock / Make available*, directly
 from each row · *category reorder / item reorder within a category*, with
 Move up, Move down and Save order · *catalog changed on rename or reorder*
 (`CATALOG_CHANGED`: nothing saved, draft/order kept, menu reread, explicit
@@ -750,6 +776,12 @@ and DESIGN-019 Handoff supply the exact copy and walks, pending design review.
 
 **Purpose.** Define one item: category, tax-inclusive base price, variants,
 modifiers.
+
+**Availability and help (FE-038).** The status reads “Out of stock”. Begin
+the context with “Out of stock. Saving does not make it available.” and
+keep the rest of the explanation. After the existing note under Variants,
+add “A variant is a choice the customer must make, such as size.” After the
+note under Modifiers, add “A modifier is an optional extra, such as extra cheese.”
 
 **Reached by / from.** BO-03: an item's Edit opens that item; a category's
 New item opens a new item in that category. Cancel, a clean return and a saved
@@ -932,6 +964,11 @@ set the tax rate, the service-charge rate and the five business details printed
 on receipts, saved together as one settings version; and manage the payment
 methods (ruling I-9): cash and card, fixed, and the restaurant's own custom
 methods, created, renamed, deactivated and reactivated.
+
+**Session settings (FR-B1).** Managers set each client's idle limit in whole
+minutes. The POS range is 1–30 with a default of 10. The back-office range is
+15–120 with a default of 60. Changes affect only subsequent sign-ins. DESIGN-025
+covers these fields. The current drawing predates them.
 
 **Reached by / from.** Manager, from navigation. The [Frost BO-08 composition](visual-directions/frost/back-office/settings.html)
 (DESIGN-018, awaiting review) supplies every state and its exact copy.
@@ -1182,8 +1219,7 @@ FR-J3, B-14, B-20.
 **States.** *empty* (no selections) · *loading* · *error* · *overflow* (many
 modifiers) · **item 86'd while the sheet is open**: the user's choices are
 preserved, the item is marked unavailable, Add is disabled, and the change is
-explained (FR-C6, AC-12 — this exact behaviour is specified, not a
-suggestion) · *resolved unit price floors at zero* (FR-C2, AC-26).
+explained with “A manager marked it out of stock.” (FR-C6, AC-12) · *resolved unit price floors at zero* (FR-C2, AC-26).
 
 DESIGN-021 served states: *no options*, *variants only*, *modifiers only*,
 *both*, *many options*, *long names and extreme deltas*, *variant required*,
@@ -1251,8 +1287,8 @@ manager PIN plus reason (FR-H5).
 
 ## M-6 — Back-office re-authentication `[MODAL]`
 
-Idle timeout at 30 minutes (`SESSION_IDLE`) preserves unsaved form state
-behind this modal (FR-A2b). The default form fixes the idled manager's username
+At the manager-set idle limit (60 minutes by default), `SESSION_IDLE`
+preserves unsaved form state behind this modal (FR-A2b, FR-B1). The default form fixes the idled manager's username
 and asks only for Password. Same-manager re-authentication restores focus,
 selection, validation and values without submitting the draft. Escape and an
 outside click cannot close M-6; the work stays inert. The keyboard-reachable
@@ -1325,7 +1361,7 @@ The product lead has ruled on each. Nothing below is open.
 |---|---|---|
 | C-1 | Refunding a zero-total order: FR-G11 stores no tenders, FR-H5 demands "one or more allocations" | **Not refundable.** A 100%-discounted comp took no money, so there is nothing to return. FR-H5 keeps its wording; zero-total orders are excluded from the refund path entirely. On POS-06 the Refund action is **absent, not disabled** — a disabled control invites a manager to hunt for an override that does not exist. |
 | C-2 | Fire on a quick-sale order | **No fire control at all on a quick sale.** Settling fires it, and the settle button says so. One visible control that means "send to kitchen" on a table order and does nothing on a quick sale teaches the cashier the button is unreliable, and that lesson transfers to the table order where it matters. |
-| C-3 | "Removes or disables" an 86'd item | **Disable in place, never remove.** The tile keeps its position, greys, becomes unselectable, and carries a visible 86 marker. Removal reflows the grid under a finger already travelling toward a target. This now matches the dialog rule the PRD already specifies, so the behaviour is uniform everywhere an item can be selected. |
+| C-3 | "Removes or disables" an 86'd item | **Disable in place, never remove.** The tile keeps its position, greys, becomes unselectable, and carries a visible “Out of stock” tag. Removal reflows the grid under a finger already travelling toward a target. This now matches the dialog rule the PRD already specifies, so the behaviour is uniform everywhere an item can be selected. |
 | C-4 | Asymmetric 86 rejection under a checkout lease | **Not a conflict — do not "fix" it.** FR-G10 rejects closing a table order with pending lines, so a table order at settlement has nothing left to fire and an 86 cannot invalidate it. The rejection rule is correctly quick-sale-only. Noted on BO-03 so nobody later "corrects" it. |
 | C-5 | FR-G12 tab guard and FR-G13 lease disable the same five actions | **Two causes, two messages. Never the same string.** The tab guard reads as "finish this payment first" — the cashier's own doing, recoverable by them. The lease reads as "another client is settling this order" — someone else's doing, not recoverable by them. |
 | C-6 | Print incident on the locked POS | **Presence pre-authentication, detail behind a PIN.** The lock screen carries an unmissable "kitchen printer needs attention" indicator with no order information on it; tapping it prompts for a PIN and then opens POS-07. Un-missable without leaking order data to a room. |
@@ -1341,11 +1377,11 @@ Found by building it, not by listing it. Each is already applied in the prototyp
 `[SHEET]` as "not obscuring the order context", then the first draft drew it as a
 right-hand panel that covered the order panel completely. Configuring an item,
 choosing a discount, or writing a void reason are all judgements *about the order*,
-and hiding it while making them is wrong. Sheets are now anchored to the left,
-leaving the 460 px order panel and its running total legible throughout. They also
-start below the 64 px POS bar, so the actor and the 90-second idle countdown stay
-visible mid-sheet — a sheet must never be the reason a cashier gets logged out
-mid-decision.
+and hiding it while making them is wrong. On a laptop the sheet sits to the left of the 460 px order
+panel below the 64 px POS bar. At every size keep the actor, running total
+and final 30 seconds of the manager-set idle limit visible during the decision.
+The [responsive sheet rules](../DESIGN.md#responsive) preserve that context
+when the panels stack.
 
 **2. Settlement has two columns of meaning, not two columns of layout.** The first
 draft put the drafted payment lines beside the keypad, and at 1280 x 800 the pad
@@ -1366,7 +1402,7 @@ pinned between the list and the totals, adjacent to the control it explains.
 different facts with different next actions. Drawing them exposed that the
 inventory had listed a single *empty* state.
 
-**5. The 86 marker has to survive being drawn.** In greyscale, a "disabled" tile
+**5. The “Out of stock” tag has to survive being drawn.** In greyscale, a "disabled" tile
 and a "low emphasis" tile look identical. The 86 state needs an explicit textual
 marker on the tile, not just a lighter treatment — a note for whoever assigns the
 visual direction downstream.
