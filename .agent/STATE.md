@@ -52,8 +52,8 @@ DESIGN-024 running (Part A). Narrative: [journal/2026-12-14.md](journal/2026-12-
 
 - **DESIGN-024 running** (12-15): worktree `../restaurant-pos-wt/DESIGN-024` on `agent/design-024` (task file committed
   `2b71d35`; kit copy deleted), Herdr pane `w2:pAR` named `design024`, Codex `gpt-6.3-astra` high. Briefed for Part A
-  only: three accent candidates on `F/accent-options.html`, then **stop for the owner's pick** (lead's reading: the pale
-  grouping blue `#e2f4ff`; unconfirmed). Then B (responsive rules, key screens at AC-38's five sizes) and C (copy, idle).
+  A done (`8fc1c8b`: Oat `#f3e9d8`, Eucalyptus `#d9eee7`, Lilac `#eee6f7` for the grouping blue `#e2f4ff`; lead
+  recommends Lilac). **The pick is the owner's**; meanwhile ruling R1 (`3d7b296`) has it on C, then B, with today's tokens.
 - **FE-038 as built** (#186): "out of stock" for users (ids, `tag-86`, the PRD term stay "86"); BO-03 one table per
   category; `router.ts` `read()` sends unnamed paths to Menu; `landing` removed; BO-04 help lines (journal 12-14).
 - **Frontend tasks carry design rules:** BO-13 DESIGN-013's N1, N2, async focus; BO-12 DESIGN-014's C1, density. **Open
