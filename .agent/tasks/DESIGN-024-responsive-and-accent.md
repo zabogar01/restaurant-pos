@@ -211,6 +211,14 @@ read: the R4 red run (`evidence/DESIGN-024/red/`: three 107x96 tiles fail "Small
 no path outside `owns`, `packages/tokens` unchanged; the four changed expectations stay exact matches; R8 seen in
 `run6/settlement-360.png`. Parts B and C are complete. The task stays open only for Part A step 4, the owner's accent.
 
+R11. **The owner's pick, 2026-12-15: try Lilac, `#eee6f7`,** in place of the grouping blue `#e2f4ff` ("okay try lilac";
+DECISIONS 2026-12-15). Apply Part A step 4 now, as your Handoff lists it: D's front matter, colour roles and contrast
+entries, the registry and generated CSS, and `visual-directions/visual.css`'s Frost grouping rules and literal fills.
+Keep the historical comparison's reference blue on `accent-options.html`, and mark Lilac there as the owner's pick.
+"Try" means the owner will look at it and may change it, so change the value in one place wherever possible and name
+every file that carries it. `npm run verify` under `caffeinate -i`; then ask the lead for run7 and the earlier suite.
+Earlier checks that assert the old blue may change only that expected value, listed in the Handoff, as R7's were.
+
 ## Handoff
 
 **Part A, steps 1–3.** I agree that the accent under review is Grouping. In
