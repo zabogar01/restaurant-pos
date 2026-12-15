@@ -128,6 +128,8 @@ Nothing here is decided. Detail is where each line points.
 
 - **`floor.html:48`** draws `dayclosed` as *closed · 25 Sep*; the build follows 2026-09-30. Owed to the designer.
 - **DESIGN-007 on `fireerror`** (`:365`/`:407` vs `:578`): you ruled `:578` (L349); the file is unchanged.
+- **Release on POS-04 and incidents:** `S:120` makes Release global POS chrome; the drawing and the build omit it there.
+  On POS-04 it meets the `CheckoutLease` (FR-G14): for the Phase 2/4 plan and the owner (DESIGN-024 R2, `6d9dd68`).
 - **After a different manager signs in**, `OfficeApp.tsx` focuses Log out; DESIGN-022/023 say the screen's create control.
 - **Design documents behind the build and the contract:** `docs/design/` says "86", 90 s / 30 min idle and fixed
   1280×800 / 1440 frames (DESIGN-024 Part C fixes them).
