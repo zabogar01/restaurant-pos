@@ -41,7 +41,7 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
   local `development`; LESSONS 12-14). No lockfile change since 10-26; dev `pos` at `0015`, matching.
 - **Guard hooks** reinstalled 12-15 after #189 (designer model); `--check` matches. **The reviewer model change is
   on `agent/lead-1215b`:** reinstall after it merges.
-- **Lead work: `../restaurant-pos-kit` on `agent/lead-1215b`** (from `0bbe6ca`; unpushed): the reviewer model, this
+- **Lead work: `../restaurant-pos-kit` on `agent/lead-1215b`** (from `0bbe6ca`; PR #190 open): the reviewer model, this
   wrap-up, journal 12-15. New lead branches: from `origin/development`, `--unset-upstream`.
 - **Pushing needs the owner's word, every time** (LESSONS); `gh pr view <n> --json state` before any follow-up push.
 - **Contract commits are the owner's:** the lead applies approved wording, then gives `! cd "<kit>" && ALLOW_CONTRACT=1
@@ -110,7 +110,6 @@ Nothing here is decided. Detail is where each line points.
 
 - **Accent:** Lilac `#eee6f7` applied "to try" and now merged (DECISIONS 12-15); screenshots in
   `wt/evidence/DESIGN-024/run7/`. Keep it, or change the one token, once the owner has seen it in the app.
-- **Push `agent/lead-1215b` and open its PR?** (the reviewer model, the wrap-up).
 - **Owner feedback 11-18, still open:** BO-03 as an item library after Square (DESIGN-025), a day-level dashboard drawn
   now and built once sales exist (DESIGN-026; Phase 4-5). **Which BO-03 extras** (bulk select, images, units, import:
   RESEARCH-square defers them)?
@@ -140,7 +139,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Push `agent/lead-1215b` and open its PR** (owner's word); after the merge, `install-hooks.sh` in the main checkout.
+1. **Owner merges #190** (`agent/lead-1215b`); then fast-forward the main checkout and run `install-hooks.sh`.
 2. **Write DESIGN-025** (BO-03 item library per RESEARCH-square items 1-2; BO-08 tax/service switches and the two
    idle limits with bounds; BO-05 seat count 1-20 and its mark on the POS floor; responsive per D from the start) and
    **DESIGN-026** (day-level dashboard). Hand-open the designer as for DESIGN-024; stop only on owner decisions.
