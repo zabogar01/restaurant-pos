@@ -204,6 +204,13 @@ Total row in the breakdown instead, and say which in D.
 R9 (F6). Restore M-2's parenthesis after "(FR-C6, AC-12" and name the sitemap node "Idle countdown (final 30 seconds) /
 expiry takeover".
 
+R10. **Round 2 accepted by lead review, 2026-12-15** (a fully ruled fix round, no re-review). Evidence the lead ran or
+read: the R4 red run (`evidence/DESIGN-024/red/`: three 107x96 tiles fail "Small tile" with the mutation); run6 on clean
+`4c242c0`, `design024.cjs` 87 measurements and 45 keyboard walks with 0 failures, and design012 to design023 all green
+(design019 998/998, design020 754/754); `caffeinate -i npm run verify` on `4c242c0`, 180 files and 6295 tests passed;
+no path outside `owns`, `packages/tokens` unchanged; the four changed expectations stay exact matches; R8 seen in
+`run6/settlement-360.png`. Parts B and C are complete. The task stays open only for Part A step 4, the owner's accent.
+
 ## Handoff
 
 **Part A, steps 1–3.** I agree that the accent under review is Grouping. In
