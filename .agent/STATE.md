@@ -12,7 +12,7 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 2026-12-15. Since 12-02: FR-B1 switches and FR-B2 seats (#184), idle limits as a manager setting (#185), FE-038 quick
 feedback fixes (#186), the responsive contract NFR-6/AC-38 and DESIGN-024's groundwork (#187, merged 12-15) are all on
 `development`. The designer now runs on Codex `gpt-6.3-astra` (owner, 12-15; on `agent/lead-1215`).
-DESIGN-024 running (Part A). Narrative: [journal/2026-12-14.md](journal/2026-12-14.md).
+**DESIGN-024 complete** (12-15), PR not opened. Narrative: [journal/2026-12-14.md](journal/2026-12-14.md).
 
 ## Phase and gates
 
@@ -50,10 +50,13 @@ DESIGN-024 running (Part A). Narrative: [journal/2026-12-14.md](journal/2026-12-
 
 ## Running tasks and agents
 
-- **DESIGN-024** (12-15): worktree `../restaurant-pos-wt/DESIGN-024`, `agent/design-024`, pane `design024` (Codex
-  `gpt-6.3-astra`). **B and C complete** (B `f903dc1`, C `f20407a`; Opus review 6 findings, round 2 ruled R4-R9 and accepted
-  by lead review R10 `e72457c`; run6 on `4c242c0` all green, verify 180/6295). **Part A step 4 running:** owner picked
-  Lilac `#eee6f7` to try (R11 `da5b678`); then lead runs run7 and the suite, the owner looks, then PR. Host sleeps on battery: use `caffeinate -i`.
+- **Nothing running; only `lead` in Herdr** (pane `design024` closed). **DESIGN-024 complete** at `71bb963` on
+  `agent/design-024` (worktree `../restaurant-pos-wt/DESIGN-024`), unpushed. Responsive rules in D (phone 360-767,
+  tablet 768-1279, laptop 1280-1920, short window below 640 high), `F/responsive.html`, `design024.cjs`; "out of stock"
+  and idle wording in S and I; Lilac `#eee6f7` as `--frost-group`. Opus review 6 findings, round 2 R4-R9, lead reviews
+  R10 and R12. Lead evidence on `a9616c9`: run7 87/0 and design012-023 green, verify 180/6295, **e2e:all 152**.
+  **The token change recolours both built clients** (`@pos/tokens` imports `docs/design/tokens/frost.css`).
+  Host sleeps on battery: run long commands under `caffeinate -i`.
 - **FE-038 as built** (#186): "out of stock" for users (ids, `tag-86`, the PRD term stay "86"); BO-03 one table per
   category; `router.ts` `read()` sends unnamed paths to Menu; `landing` removed; BO-04 help lines (journal 12-14).
 - **Frontend tasks carry design rules:** BO-13 DESIGN-013's N1, N2, async focus; BO-12 DESIGN-014's C1, density. **Open
@@ -79,8 +82,8 @@ DESIGN-024 running (Part A). Narrative: [journal/2026-12-14.md](journal/2026-12-
 - **Codex reviews Claude-built work; Claude Opus reviews Codex- or OpenCode-built work.** Codex's limit: wait for the
   reset its log names, then `--role reviewer --resume`.
 - **Designers and architects are hand-opened; Codex interactive's folder trust is the owner's** (recipes: journal 10-24,
-  11-03). For DESIGN-024: worktree `../restaurant-pos-wt/DESIGN-024` on `agent/design-024` from `development`, the task
-  file as its first commit, then a Herdr pane `design024` running Codex `gpt-6.3-astra` effort high.
+  11-03): worktree from `development`, the task file as its first commit, a Herdr pane running Codex `gpt-6.3-astra`
+  effort high (DESIGN-024). Scope an owner stop to its decision (LESSONS 12-15).
 - Evidence: `../restaurant-pos-wt/evidence/<ID>/`. Never print `db/dev.env`. `ask.sh`: Haiku, then luna.
 
 ## Live bugs and known defects
@@ -103,8 +106,8 @@ DESIGN-024 running (Part A). Narrative: [journal/2026-12-14.md](journal/2026-12-
 
 Nothing here is decided. Detail is where each line points.
 
-- **Accent:** Lilac `#eee6f7` replaces the grouping blue `#e2f4ff`, "to try" (DECISIONS 12-15); being applied (R11); the owner
-  looks once it is drawn.
+- **Accent:** Lilac `#eee6f7` applied "to try" (DECISIONS 12-15); screenshots in `wt/evidence/DESIGN-024/run7/`. Keep or
+  change once the owner sees it. **Push `agent/design-024` and open its PR?** **Reviewer strong pick to `gpt-6.3-astra`?**
 - **Owner feedback 11-18, still open:** BO-03 as an item library after Square (DESIGN-025), a day-level dashboard drawn
   now and built once sales exist (DESIGN-026; Phase 4-5). **Which BO-03 extras** (bulk select, images, units, import:
   RESEARCH-square defers them)?
@@ -131,16 +134,13 @@ Nothing here is decided. Detail is where each line points.
 - **Release on POS-04 and incidents:** `S:120` makes Release global POS chrome; the drawing and the build omit it there.
   On POS-04 it meets the `CheckoutLease` (FR-G14): for the Phase 2/4 plan and the owner (DESIGN-024 R2, `6d9dd68`).
 - **After a different manager signs in**, `OfficeApp.tsx` focuses Log out; DESIGN-022/023 say the screen's create control.
-- **Design documents behind the build and the contract:** `docs/design/` says "86", 90 s / 30 min idle and fixed
-  1280×800 / 1440 frames (DESIGN-024 Part C fixes them).
 
 ## Next up
 
-1. **Push `agent/lead-1215` and open its PR** (owner's word); the owner merges.
-2. **DESIGN-024 Part A:** relay the accent options to the owner; the designer applies only the owner's pick, then B and C.
-3. **Then write DESIGN-025** (BO-03 item library per RESEARCH-square items 1-2; BO-08 tax/service switches and the two
+1. **Push `agent/lead-1215` and `agent/design-024`, open their PRs** (owner's word); the owner merges.
+2. **Write DESIGN-025** (BO-03 item library per RESEARCH-square items 1-2; BO-08 tax/service switches and the two
    idle limits with bounds; BO-05 seat count 1-20 and its mark on the POS floor) and **DESIGN-026** (day-level dashboard).
-4. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square, the scope above and the architecture
+3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square, the scope above and the architecture
    items owed (idle settings, ARCHITECTURE.md, ADR reasoning).
-5. **Small, between slices:** the code-point cleanup; the frame focus (`OfficeApp.tsx`); the dialog and name-check
+4. **Small, between slices:** the code-point cleanup; the frame focus (`OfficeApp.tsx`); the dialog and name-check
    extraction.
