@@ -12,7 +12,7 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 2026-12-15. Since 12-02: FR-B1 switches and FR-B2 seats (#184), idle limits as a manager setting (#185), FE-038 quick
 feedback fixes (#186), the responsive contract NFR-6/AC-38 and DESIGN-024's groundwork (#187, merged 12-15) are all on
 `development`. The designer now runs on Codex `gpt-6.3-astra` (owner, 12-15; on `agent/lead-1215`).
-**DESIGN-024 complete** (12-15), PR not opened. Narrative: [journal/2026-12-14.md](journal/2026-12-14.md).
+**DESIGN-024 complete** (12-15), PR #188 open. Narrative: [journal/2026-12-14.md](journal/2026-12-14.md).
 
 ## Phase and gates
 
@@ -41,7 +41,7 @@ feedback fixes (#186), the responsive contract NFR-6/AC-38 and DESIGN-024's grou
   changed, `npm run db:migrate` if a migration landed, **before reporting or dispatching** (`dispatch.sh` cuts from the
   local `development`; LESSONS 12-14). No lockfile change since 10-26; dev `pos` at `0015`, matching.
 - **Guard hooks** reinstalled 12-15 from the kit's `agents.yaml` (designer model); the main checkout's `--check` reads stale until `agent/lead-1215` merges.
-- **Lead work: `../restaurant-pos-kit` on `agent/lead-1215`** (from `22cb02e`; unpushed): the designer model change. New lead branches: from `origin/development`, `--unset-upstream`.
+- **Lead work: `../restaurant-pos-kit` on `agent/lead-1215`** (from `22cb02e`; PR #189 open): the designer model change. New lead branches: from `origin/development`, `--unset-upstream`.
 - **Pushing needs the owner's word, every time** (LESSONS); `gh pr view <n> --json state` before any follow-up push.
 - **Contract commits are the owner's:** the lead applies approved wording, then gives `! cd "<kit>" && ALLOW_CONTRACT=1
   git commit <files> -m "..."` to run **in the Claude prompt** (in plain zsh the `!` skips the commit, 12-09).
@@ -51,7 +51,7 @@ feedback fixes (#186), the responsive contract NFR-6/AC-38 and DESIGN-024's grou
 ## Running tasks and agents
 
 - **Nothing running; only `lead` in Herdr** (pane `design024` closed). **DESIGN-024 complete** at `71bb963` on
-  `agent/design-024` (worktree `../restaurant-pos-wt/DESIGN-024`), unpushed. Responsive rules in D (phone 360-767,
+  `agent/design-024` (worktree `../restaurant-pos-wt/DESIGN-024`), PR #188. Responsive rules in D (phone 360-767,
   tablet 768-1279, laptop 1280-1920, short window below 640 high), `F/responsive.html`, `design024.cjs`; "out of stock"
   and idle wording in S and I; Lilac `#eee6f7` as `--frost-group`. Opus review 6 findings, round 2 R4-R9, lead reviews
   R10 and R12. Lead evidence on `a9616c9`: run7 87/0 and design012-023 green, verify 180/6295, **e2e:all 152**.
@@ -107,7 +107,7 @@ feedback fixes (#186), the responsive contract NFR-6/AC-38 and DESIGN-024's grou
 Nothing here is decided. Detail is where each line points.
 
 - **Accent:** Lilac `#eee6f7` applied "to try" (DECISIONS 12-15); screenshots in `wt/evidence/DESIGN-024/run7/`. Keep or
-  change once the owner sees it. **Push `agent/design-024` and open its PR?** **Reviewer strong pick to `gpt-6.3-astra`?**
+  change once the owner sees it. **Reviewer strong pick to `gpt-6.3-astra`?**
 - **Owner feedback 11-18, still open:** BO-03 as an item library after Square (DESIGN-025), a day-level dashboard drawn
   now and built once sales exist (DESIGN-026; Phase 4-5). **Which BO-03 extras** (bulk select, images, units, import:
   RESEARCH-square defers them)?
@@ -137,7 +137,8 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Push `agent/lead-1215` and `agent/design-024`, open their PRs** (owner's word); the owner merges.
+1. **Owner merges #188 (DESIGN-024) and #189 (lead-1215)**; then `install-hooks.sh` in the main checkout, remove the
+   DESIGN-024 worktree and `.agent/runs/DESIGN-024/`.
 2. **Write DESIGN-025** (BO-03 item library per RESEARCH-square items 1-2; BO-08 tax/service switches and the two
    idle limits with bounds; BO-05 seat count 1-20 and its mark on the POS floor) and **DESIGN-026** (day-level dashboard).
 3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square, the scope above and the architecture

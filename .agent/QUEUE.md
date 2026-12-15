@@ -174,7 +174,7 @@ have Frost artifacts (DESIGN-009, complete and merged); what is left builds them
       "out of stock", BO-03's header with its rows, land on Menu not the blank frame, BO-04 variants/modifiers help;
       (b) Square research — done 2026-12-01 (dashboard and help pages), `RESEARCH-square.md`, three owner questions; (c) contract
       drafts: idle 10/60 min (FR-A2, A2b, AC-28, architect consult on B-13), tax/service switches (FR-B1), responsive
-      (NFR-5); (d) designer: responsive both clients and new accent (**DESIGN-024, complete 2026-12-15, PR not opened**),
+      (NFR-5); (d) designer: responsive both clients and new accent (**DESIGN-024, complete 2026-12-15, PR #188**),
       BO-03 item library (DESIGN-025), dashboard (DESIGN-026, built Phase 4-5) —
       DECISIONS 2026-12-01; journal 2026-12-01 — not written.
     - **M-6 announces its cooldowns once (no ID yet)** — DESIGN-016 N3 and review F4: `Reauth.tsx:371` and `:490` put
