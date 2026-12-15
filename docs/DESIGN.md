@@ -13,7 +13,7 @@ colors:
   primary-hover: "#032125"
   selected: "#032125"
   selected-text: "#ffffff"
-  group: "#e2f4ff"
+  group: "#eee6f7"
   pending-surface: "#eafde8"
   pending-text: "#032125"
   destructive: "#9b352c"
@@ -455,12 +455,11 @@ components:
 **Status.** Frost is the product's visual direction, chosen by the owner on
 2026-09-14 from the two light directions built under
 [DESIGN-001](../.agent/tasks/DESIGN-001-external-visual-direction.md). This
-document converts that direction into values. It carries no visual authority
-of its own: every value below was read from a Frost artifact — **except the
-four designed under DESIGN-005**, which are marked as designed at every
-mention — and the token files under [design/tokens/](design/tokens/) record
-the exact file, line, selector and property each read value came from, and
-`source: null` for the four that were not read anywhere.
+document records the reviewed values and the later design decisions.
+On 2026-12-15 the owner chose to try Lilac for Grouping (DESIGN-024 R11).
+The [comparison](design/visual-directions/frost/accent-options.html)
+retains the original colour for reference. The [token registry](design/tokens/)
+records each source or design decision.
 
 **Sources, in order of authority.** Plus one that is not a source at all,
 listed last so it cannot be mistaken for one.
@@ -481,19 +480,24 @@ listed last so it cannot be mistaken for one.
    touch, field invalid, the round-heading tag at a legible size), designed
    under [DESIGN-005](../.agent/tasks/DESIGN-005-a7-three-missing-states.md)
    on 2026-09-14 and awaiting `design-reviewer`. The Frost fixtures load it
-   after `visual.css`, which stays byte-identical to what was reviewed.
+   after `visual.css`. DESIGN-024 changes only the Grouping colour in that stylesheet.
 
 **Tokens.** `docs/design/tokens/frost.tokens.json` is the registry;
 `docs/design/tokens/frost.css` is generated from it. Every `--frost-*` name in
 this document exists in both under that name. **Two provenance shapes, never
 mixed.** 170 tokens were read from a reviewed artifact and carry `source`
-with a path, line, selector, property and the authored value. Two of them,
+with a path, line, selector, property and the authored value. Two geometry tokens,
 `--frost-closed-list-columns` and `--frost-allocation-field-width`, were
 registered by DESIGN-010 after the fact. Their source cites the declaration
 that consumes them, so the authored value there is the token itself; the
 values were first authored in DESIGN-009 round 1 (`06f3a25`, `closed.css:12`
-and `:17`) and approved by the lead's ruling on round 2's question 4. Twelve tokens
-are designed. Four were
+and `:17`) and approved by the lead's ruling on round 2's question 4.
+The Grouping record likewise cites its consumer. The registry holds the
+owner's trial value. The generated stylesheet supplies `--frost-group` to
+the office and to the Frost `--group` alias in `visual.css`. The portable
+`colors.group` above mirrors that value.
+
+Twelve tokens are designed. Four were
 designed under DESIGN-005 — `--frost-pressed-ring`, `--frost-invalid`,
 `--frost-invalid-border`, `--frost-round-tag-size` — and carry `source: null`
 and a `designed` block naming the task, the date, the author, the review
@@ -535,7 +539,7 @@ The direction translates the owner's Customer.io reference — spruce ink, calm
 sans type, flat surfaces, narrow corners, pill actions — onto an operating
 interface whose geometry was already fixed. Frost is the cooler of the two
 readings: a light neutral canvas, white chrome for navigation and action
-bands, pale blue for grouping, and a solid dark ink for whatever is selected.
+bands, Lilac for grouping, and a solid dark ink for whatever is selected.
 It is built for a room, not a screenshot. A cashier reads pending work and a
 remaining balance while standing; a manager reconciles unchanged numeric
 tables while sitting. Nothing moves, nothing casts a shadow, and colour is
@@ -591,9 +595,10 @@ reserved for focus, and two alert hues that never share a treatment.
 - **Control border** (`--frost-control-border`, #718487): the visible 1px
   edge of inputs, tiles, keys, buttons at rest, tags, and the order panel's
   left edge.
-- **Grouping** (`--frost-group`, #e2f4ff): fired-round headings, table
-  headers, the prefilled tender amount, the grand-total band, solid tags,
-  standard notices, and hover on secondary buttons and navigation items.
+- **Grouping** uses Lilac (`--frost-group`) for fired-round headings, table
+  headers, the prefilled tender amount, the grand-total band, the pinned
+  total strip, solid tags, standard notices and hover on secondary buttons
+  and navigation items. Pending rounds keep their pale green fill.
 - **Pending** (`--frost-pending-surface`, #eafde8 with `--frost-pending-text`
   #032125): the pending-round heading only. Shared with Paper; not a Frost
   override.
@@ -655,8 +660,8 @@ smaller size is safe.
 
 | Pair | Ratio |
 |---|---|
-| Text on canvas / on white | 16.1 / 16.8 |
-| Muted on canvas / on white / on grouping | 8.6 / 9.0 / 8.0 |
+| Text on canvas / on white / on grouping | 16.1 / 16.8 / 13.9 |
+| Muted on canvas / on white / on grouping | 8.6 / 9.0 / 7.4 |
 | White on spruce / on ink | 13.1 / 16.8 |
 | Brick on white | 7.1 |
 | White on emergency red | 7.5 |
@@ -664,13 +669,14 @@ smaller size is safe.
 | Amber on amber surface | 5.2 |
 | Unavailable text on unavailable surface | 4.7 |
 | White on the 86 tag | 5.6 |
-| Control border against white (non-text) | 3.9 |
+| Control border against white / against grouping (non-text) | 3.9 / 3.2 |
+| Spruce against grouping | 10.8 |
 | Invalid amber on white / on canvas (designed) | 5.7 / 5.5 |
 | Invalid 2px border against white (non-text) | 5.7 |
-| Pressed ring — ink on white / on cream / on grouping (designed) | 16.8 / 16.4 / 14.9 |
+| Pressed ring — ink on white / on cream / on grouping (designed) | 16.8 / 16.4 / 13.9 |
 | Pressed ring — white on spruce / on ink / on brick | 13.1 / 16.8 / 7.1 |
 | Pressed ring — brick on white (outlined destructive) | 7.1 |
-| Round tag at 13px — muted on grouping / ink on pending | 8.0 / 15.8 |
+| Round tag at 13px — muted on grouping / ink on pending | 7.4 / 15.8 |
 
 ### Inherited mapping inside the six screens
 
@@ -1227,7 +1233,7 @@ different action.
 
 ### Round-group heading
 - 32px band, `0 16px`, 11px 500 muted, sentence case, no tracking, divider
-  below. Fired groups on grouping blue (`round-header`); the pending group on
+  below. Fired groups use the Grouping fill (`round-header`). Pending uses
   pale green with ink text (`round-header-pending`). A trailing tag inside the
   band is **13px** (`--frost-round-tag-size`, designed under DESIGN-005; it
   was 10px) with `2px 4px` padding (`--frost-round-tag-padding`), no border,
@@ -1236,7 +1242,7 @@ different action.
 
 ### Order totals
 - Rows at 14px with `3px 0` between; the grand total 24px 500 with a divider
-  above, and in Frost a grouping-blue band bleeding 8px past the row on each
+  above, and in Frost a Grouping band bleeding 8px past the row on each
   side (`--frost-grand-total-bleed`). The *includes tax* row is 12px muted.
   The label reads `Total · Rp`.
 
@@ -1254,8 +1260,8 @@ different action.
   white, `0 14px` (`--frost-field-padding`), 500 weight, 20px. `field-small`:
   40px (`--frost-field-small-height`), 14px.
 - **Tender amount — prefilled** (`amount-field-prefilled`): the same field at
-  26px on grouping blue with a 1px spruce border; the balance is already in
-  it and remains editable in place.
+  26px on the Grouping fill with a 1px spruce border. It shows the balance
+  and remains editable in place.
 - **Tender amount — keyed** (`amount-field-keyed`): white, 2px spruce border,
   13px left padding, with the existing *KEYED BY HAND* label.
 - **Invalid** (`field-invalid`, `field-small-invalid`, designed under
@@ -1307,8 +1313,8 @@ itself. The registered tokens replace the temporary flexible stand-ins.
 - **Closed-order detail.** Charged items and original payments scroll on
   the left. The white 460px figures panel keeps the stored subtotal,
   discount, service charge, total and actions visible on the right. The
-  total uses the existing grouping-blue band; receipt warnings retain the
-  pale amber treatment.
+  total uses the Grouping band. Receipt warnings retain the pale amber
+  treatment.
 - **Refund sheet.** The 820px left sheet begins below the 64px header and
   leaves the figures panel visible. Its body scrolls, including the
   six-tender custom-name fixture and required reasons, while its heading
@@ -1346,7 +1352,7 @@ in the [DESIGN-009 Handoff](../.agent/tasks/DESIGN-009-closed-orders-and-refund.
 
 ### Data table
 - `data-table-header`: 11px 500 muted, uppercase at 0.06em, `12px 12px`
-  (`--frost-table-head-padding`), grouping-blue fill, 1px control-border rule
+  (`--frost-table-head-padding`), Grouping fill, 1px control-border rule
   below.
 - `data-table-row`: white, 14px at 1.45, `15px 12px`
   (`--frost-table-cell-padding`), first column 500, numeric columns
@@ -1492,7 +1498,7 @@ wherever they appear.
    disabled so the refusal is visible; its resting look is still the
    inherited `.field` rule.
 3. **Success and informational colour.** There is no success green and no
-   neutral informational hue; confirmations are grouping-blue notices. If a
+   neutral informational hue. Confirmations use the Grouping fill. If a
    confirmed close or a successful reprint needs its own colour, none is
    sourced.
 4. **Icons beyond the four.** Arrow, back, close and alert are the entire set.
@@ -1517,7 +1523,7 @@ wherever they appear.
 6. **Loading and skeleton treatment — inherited.** `.skel` and
    `.loadinglabel` render in the Frost order and lock screens through the
    structure sheet's rules and the variable remap (skeleton bars in
-   grouping blue, label in muted). Nothing in `visual.css` addresses them;
+   the Grouping fill, label in muted). Nothing in `visual.css` addresses them;
    they were not restyled and not called out in review.
 7. **Printed output — absent, and load-bearing.** Kitchen tickets,
    cancellation tickets and receipts are paper. Nothing in Frost designs
@@ -1667,7 +1673,7 @@ stay open, with Save and Cancel available after pending ends, and no “send aga
 control. The earlier neutral `patterns.html` sample's “Check saved sample” and
 `reconciled` state remain historical demonstrations, not the configuration-form
 contract. C2 and the BO-05 rules below govern every configuration form. Results
-use the grouping-blue and neutral palette; general failures use the shared amber
+use Grouping and neutral surfaces. General failures use the shared amber
 notice. No page state makes the kitchen action, receipt chip or Log out
 inert. While a modal decision is open, the emergency is repeated inside it and
 its action is deferred until the decision is made; no other state may defer it.
@@ -2304,8 +2310,8 @@ Round 2: a served category row uses 72px as its minimum height and grows to show
 These rules apply the existing Frost geometry to the served POS catalog. They
 add no screen, navigation path, token, color, type size or weight.
 
-**A held read becoming uncertain.** A non-blocking grouping-blue notice at the
-bottom of the menu region says “The menu may be out of date. You can keep taking
+**A held read becoming uncertain.** A non-blocking notice with the
+Grouping fill at the bottom of the menu region says “The menu may be out of date. You can keep taking
 orders.” It appears after two consecutive failed checks and clears when a check
 leaves the client current. It is a polite status, never the emergency banner.
 The menu stays usable. In round 2, a fixed 72px band is reserved at the menu’s

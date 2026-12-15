@@ -115,14 +115,14 @@
       }
     },
     "--frost-group": {
-      "value": "#e2f4ff",
+      "value": "#eee6f7",
       "group": "Colors",
       "source": {
         "path": "docs/design/visual-directions/visual.css",
         "line": 44,
         "selector": "html[data-direction=\"frost\"]",
         "property": "--group",
-        "authoredValue": "#e2f4ff"
+        "authoredValue": "var(--frost-group)"
       }
     },
     "--frost-destructive": {

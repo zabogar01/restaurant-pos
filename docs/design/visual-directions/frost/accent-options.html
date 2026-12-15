@@ -17,7 +17,7 @@
     }
     .intro { flex-wrap: wrap; margin-bottom: var(--frost-space-5); }
     .intro p, .contrast, .states, .office-table th { color: var(--frost-muted); }
-    .current, h2 { background: var(--frost-group); padding: var(--frost-space-3) var(--frost-space-4); }
+    .original, h2 { background: var(--frost-group); padding: var(--frost-space-3) var(--frost-space-4); }
     .options {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--frost-order-panel-width) - var(--frost-action-height))), 1fr));
@@ -77,9 +77,9 @@
   <header class="intro">
     <div>
       <h1>Frost accent options</h1>
-      <p>Only the pale blue grouping colour changes in these previews. Spruce actions and green keyboard focus stay the same.</p>
+      <p>The owner chose Lilac to try for Grouping. Spruce actions and green keyboard focus stay the same.</p>
     </div>
-    <div class="current">Current grouping · #e2f4ff</div>
+    <div class="original" style="--frost-group: #e2f4ff">Original grouping · #e2f4ff</div>
   </header>
   <div class="options">
     <article aria-labelledby="oat" style="--frost-group: #f3e9d8">
@@ -96,9 +96,9 @@
         <p>This soft green echoes Spruce across a busy order. Staff may need to read the round label to tell it from pending green.</p>
       </header>
     </article>
-    <article aria-labelledby="lilac" style="--frost-group: #eee6f7">
+    <article aria-labelledby="lilac">
       <header>
-        <h2 id="lilac">Lilac <span>#eee6f7</span></h2>
+        <h2 id="lilac">Lilac <span>Owner’s pick</span> <span class="value"></span></h2>
         <p class="contrast"><span>Text 13.86:1</span><span>Muted 7.42:1</span></p>
         <p>The violet band keeps fired rounds distinct from pending green and leaves amber and red for print problems.</p>
       </header>
@@ -141,6 +141,8 @@
   </div>
 </template>
 <script>
+  const pick = document.getElementById('lilac');
+  pick.querySelector('.value').textContent = getComputedStyle(pick).getPropertyValue('--frost-group').trim();
   const excerpts = document.getElementById('excerpts');
   for (const option of document.querySelectorAll('.options article')) {
     option.append(excerpts.content.cloneNode(true));

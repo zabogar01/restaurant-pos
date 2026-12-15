@@ -102,7 +102,7 @@ a new submission. Session notices and a local draft notice may coexist.
 | Unavailable | `UNAVAILABLE`, or no response at all | “The system is unavailable” | “Wait a moment, then try again.” | “Try again” |
 | Something went wrong | `INTERNAL`, unparseable failure, `VALIDATION_FAILED`, `CSRF_REFUSED` after the single permitted retry, `ORIGIN_REFUSED`, `NOT_FOUND`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, or an unexpected code on this surface | “Something went wrong” | “Try again. If the problem continues, ask a manager for help.” | “Try again” |
 
-Use the existing notice above the form or pad (grouping blue at the POS,
+Use the existing notice above the form or pad (the Grouping fill at the POS,
 amber at the office), with `role="alert"` on arrival. Do not use the kitchen
 emergency treatment, expose raw codes, or claim that a request had no effect.
 The same sentences serve different requests; choose recovery by the operation,
