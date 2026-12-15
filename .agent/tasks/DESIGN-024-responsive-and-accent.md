@@ -5,7 +5,7 @@ category: ui
 touches: []
 depends_on: [FE-038]
 owns: [docs/design/**, docs/DESIGN.md]
-status: active
+status: complete
 cycles: 1
 ---
 # DESIGN-024 — Responsive rules, a new accent, and the copy and idle updates
@@ -218,6 +218,15 @@ Keep the historical comparison's reference blue on `accent-options.html`, and ma
 "Try" means the owner will look at it and may change it, so change the value in one place wherever possible and name
 every file that carries it. `npm run verify` under `caffeinate -i`; then ask the lead for run7 and the earlier suite.
 Earlier checks that assert the old blue may change only that expected value, listed in the Handoff, as R7's were.
+
+R12. **Part A step 4 accepted by lead review, 2026-12-15; task complete.** `a9616c9` changes `--frost-group` to Lilac
+`#eee6f7` in the registry and generated CSS, with D's colour prose and `visual.css`'s Frost fills. Lead evidence: run7 on
+clean `a9616c9`, `design024.cjs` 87 measurements with 0 failures and design012 to design023 all green; a colour sweep of
+every Frost POS and back-office fixture at 360 and 1280 (`evidence/DESIGN-024/run7/lilac/spot.txt`) finds Lilac on every
+grouping surface and the old blue only on `accent-options.html`'s reference swatch; no `#e2f4ff` literal in `apps/`,
+`packages/` or `e2e/`. Because both clients import `docs/design/tokens/frost.css` through `@pos/tokens`, this task also
+recolours the built POS and back office: `npm run test:e2e:all` on `a9616c9`, 152 passed. The owner's pick is "to try"
+and may be revisited after the owner sees it.
 
 ## Handoff
 
