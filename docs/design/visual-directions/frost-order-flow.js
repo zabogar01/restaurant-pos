@@ -90,7 +90,7 @@
   const heading = (round,time,delivery,focus=false) => `<div class="roundhead flow-round" ${focus?'id="new-round" tabindex="-1"':''}><span>Round ${round} · fired ${time}${delivery == null?'':' · '+deliveryCopy[delivery]}</span><span class="tag">MANAGER TO VOID</span></div>`;
   const row = (l,index) => l.voided
     ? `<div class="line line--void" data-flow-line="${index}"><div class="line__q">${l.q}</div><div class="line__b"><div class="line__n">${esc(l.name)}</div><div class="line__m">${esc(l.detail)}</div></div><div class="line__a">${fmt(l.unit*BigInt(l.q))}</div><div class="line__x line__x--empty"></div></div>`
-    : `<div class="line" data-flow-line="${index}"><a class="line__t" href="order.html?state=${l.round?'sheet-voidline':quick?'quick-line':'sheet-line'}" ${l.round?'':'data-edit="'+index+'"'}><div class="line__q">${l.q}</div><div class="line__b"><div class="line__n">${esc(l.name)}${l.unavailable?' <span class="tag tag--86">86</span>':''}</div>${l.detail?`<div class="line__m">${esc(l.detail)}</div>`:''}</div><div class="line__a">${fmt(l.unit*BigInt(l.q))}</div></a>${l.round?'<div class="line__x line__x--empty"></div>':`<a class="line__x" href="#" data-remove="${index}" aria-label="Remove ${esc(l.name)}"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></a>`}</div>`;
+    : `<div class="line" data-flow-line="${index}"><a class="line__t" href="order.html?state=${l.round?'sheet-voidline':quick?'quick-line':'sheet-line'}" ${l.round?'':'data-edit="'+index+'"'}><div class="line__q">${l.q}</div><div class="line__b"><div class="line__n">${esc(l.name)}${l.unavailable?' <span class="tag tag--86">Out of stock</span>':''}</div>${l.detail?`<div class="line__m">${esc(l.detail)}</div>`:''}</div><div class="line__a">${fmt(l.unit*BigInt(l.q))}</div></a>${l.round?'<div class="line__x line__x--empty"></div>':`<a class="line__x" href="#" data-remove="${index}" aria-label="Remove ${esc(l.name)}"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></a>`}</div>`;
   function renderOrder(focusRound=false) {
     let last=-1;
     lines.innerHTML=model.map((l,i)=>{
@@ -203,7 +203,7 @@
     const missing=()=>item.served&&groups.some(g=>!g.many&&g.options.length&&!g.selected.length);
     const resolvedUnit=()=>{const n=BigInt(item.price)+groups.flatMap(g=>g.selected.map(j=>g.options[j][1])).reduce((sum,p)=>sum+BigInt(p),0n);return n<0n?0n:n;};
     const limit=q=>item.served?ceiling(resolvedUnit(),q,[...model,{unit:resolvedUnit(),q}]):'';
-    body.innerHTML=(item.served?'<div class="served-option-groups"></div><div class="served-unit"><span>Unit price</span><b class="mono" id="served-unit"></b></div>':(unavailable?'<div class="notice flow-unavailable"><div class="notice__t">Burger is no longer available</div><div>A manager marked it 86 while you were choosing. Your selections are kept so you can note them, but it cannot be added.</div></div>':''))+'<div class="flow-line-total"><span>Line total</span><b class="mono" data-line-total></b></div><div class="muted" data-arithmetic></div>';
+    body.innerHTML=(item.served?'<div class="served-option-groups"></div><div class="served-unit"><span>Unit price</span><b class="mono" id="served-unit"></b></div>':(unavailable?'<div class="notice flow-unavailable"><div class="notice__t">Burger is no longer available</div><div>A manager marked it out of stock. Your selections are kept so you can note them, but it cannot be added.</div></div>':''))+'<div class="flow-line-total"><span>Line total</span><b class="mono" data-line-total></b></div><div class="muted" data-arithmetic></div>';
     if(item.served){
       const summary=document.createElement('div');summary.className='served-sheet-summary';
       summary.innerHTML='<div id="served-sheet-notice" role="status" aria-live="polite"></div>';
@@ -262,7 +262,7 @@
         redraw=true;
       }
       if(redraw){options();if(focusId!==undefined){const target=$(`[data-option-id="${focusId}"]`,body);(target||$('#option-group-'+focusGroup,body)||$('#flow-title',drawer)).focus({preventScroll:true});}}
-      const availability=archived?`${item.name} is no longer on the menu. Your choices are kept, but it cannot be added.`:unavailable?`${item.name} is no longer available. A manager marked it 86. Your choices are kept, but it cannot be added.`:'';
+      const availability=archived?`${item.name} is no longer on the menu. Your choices are kept, but it cannot be added.`:unavailable?`${item.name} is no longer available. A manager marked it out of stock. Your choices are kept, but it cannot be added.`:'';
       const text=[availability,changeNotice].filter(Boolean).join(' ');
       if(notice.textContent!==text)notice.textContent=text;
       repaint();body.scrollTop=scrollTop;
@@ -320,7 +320,7 @@
   if(state==='fireblocked') {
     const notice=$('.orderpanel > .notice:not([hidden])'),line=$$('.line',lines).find(e=>e.getClientRects().length&&e.textContent.includes('Steak'));
     line.id='blocked-steak';line.tabIndex=-1;
-    notice.innerHTML='<div class="notice__t">Steak is 86’d · cannot send</div><div>Remove the pending line or ask a manager to restore the item.</div><button class="btn btn--sm flow-show-line">Show Steak</button>';
+    notice.innerHTML='<div class="notice__t">Steak is out of stock · cannot send</div><div>Remove the pending line or ask a manager to restore the item.</div><button class="btn btn--sm flow-show-line">Show Steak</button>';
     $('.flow-show-line',notice).onclick=()=>{line.focus({preventScroll:true});lines.scrollTop=line.offsetTop-lines.offsetTop;};
     lines.scrollTop=lines.scrollHeight;
   }

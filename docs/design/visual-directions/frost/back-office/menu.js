@@ -51,7 +51,7 @@
       rows.push('<tr class="category-row" data-category="'+c.id+'"><td colspan="4"><div class="menu-category"><h2>'+esc(c.name)+(c.active?'':' · Archived category')+'</h2><div class="office-actions">'+button('Rename','data-rename="'+c.id+'"','Rename category '+c.name)+button(c.active?'Archive':'Restore','data-category-state="'+c.id+'"',(c.active?'Archive':'Restore')+' category '+c.name)+(c.active?button('Reorder items','data-reorder="'+c.id+'"','Reorder items in '+c.name)+'<a class="office-button small" data-new-item="'+c.id+'" href="'+esc(editorHref(null,c))+'" aria-label="New item in '+esc(c.name)+'">New item</a>':'')+'</div></div><span class="menu-category-note">'+(c.active?'Archiving this category hides its items from the POS without changing them.':'Hidden from the POS. Item status and availability are kept. Restore this category to show its active, available items again.')+(holder===c.id?' Name in use.':'')+'</span></td></tr>');
       if(!group.length)rows.push('<tr><td colspan="4">No items in this category yet.'+(c.active?' Use New item to add the first one.':' Restore the category before adding an item.')+'</td></tr>');
       for(const r of group){
-        rows.push('<tr data-item="'+r.id+'" data-active="'+r.active+'" data-selected="'+(params.get('item')===r.id)+'"><td>'+esc(r.name)+(r.active?'':' <span class="menu-item-note">Archived item</span>')+'<span class="menu-item-note">'+r.variants+' variants · '+r.modifiers+' modifiers'+(holder===r.id?' · Name in use':'')+'</span></td><td class="num">'+money(r.price)+'</td><td><span class="menu-availability">'+(r.available?'Available':'86 · Unavailable')+'</span>'+button(r.available?'86':'Make available','data-availability="'+r.id+'"',(r.available?'Mark '+r.name+' 86':'Make available '+r.name))+(!r.active||!c.active?'<span class="menu-item-note">Hidden from the POS'+(!c.active?' · category archived':' · item archived')+'</span>':'')+'</td><td><div class="office-actions"><a class="office-button small" data-edit="'+r.id+'" href="'+esc(editorHref(r,c))+'" aria-label="Edit '+esc(r.name)+'">Edit</a>'+button(r.active?'Archive':'Restore','data-item-state="'+r.id+'"',(r.active?'Archive':'Restore')+' item '+r.name)+'</div></td></tr>');
+        rows.push('<tr data-item="'+r.id+'" data-active="'+r.active+'" data-selected="'+(params.get('item')===r.id)+'"><td>'+esc(r.name)+(r.active?'':' <span class="menu-item-note">Archived item</span>')+'<span class="menu-item-note">'+r.variants+' variants · '+r.modifiers+' modifiers'+(holder===r.id?' · Name in use':'')+'</span></td><td class="num">'+money(r.price)+'</td><td><span class="menu-availability">'+(r.available?'Available':'Out of stock')+'</span>'+button(r.available?'Out of stock':'Make available','data-availability="'+r.id+'"',(r.available?'Mark '+r.name+' out of stock':'Make available '+r.name))+(!r.active||!c.active?'<span class="menu-item-note">Hidden from the POS'+(!c.active?' · category archived':' · item archived')+'</span>':'')+'</td><td><div class="office-actions"><a class="office-button small" data-edit="'+r.id+'" href="'+esc(editorHref(r,c))+'" aria-label="Edit '+esc(r.name)+'">Edit</a>'+button(r.active?'Archive':'Restore','data-item-state="'+r.id+'"',(r.active?'Archive':'Restore')+' item '+r.name)+'</div></td></tr>');
       }
     }
     $('#menu-rows').innerHTML=rows.join('');
@@ -131,7 +131,7 @@
   function stateCommand(kind,id,action){
     const r=record(kind,id);clearResult();start({kind:'state',subject:kind,id,name:r.name,action,expected:null,opener:editSelector(kind,id)});
   }
-  function pendingText(c){return c.action==='86'?'Marking '+c.name+' 86…':c.action==='available'?'Making '+c.name+' available…':c.action==='archive'?'Archiving '+c.name+'…':'Restoring '+c.name+'…';}
+  function pendingText(c){return c.action==='86'?'Marking '+c.name+' out of stock…':c.action==='available'?'Making '+c.name+' available…':c.action==='archive'?'Archiving '+c.name+'…':'Restoring '+c.name+'…';}
   function start(c){
     if(pending)return;clearResult();pending=c;fixture.commands.push({kind:c.kind,subject:c.subject,id:c.id,action:c.action,expected:c.expected});
     render();if(c.kind==='state')page(pendingText(c));else notice('#form-notice','Saving… Wait for the result. Your draft is kept.','status',true);
@@ -151,7 +151,7 @@
   }
   function resultText(c,changed){
     if(c.kind==='state'){
-      if(c.action==='86')return c.name+' is now marked 86.'+(!item(c.id).active||!cat(item(c.id).category).active?' It stays hidden from the POS while it or its category is archived.':' At the POS it is disabled in place, not removed.');
+      if(c.action==='86')return c.name+' is now out of stock.'+(!item(c.id).active||!cat(item(c.id).category).active?' It stays hidden from the POS while it or its category is archived.':' At the POS it is disabled in place, not removed.');
       if(c.action==='available')return c.name+' is available again.'+(!item(c.id).active||!cat(item(c.id).category).active?' It stays hidden from the POS while it or its category is archived.':'');
       if(c.subject==='category')return c.name+(c.action==='archive'?' archived. Its items are hidden from the POS; their status and availability are unchanged.':' restored. Its active, available items are shown at the POS again.');
       return c.name+(c.action==='archive'?' archived. It is kept for history.':' restored.')+(!cat(item(c.id).category).active?' Its category is archived, so it stays hidden from the POS.':'');
@@ -181,7 +181,7 @@
       session(answer);return;
     }
     if(answer==='lease'){
-      render();$('#phase-note').hidden=false;page(c.name+' was not marked 86. Quick-sale order ORD-1048 (opened 20:14) is being paid and includes this item. Try again when payment is no longer in progress.','failure');return;
+      render();$('#phase-note').hidden=false;page(c.name+' was not marked out of stock. Quick-sale order ORD-1048 (opened 20:14) is being paid and includes this item. Try again when payment is no longer in progress.','failure');return;
     }
     if(answer==='duplicate'){
       reread();const all=c.kind==='state'&&c.subject==='item'?items:categories;holder=all.find(x=>x.active&&x.id!==c.id&&x.name.toLowerCase()===c.name.toLowerCase())?.id;render();

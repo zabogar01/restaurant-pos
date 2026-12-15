@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-direction="frost">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frost · Responsive layouts</title>
+<link rel="stylesheet" href="back-office/office.css">
+<style>
+  main { max-width: var(--frost-office-width); margin: auto; padding: var(--frost-office-content-padding); }
+  h1 { font-size: var(--frost-text-30); letter-spacing: var(--frost-tracking-headline); }
+  h2 { font-size: var(--frost-text-20); }
+  h1, h2, p { margin: 0; }
+  h1, h2, strong { font-weight: var(--frost-weight-medium); }
+  p { color: var(--frost-muted); margin-top: var(--frost-space-2); }
+  h2 { margin: var(--frost-space-8) 0 var(--frost-space-3); }
+  .row, header { display: flex; align-items: center; gap: var(--frost-space-3); flex-wrap: wrap; }
+  .row { padding: var(--frost-space-4); background: var(--frost-elevated); border-bottom: var(--frost-divider-stroke); }
+  .row strong { flex: 1 1 max-content; }
+  .sizes { display: flex; gap: var(--frost-space-2); flex-wrap: wrap; }
+  .row a { min-width: var(--frost-action-height); padding-inline: var(--frost-space-2); }
+  header { padding: var(--frost-space-3); border-bottom: var(--frost-divider-stroke); }
+  header a:last-child { margin-left: auto; }
+  #review { display: flex; flex-direction: column; height: 100dvh; }
+  #stage { overflow: auto; flex: 1; }
+  iframe { display: block; margin-inline: auto; border: 0; outline: var(--frost-control-stroke); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Responsive layouts</h1>
+  <p>Choose a window size to inspect the screen at actual size. Use “Fit this window” to try a different width or rotate the device.</p>
+  <p>Both clients use the same width classes. Phone starts at 360, tablet at 768 and laptop at 1280 CSS pixels.</p>
+</main>
+<div id="review" hidden>
+  <header><a href="responsive.html">All layouts</a><strong></strong><a id="live">Fit this window</a></header>
+  <div id="stage" tabindex="0" role="region" aria-label="Full-size preview">
+    <iframe name="frost-responsive" title="Frost preview"></iframe>
+  </div>
+</div>
+<script>
+  const sizes = ['360x740', '768x1024', '1024x768', '1280x800', '1920x1080'];
+  const screens = [
+    ['lock', 'POS-01 · Enter PIN', 'pos/lock.html'],
+    ['floor', 'POS-02 · Floor', 'pos/floor.html'],
+    ['order', 'POS-03 · Item sheet', 'pos/order.html?state=served-item-both'],
+    ['stock', 'POS-03 · Out of stock at the largest price', 'pos/order.html?state=served-extremes-86', ['360x740']],
+    ['settlement', 'POS-04 · Split payment', 'pos/settlement.html?state=partial'],
+    ['login', 'BO-01 · Sign in', 'back-office/login.html'],
+    ['shell', 'Back-office navigation', 'back-office/shell.html?state=none'],
+    ['tables', 'BO-05 · Edit table', 'back-office/tables.html?state=rename'],
+    ['settings', 'BO-08 · Settings', 'back-office/settings.html']
+  ];
+  const query = new URLSearchParams(location.search);
+  const selected = screens.find(([id]) => id === query.get('screen'));
+  const size = query.get('size');
+  const main = document.querySelector('main');
+  if (selected && sizes.includes(size)) {
+    const [, title, file] = selected;
+    const frame = document.querySelector('iframe');
+    main.hidden = true;
+    document.querySelector('#review').hidden = false;
+    document.querySelector('header strong').textContent = title + ' · ' + size.replace('x', '×');
+    frame.title = title;
+    [frame.width, frame.height] = size.split('x');
+    const url = new URL(file, location.href);
+    url.searchParams.set('size', 'window');
+    frame.src = url.href;
+    document.querySelector('#live').href = url.href;
+  } else {
+    for (const [id, title, , windows = sizes] of screens) {
+      if (id === 'lock' || id === 'login') {
+        const heading = document.createElement('h2');
+        heading.textContent = id === 'lock' ? 'Point of sale' : 'Back office';
+        main.append(heading);
+      }
+      const row = document.createElement('div');
+      row.className = 'row';
+      const label = document.createElement('strong');
+      label.textContent = title;
+      const links = document.createElement('div');
+      links.className = 'sizes';
+      for (const size of windows) {
+        const a = document.createElement('a');
+        a.className = 'office-button';
+        a.href = '?screen=' + id + '&size=' + size;
+        a.textContent = size.replace('x', '×');
+        a.setAttribute('aria-label', title + ' at ' + a.textContent);
+        links.append(a);
+      }
+      row.append(label, links);
+      main.append(row);
+    }
+  }
+</script>
+</body>
+</html>

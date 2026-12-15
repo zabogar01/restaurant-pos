@@ -174,7 +174,7 @@
     const ids=categories.find(c=>c.id===selected)?.ids||[];
     $('.served-grid').innerHTML=ids.map(id=>{
       const item=items[id], off=!!item.unavailable;
-      return `<button type="button" class="tile ${off?'tile--off':''}" data-item="${id}" aria-disabled="${off}" aria-label="${escape(item.name)}, ${fmt(item.price)}${off?', unavailable, 86':''}"><span class="served-tile-name">${escape(item.name)}</span><span class="served-tile-bottom"><span class="tile__p">${fmt(item.price)}</span>${off?'<span class="tag tag--86">86</span>':''}</span></button>`;
+      return `<button type="button" class="tile ${off?'tile--off':''}" data-item="${id}" aria-disabled="${off}" aria-label="${escape(item.name)}, ${fmt(item.price)}${off?', out of stock':''}"><span class="served-tile-name">${escape(item.name)}</span><span class="served-tile-bottom"><span class="tile__p">${fmt(item.price)}</span>${off?'<span class="tag tag--86">Out of stock</span>':''}</span></button>`;
     }).join('');
     if(!ids.length)$('.served-grid').innerHTML='<div class="served-category-empty">No items in this category yet.</div>';
     $$('[data-item]').forEach(b=>b.onclick=()=>{if(!items[b.dataset.item].unavailable)flow.openItem(b.dataset.item,b);});
@@ -222,7 +222,7 @@
       const affected=flow.getModel().filter(l=>l.id===id&&!l.round);
       affected.forEach(l=>l.unavailable=item.unavailable);
       if(affected.length)flow.renderOrder();else flow.wireFire();
-      if(b){b.classList.toggle('tile--off',item.unavailable);b.setAttribute('aria-disabled',String(item.unavailable));b.setAttribute('aria-label',`${item.name}, ${fmt(item.price)}${item.unavailable?', unavailable, 86':''}`);$('.tag',b)?.remove();if(item.unavailable)$('.served-tile-bottom',b).insertAdjacentHTML('beforeend','<span class="tag tag--86">86</span>');}
+      if(b){b.classList.toggle('tile--off',item.unavailable);b.setAttribute('aria-disabled',String(item.unavailable));b.setAttribute('aria-label',`${item.name}, ${fmt(item.price)}${item.unavailable?', out of stock':''}`);$('.tag',b)?.remove();if(item.unavailable)$('.served-tile-bottom',b).insertAdjacentHTML('beforeend','<span class="tag tag--86">Out of stock</span>');}
       availabilityStatus='Menu availability updated.';status(availabilityStatus);
     }
     if(kind==='price'){item.price=50000;if(b){$('.tile__p',b).textContent=fmt(item.price);b.setAttribute('aria-label',`${item.name}, ${fmt(item.price)}`);}}

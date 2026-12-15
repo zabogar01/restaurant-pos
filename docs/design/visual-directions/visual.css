@@ -1,4 +1,4 @@
-/* Shared presentation only. Device geometry comes from the behavioral wireframe. */
+@import url('../tokens/frost.css');
 :root {
   color-scheme: light;
   --surface: #fffcf6;
@@ -41,7 +41,7 @@
 }
 html[data-direction="frost"] {
   --surface: #fafafa;
-  --group: #e2f4ff;
+  --group: var(--frost-group);
   --selected: #032125;
   --selected-text: #ffffff;
 }
@@ -122,7 +122,7 @@ a.btn--primary.btn--destructive:hover { background: #822b24; color: white; }
 .tender-body { overflow-y: auto !important; }
 html[data-state="cardsplit"] .amount-field, html[data-state="cashover"] .amount-field,
 html[data-state="cardover"] .amount-field, html[data-state="ceiling"] .amount-field { background: white; border: 2px solid #0b363b; padding-left: 13px; }
-html[data-direction="frost"] .amount-field { background: #e2f4ff; }
+html[data-direction="frost"] .amount-field { background: var(--group); }
 html[data-direction="frost"][data-state="cardsplit"] .amount-field,
 html[data-direction="frost"][data-state="cashover"] .amount-field,
 html[data-direction="frost"][data-state="cardover"] .amount-field,
@@ -198,11 +198,11 @@ a.key { background: var(--primary); color: white; border-color: var(--primary); 
 html[data-direction="frost"] .catrail, html[data-direction="frost"] .bonav { background: #ffffff; }
 html[data-direction="frost"] .pos__bar { background: #ffffff; }
 html[data-direction="frost"] .actions { background: #ffffff; }
-html[data-direction="frost"] .totals .t--grand { background: #e2f4ff; padding: 8px; margin-left: -8px; margin-right: -8px; }
+html[data-direction="frost"] .totals .t--grand { background: var(--group); padding: 8px; margin-left: -8px; margin-right: -8px; }
 html[data-direction="frost"] .key { background: #fffcf6; }
 html[data-direction="frost"] a.key { background: #032125; }
 html[data-direction="frost"] .lock { background: #fffcf6; }
 html[data-direction="frost"] .card__t { color: #0b363b; }
-html[data-direction="frost"] .dtable th { background: #e2f4ff; }
+html[data-direction="frost"] .dtable th { background: var(--group); }
 .ui-icon { width: 20px; height: 20px; flex: none; vertical-align: middle; }
 .key .ui-icon, .line__x .ui-icon { width: 24px; height: 24px; }

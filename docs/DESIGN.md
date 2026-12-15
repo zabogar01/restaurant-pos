@@ -1,6 +1,6 @@
 ---
 name: Restaurant POS — Frost
-description: The Frost light direction, chosen 2026-09-14, stated as values an implementation can consume. 170 tokens trace to a reviewed Frost artifact; six are designed and await review (four under DESIGN-005, the office form grid under DESIGN-012, and the login width under DESIGN-016). Updated by DESIGN-016, awaiting review.
+description: The Frost light direction, chosen 2026-09-14, stated as values an implementation can consume. 170 tokens trace to a reviewed Frost artifact. Twelve are designed, including six responsive dimensions and layouts under DESIGN-024.
 colors:
   surface: "#fafafa"
   elevated: "#ffffff"
@@ -13,7 +13,7 @@ colors:
   primary-hover: "#032125"
   selected: "#032125"
   selected-text: "#ffffff"
-  group: "#e2f4ff"
+  group: "#eee6f7"
   pending-surface: "#eafde8"
   pending-text: "#032125"
   destructive: "#9b352c"
@@ -455,12 +455,11 @@ components:
 **Status.** Frost is the product's visual direction, chosen by the owner on
 2026-09-14 from the two light directions built under
 [DESIGN-001](../.agent/tasks/DESIGN-001-external-visual-direction.md). This
-document converts that direction into values. It carries no visual authority
-of its own: every value below was read from a Frost artifact — **except the
-four designed under DESIGN-005**, which are marked as designed at every
-mention — and the token files under [design/tokens/](design/tokens/) record
-the exact file, line, selector and property each read value came from, and
-`source: null` for the four that were not read anywhere.
+document records the reviewed values and the later design decisions.
+On 2026-12-15 the owner chose to try Lilac for Grouping (DESIGN-024 R11).
+The [comparison](design/visual-directions/frost/accent-options.html)
+retains the original colour for reference. The [token registry](design/tokens/)
+records each source or design decision.
 
 **Sources, in order of authority.** Plus one that is not a source at all,
 listed last so it cannot be mistaken for one.
@@ -481,26 +480,32 @@ listed last so it cannot be mistaken for one.
    touch, field invalid, the round-heading tag at a legible size), designed
    under [DESIGN-005](../.agent/tasks/DESIGN-005-a7-three-missing-states.md)
    on 2026-09-14 and awaiting `design-reviewer`. The Frost fixtures load it
-   after `visual.css`, which stays byte-identical to what was reviewed.
+   after `visual.css`. DESIGN-024 changes only the Grouping colour in that stylesheet.
 
 **Tokens.** `docs/design/tokens/frost.tokens.json` is the registry;
 `docs/design/tokens/frost.css` is generated from it. Every `--frost-*` name in
 this document exists in both under that name. **Two provenance shapes, never
 mixed.** 170 tokens were read from a reviewed artifact and carry `source`
-with a path, line, selector, property and the authored value. Two of them,
+with a path, line, selector, property and the authored value. Two geometry tokens,
 `--frost-closed-list-columns` and `--frost-allocation-field-width`, were
 registered by DESIGN-010 after the fact. Their source cites the declaration
 that consumes them, so the authored value there is the token itself; the
 values were first authored in DESIGN-009 round 1 (`06f3a25`, `closed.css:12`
-and `:17`) and approved by the lead's ruling on round 2's question 4. Six tokens
-are designed (updated by DESIGN-016, awaiting review). Four were
+and `:17`) and approved by the lead's ruling on round 2's question 4.
+The Grouping record likewise cites its consumer. The registry holds the
+owner's trial value. The generated stylesheet supplies `--frost-group` to
+the office and to the Frost `--group` alias in `visual.css`. The portable
+`colors.group` above mirrors that value.
+
+Twelve tokens are designed. Four were
 designed under DESIGN-005 — `--frost-pressed-ring`, `--frost-invalid`,
 `--frost-invalid-border`, `--frost-round-tag-size` — and carry `source: null`
 and a `designed` block naming the task, the date, the author, the review
 status, the stylesheet that holds the rule, the fixture states that show it,
 and why. The fifth, `--frost-office-form-columns`, was designed under DESIGN-012
 with the same null-source provenance; see the shared back-office supplement.
-The sixth, `--frost-office-login-width`, is designed under DESIGN-016; see below.
+DESIGN-016 added the sixth, `--frost-office-login-width`. DESIGN-024 adds the
+six geometry tokens listed under Responsive, pending review.
 A designed token never cites a file and line as if it had been read
 there; a null is the honest answer. The frontmatter above is the
 same values in the portable DESIGN.md schema, for tools that read it. That
@@ -534,7 +539,7 @@ The direction translates the owner's Customer.io reference — spruce ink, calm
 sans type, flat surfaces, narrow corners, pill actions — onto an operating
 interface whose geometry was already fixed. Frost is the cooler of the two
 readings: a light neutral canvas, white chrome for navigation and action
-bands, pale blue for grouping, and a solid dark ink for whatever is selected.
+bands, Lilac for grouping, and a solid dark ink for whatever is selected.
 It is built for a room, not a screenshot. A cashier reads pending work and a
 remaining balance while standing; a manager reconciles unchanged numeric
 tables while sitting. Nothing moves, nothing casts a shadow, and colour is
@@ -590,9 +595,10 @@ reserved for focus, and two alert hues that never share a treatment.
 - **Control border** (`--frost-control-border`, #718487): the visible 1px
   edge of inputs, tiles, keys, buttons at rest, tags, and the order panel's
   left edge.
-- **Grouping** (`--frost-group`, #e2f4ff): fired-round headings, table
-  headers, the prefilled tender amount, the grand-total band, solid tags,
-  standard notices, and hover on secondary buttons and navigation items.
+- **Grouping** uses Lilac (`--frost-group`) for fired-round headings, table
+  headers, the prefilled tender amount, the grand-total band, the pinned
+  total strip, solid tags, standard notices and hover on secondary buttons
+  and navigation items. Pending rounds keep their pale green fill.
 - **Pending** (`--frost-pending-surface`, #eafde8 with `--frost-pending-text`
   #032125): the pending-round heading only. Shared with Paper; not a Frost
   override.
@@ -654,8 +660,8 @@ smaller size is safe.
 
 | Pair | Ratio |
 |---|---|
-| Text on canvas / on white | 16.1 / 16.8 |
-| Muted on canvas / on white / on grouping | 8.6 / 9.0 / 8.0 |
+| Text on canvas / on white / on grouping | 16.1 / 16.8 / 13.9 |
+| Muted on canvas / on white / on grouping | 8.6 / 9.0 / 7.4 |
 | White on spruce / on ink | 13.1 / 16.8 |
 | Brick on white | 7.1 |
 | White on emergency red | 7.5 |
@@ -663,13 +669,14 @@ smaller size is safe.
 | Amber on amber surface | 5.2 |
 | Unavailable text on unavailable surface | 4.7 |
 | White on the 86 tag | 5.6 |
-| Control border against white (non-text) | 3.9 |
+| Control border against white / against grouping (non-text) | 3.9 / 3.2 |
+| Spruce against grouping | 10.8 |
 | Invalid amber on white / on canvas (designed) | 5.7 / 5.5 |
 | Invalid 2px border against white (non-text) | 5.7 |
-| Pressed ring — ink on white / on cream / on grouping (designed) | 16.8 / 16.4 / 14.9 |
+| Pressed ring — ink on white / on cream / on grouping (designed) | 16.8 / 16.4 / 13.9 |
 | Pressed ring — white on spruce / on ink / on brick | 13.1 / 16.8 / 7.1 |
 | Pressed ring — brick on white (outlined destructive) | 7.1 |
-| Round tag at 13px — muted on grouping / ink on pending | 8.0 / 15.8 |
+| Round tag at 13px — muted on grouping / ink on pending | 7.4 / 15.8 |
 
 ### Inherited mapping inside the six screens
 
@@ -759,9 +766,9 @@ removed, so the keypad does not rearrange.
 
 ## Layout
 
-Fixed operating surfaces at two device targets. Nothing here is responsive;
-the brief fixes the geometry and the direction was reviewed at exactly these
-sizes.
+The dimensions below record the original review windows. They provide the
+component measurements for [Responsive](#responsive), which governs both
+clients at every width. A frame token names a reference size only.
 
 **POS — 1280×800 landscape** (`--frost-pos-width`, `--frost-pos-height`).
 A 64px header (`--frost-pos-header-height`); a 172px category rail
@@ -813,13 +820,12 @@ report detail in two columns (`--frost-report-columns`) with a 16px gap
 (`--frost-office-modal-width`). The back office has no fixed height: the
 review gallery framed it at 900px, that value is not a product limit and no
 token carries it; the report reaches about 946px and scrolls.
-Wider than `--frost-office-width`, the signed-in frame stays that width, centred,
-with the canvas filling both sides; the sign-in column centres in the window.
+The signed-in frame fills the window even above `--frost-office-width`.
+The sign-in column stays centred.
 
 **Spacing scale:** 4, 8, 12, 16, 20, 24, 32, 40, 48px (`--frost-space-1`,
 `--frost-space-2`, `--frost-space-3`, `--frost-space-4`, `--frost-space-5`,
-`--frost-space-6`, `--frost-space-8`, `--frost-space-10`, `--frost-space-12`). Marketing-scale section gaps and a content
-max-width from the reference are not applied; these are fixed frames.
+`--frost-space-6`, `--frost-space-8`, `--frost-space-10`, `--frost-space-12`). The same spacing scale applies across all size classes.
 
 ### POS touch targets
 
@@ -843,6 +849,209 @@ stylesheet the direction was built on is the wireframe's stylesheet.
 Inline text links inherited from the wireframe are not certified for
 production touch use. They are retained as wireframe affordances pending
 device testing, and nothing is moved or merged to compensate.
+
+## Responsive
+
+Use these rules for both clients from 360 to 1920 CSS pixels wide (NFR-5,
+NFR-6 and AC-38). They supersede the original frame dimensions and any
+single-width placement in the component notes. The [Frost gallery](design/visual-directions/frost/responsive.html)
+opens eight existing drawings at the five review sizes. “Fit this window”
+uses the actual browser window. The surrounding review area can pan across
+a larger drawing. The client inside it never scrolls sideways.
+
+### Window classes
+
+| Class | Browser width in CSS pixels | AC-38 review windows |
+|---|---|---|
+| Phone | 360 to below 768 | 360×740 |
+| Tablet | 768 to below 1280 | 768×1024 and 1024×768 |
+| Laptop | 1280 to 1920 inclusive | 1280×800 and 1920×1080 |
+
+Use the current available width in either orientation. At 1024 the tablet
+gains a menu column and space for two settings columns. Below 640 pixels
+of available **height**, apply the short-window rules as well. A rotated
+740×360 phone remains a phone. Reflow on rotation, resizing, zoom or a
+keyboard reducing the available space. Retain the route, chosen options,
+typed values, current order, focused control, selection range and draft.
+Reflow alone never sends a command, advances an idle deadline or dismisses
+a decision. Scroll the focused control and its message into view again.
+
+Use the available dynamic viewport height. Give each flexible track a zero
+minimum so its contents can wrap or scroll. Keep tabular amounts and times
+whole, let text wrap, and break a long unspaced name within its column.
+Nothing at a window edge may cut off a control or its focus indicator.
+Leave room for the 6px focus ring inside scroll owners. Keep keyboard focus
+in reading order, including when an editor moves above its list. The spacing,
+type, colours, focus treatment and POS touch minima above apply at every
+size. The registry now holds 182 entries. These six geometry tokens keep
+the responsive layouts independent of unrelated component sizes.
+
+| Token | Value | Use |
+|---|---|---|
+| `--frost-compact-columns` | `repeat(2, minmax(0, 1fr))` | The phone floor, narrow menu and phone and tablet tender methods use two equal tracks. |
+| `--frost-floor-cell-min-width` | 220px | This sets the minimum laptop floor column. |
+| `--frost-floor-cell-min-height` | 144px | Every floor cell starts at this height. |
+| `--frost-office-tablet-nav-width` | 172px | This sets the tablet office rail width. |
+| `--frost-modal-action-min-width` | 172px | POS modal actions stack when two columns no longer fit. |
+| `--frost-tender-amount-min-width` | 180px | Add wraps below the tender amount before the field narrows further. |
+
+### POS shell and floor
+
+- **All sizes.** Keep the signed-in actor, idle slot and existing Release
+  together in the visible header. POS-04 and POS-07 have no Release in
+  these drawings (DESIGN-024 R2). Keep the independently labelled lease on
+  POS-04. The manager-set idle limit defaults to ten minutes. Reserve the
+  slot without displaying a clock until the last 30 seconds, then show
+  “Idle 30s” through “Idle 1s” as specified in the
+  [inventory](design/SCREEN-INVENTORY.md#pos-client--7-screens). The gallery
+  shows the first visible second. Polling never extends the deadline.
+- **Laptop and tablet.** Start with a 64px bar. Put Back, the title and type
+  on the left and the actor group on the right. Grow the bar for a wrapped
+  identity. Keep the floor tools above the scrolling grid. The laptop grid
+  fits as many equal columns as will take 220px each with 12px gaps. The
+  tablet has three columns, four from 1024. Keep the 20px outer inset.
+- **Phone.** Put identity and the actions on the next line under the title
+  when needed. Use 12px horizontal insets, 8px gaps and two floor columns.
+  Keep the header pinned while the tools, open quick sale and tables scroll
+  together. Wrap the tools and the bottom of a table before shortening a
+  label or amount. All floor cells start at 144px tall and grow with text.
+  Keep the full-size quick sale action available even on an empty floor.
+- **Alerts.** Reserve a separate full-width emergency row. Keep the square
+  mark, title, identity allowed on this screen and recovery action together.
+  On a phone wrap the action below the text. Keep the receipt chip and its
+  action together on the next available line. Preserve the different
+  urgency treatments and the locked screen's redaction. Neither alert may
+  cover the actor, total, decision buttons or the first reachable row. Give
+  long detail its own vertical scroll space if needed. In a short window
+  the floor tools scroll with the tables and the actor stays pinned.
+
+### POS order entry and sheets
+
+| Pattern | Phone | Tablet | Laptop |
+|---|---|---|---|
+| Menu | Put categories and then two tile columns below the order actions. | Put categories above two tile columns, three from 1024. | Keep the 172px category rail on the left and four equal tile columns beside it. |
+| Order | Put the committed total under the actor. Scroll the order and menu vertically beneath it. | Give the order the right half of the window up to 460px. | Keep 460px on the right and give remaining space to the menu. |
+| Open sheet | Fill the space below the actor and total. Include the committed lines after the options as read-only context. | Replace the left menu area with the sheet, leaving the order visible. | Cover the rail and menu from the lower edge of the bar to the bottom. Leave the order uncovered. |
+| Quantity and decision | Centre the stepper above Cancel and Add or Update. | Use the same two rows as on the phone. | Keep the stepper beside the commit action. Cancel stays in the footer. |
+
+**Menu and lines.** Use 12px grid padding, 8px gaps, tiles at least 150×96
+and categories at least 172×72. Draw the rail divider over its edge so the
+button keeps the entire width. Where categories move above the tiles,
+wrap them into as many columns as fit, with up to two rows visible and
+vertical scrolling beyond that. Preserve the selected category, the
+reserved menu status band, and the unavailable tile's slot. Keep the
+“Out of stock” tag readable next to the full price, allowing two lines in
+the tag. The gallery shows the 99.999.999 price beside this tag at
+360×740. Order names wrap fully. Round headings grow around the trailing
+instruction. Keep the 56px slot outside the line target and empty on fired
+and locked lines. On a phone bound the line list at two minimum lines plus
+two round headings (208px), then scroll it. The totals breakdown and two
+columns of actions precede the categories. A cashier reaches Send and
+Settle without scrolling through the menu. Keep a blocking reason with its
+action outside the line scroller. On larger windows scroll lines, tiles
+and categories independently, with totals and actions below the lines.
+
+**Sheets.** Opening a sheet never unlocks an order underneath it. On the
+phone, scroll choices and read-only line context together. Include each
+round and its lines without an active row or remove target. Preserve the
+committed total above the sheet through every edit. Show the unit price
+and draft line total separately. The ordinary sheet body scrolls between
+its heading and its summary and footer. Reserve the inline reason even
+when empty. Quantity controls remain 88px, options and decisions at least
+72px high. Keep Cancel and the commit action visible and restore the opener
+when the sheet closes. The same placement applies to discounts, line edits,
+void reasons and refund allocations. Retain each sheet's own confirmation
+and gating rules.
+
+**Pinned figures.** On a phone and in any short window, show the committed
+Total in the strip below the actor. Put “Includes tax” and its amount
+directly beneath Total in muted text. Omit both rows from the scrolling
+breakdown so the included tax stays with its parent figure (B-4).
+
+**Short windows.** Scroll the heading, quantity controls, options and
+summary within the sheet above
+a sticky decision row. Let the reason wrap below the buttons. Reserve the
+footer's height as scroll padding. If an unusually long name or notice would
+leave less than one complete option visible, use this same arrangement.
+
+### Lock, dialogs and settlement
+
+**PIN and modals.** Centre the lock box up to 420px with at least 16px
+side clearance. Scroll from the top when notices and keys exceed the height.
+Use three 88px columns with 10px gaps. Keep the existing confirmation and
+cooldown states. For every POS modal cap the 560px width at the window
+minus 12px on each side. Leave the same clearance vertically, let the body
+scroll between heading and actions and wrap action labels. Keep approval
+keys at 72×72. In a short window let the whole dialog scroll if its fixed
+parts would crowd out a full control. Keep the background inert, preserve
+the original focus loop and return focus to the initiating control.
+
+**Settlement.** Keep M-4 inline. On tablet and laptop give the summary 45%
+of the window up to 560px and put the tender panel on the right. Stack
+method buttons into two columns on tablet and four on laptop. Allow the
+amount and Add to wrap. The draft list and tender body scroll separately,
+with total, balance and Close fixed. Keep the 56px methods and Add, the
+88×72 keys, the blank decimal position and the whole remaining balance as
+the prefill.
+
+On a phone put Total with its included tax on the left of the pinned strip
+and Balance on the right. Retain the itemised calculation, change due, draft lines,
+Cancel payment and its explanation in the scroller, followed by the two
+columns of methods, amount, Add, guidance and centred keypad. Keep Close
+in its own full-width bottom row. The strip uses the committed order total
+and remaining balance, never tendered cash or a draft line amount. Wrap
+the labels above large figures before any figure breaks. On a short window
+use the same strip and scroll the panels vertically. Outstanding amounts,
+refusals, pending lines and zero totals keep their existing rules.
+
+### Back-office shell, tables and forms
+
+- **Laptop.** Keep the 220px rail, 64px top bar and 24px content padding.
+  Use the whole window, including at 1920. Keep the rail and content
+  independently scrollable. The table and non-modal editor divide the
+  available content 3:2 with a 24px gap. The editor stays in view and
+  scrolls inside its available height.
+- **Tablet.** Use a 172px rail with 16px link insets. Keep the same top
+  bar and content padding, allowing the bar to grow. Stack the open
+  non-modal editor above the collection and keep both in the content
+  scroller. Settings groups use one column below 1024 and two from 1024.
+  On both larger classes use the one-third and two-thirds field grid,
+  retaining stacked fields inside editors and dialogs.
+- **Phone.** Wrap the existing rail links and section names above the top
+  bar with 8px insets. Cap the list at a quarter of the available height
+  and scroll it vertically. Keep the current-page fill, accessible name,
+  link order and unsaved-change guard. Wrap day, identity, alerts and
+  Log out in the bar. Use 12px content padding, stack labels above
+  full-width 40px fields, and keep the editor above the list. Stack
+  settings groups, putting the value below its term and the Change action
+  to their right. Keep Save and Cancel together and wrap their row if needed.
+  No phone-only navigation step is required.
+
+**Tables.** Keep native headers, captions, status text and named row actions.
+Stick headings at the top of the scrolling content, accounting for its inset.
+On phones the three BO-05 and payment-method columns share the width equally,
+use 12px vertical and 8px horizontal padding, and stack row actions against
+the right edge with 8px gaps. Wrap names and status. Where a denser table
+cannot fit its full figures, headers and controls, contain horizontal
+scrolling in a keyboard-focusable region labelled by the table caption.
+Keep the subject visible while comparing amounts, preserve every column,
+and scroll the focused action fully into view. None of the eight drawings
+needs this scroller. The first dense example is the BO-12 audit table,
+where the time, action, outcome, actor, approver, order, summary and detail
+columns need to stay together. Reports stack figure groups in reading order.
+For an editor with children, stack name, amount,
+validation and move controls within each numbered row. Stack a stale
+comparison after its draft and keep both decisions together.
+
+**BO-01 and M-6.** Centre a single sign-in column up to 420px, with 16px
+phone margins and 24px otherwise. Scroll the full page when necessary.
+Office dialogs stay centred up to 640px with 24px clearance, reduced to
+12px at the sides on a phone. Stack fields and wrap the action row. Scroll
+the body, or the entire dialog when height is insufficient. Keep the
+password and its message reachable. Preserve the M-6 lock, emergency,
+alternate-manager acknowledgement, cooldown and draft restoration on
+resize. Keep logout and other-manager paths reachable by keyboard. Neither
+rotation nor a change of class counts as a choice.
 
 ## Elevation & Depth
 
@@ -972,7 +1181,7 @@ Behavior and copy are the screen inventory's; only presentation is stated.
 - `button-office-primary`: spruce fill, white text.
 - `button-office-small`: 28px (`--frost-office-action-small-height`),
   `0 9px` (`--frost-office-button-small-padding`), 12px text — the row-level
-  *86* and *Put back on* actions.
+  *Out of stock* and *Make available* actions.
 - Hover and disabled as the POS.
 
 ### Menu tile
@@ -986,7 +1195,7 @@ Behavior and copy are the screen inventory's; only presentation is stated.
   edge (`--frost-pressed-ring`); the selected tile with a white one. The
   tile does not fill on press — a fill is selection.
 - **Unavailable / 86'd** (`menu-tile-unavailable`): grey fill, grey name and
-  price, dashed #90999a border, a filled grey `tag-86` reading *86*. Same
+  price, dashed #90999a border, a filled grey `tag-86` reading *Out of stock*. Same
   150×96px box, same grid position, `aria-disabled`. It is never removed and
   never reflows.
 
@@ -1024,7 +1233,7 @@ different action.
 
 ### Round-group heading
 - 32px band, `0 16px`, 11px 500 muted, sentence case, no tracking, divider
-  below. Fired groups on grouping blue (`round-header`); the pending group on
+  below. Fired groups use the Grouping fill (`round-header`). Pending uses
   pale green with ink text (`round-header-pending`). A trailing tag inside the
   band is **13px** (`--frost-round-tag-size`, designed under DESIGN-005; it
   was 10px) with `2px 4px` padding (`--frost-round-tag-padding`), no border,
@@ -1033,7 +1242,7 @@ different action.
 
 ### Order totals
 - Rows at 14px with `3px 0` between; the grand total 24px 500 with a divider
-  above, and in Frost a grouping-blue band bleeding 8px past the row on each
+  above, and in Frost a Grouping band bleeding 8px past the row on each
   side (`--frost-grand-total-bleed`). The *includes tax* row is 12px muted.
   The label reads `Total · Rp`.
 
@@ -1051,8 +1260,8 @@ different action.
   white, `0 14px` (`--frost-field-padding`), 500 weight, 20px. `field-small`:
   40px (`--frost-field-small-height`), 14px.
 - **Tender amount — prefilled** (`amount-field-prefilled`): the same field at
-  26px on grouping blue with a 1px spruce border; the balance is already in
-  it and remains editable in place.
+  26px on the Grouping fill with a 1px spruce border. It shows the balance
+  and remains editable in place.
 - **Tender amount — keyed** (`amount-field-keyed`): white, 2px spruce border,
   13px left padding, with the existing *KEYED BY HAND* label.
 - **Invalid** (`field-invalid`, `field-small-invalid`, designed under
@@ -1082,8 +1291,8 @@ different action.
 
 ### Closed orders and refund allocation — DESIGN-009 supplement
 
-The POS-05 and POS-06 Frost artifacts extend the existing fixed 1280×800
-surface. These are design fixtures awaiting review, not production screens
+The POS-05 and POS-06 Frost artifacts illustrate the 1280×800 reference
+layout. These are design fixtures awaiting review, not production screens
 or accepted implementation guidance. Their source is
 `design/visual-directions/frost/pos/closed-orders.html`, `closed-order.html`,
 `closed.css` and `closed.js`. DESIGN-010 registers the two layout values
@@ -1104,8 +1313,8 @@ itself. The registered tokens replace the temporary flexible stand-ins.
 - **Closed-order detail.** Charged items and original payments scroll on
   the left. The white 460px figures panel keeps the stored subtotal,
   discount, service charge, total and actions visible on the right. The
-  total uses the existing grouping-blue band; receipt warnings retain the
-  pale amber treatment.
+  total uses the Grouping band. Receipt warnings retain the pale amber
+  treatment.
 - **Refund sheet.** The 820px left sheet begins below the 64px header and
   leaves the figures panel visible. Its body scrolls, including the
   six-tender custom-name fixture and required reasons, while its heading
@@ -1143,7 +1352,7 @@ in the [DESIGN-009 Handoff](../.agent/tasks/DESIGN-009-closed-orders-and-refund.
 
 ### Data table
 - `data-table-header`: 11px 500 muted, uppercase at 0.06em, `12px 12px`
-  (`--frost-table-head-padding`), grouping-blue fill, 1px control-border rule
+  (`--frost-table-head-padding`), Grouping fill, 1px control-border rule
   below.
 - `data-table-row`: white, 14px at 1.45, `15px 12px`
   (`--frost-table-cell-padding`), first column 500, numeric columns
@@ -1289,7 +1498,7 @@ wherever they appear.
    disabled so the refusal is visible; its resting look is still the
    inherited `.field` rule.
 3. **Success and informational colour.** There is no success green and no
-   neutral informational hue; confirmations are grouping-blue notices. If a
+   neutral informational hue. Confirmations use the Grouping fill. If a
    confirmed close or a successful reprint needs its own colour, none is
    sourced.
 4. **Icons beyond the four.** Arrow, back, close and alert are the entire set.
@@ -1314,7 +1523,7 @@ wherever they appear.
 6. **Loading and skeleton treatment — inherited.** `.skel` and
    `.loadinglabel` render in the Frost order and lock screens through the
    structure sheet's rules and the variable remap (skeleton bars in
-   grouping blue, label in muted). Nothing in `visual.css` addresses them;
+   the Grouping fill, label in muted). Nothing in `visual.css` addresses them;
    they were not restyled and not called out in review.
 7. **Printed output — absent, and load-bearing.** Kitchen tickets,
    cancellation tickets and receipts are paper. Nothing in Frost designs
@@ -1464,7 +1673,7 @@ stay open, with Save and Cancel available after pending ends, and no “send aga
 control. The earlier neutral `patterns.html` sample's “Check saved sample” and
 `reconciled` state remain historical demonstrations, not the configuration-form
 contract. C2 and the BO-05 rules below govern every configuration form. Results
-use the grouping-blue and neutral palette; general failures use the shared amber
+use Grouping and neutral surfaces. General failures use the shared amber
 notice. No page state makes the kitchen action, receipt chip or Log out
 inert. While a modal decision is open, the emergency is repeated inside it and
 its action is deferred until the decision is made; no other state may defer it.
@@ -1782,8 +1991,8 @@ compose the existing registry.
 DESIGN-016 designed record. `entry.css` uses it for the BO-01 form column,
 including its stacked 40px fields and full-width amber notices. The column
 centres within the viewport with 24px outer padding and scrolls at short heights.
-It is a desktop width, independent of the POS lock-box token. The registry now
-has 176 entries: 170 sourced and six designed. No new colour or weight is added.
+It is a desktop width, independent of the POS lock-box token. At DESIGN-016 the registry
+had 176 entries, 170 sourced and six designed. No new colour or weight is added.
 
 ### Configuration forms — DESIGN-019 additions (awaiting review)
 
@@ -1825,7 +2034,7 @@ this sentence is about BO-03's inline editors. BO-04, a screen of its own, build
 on its own read of the item and the catalog version when it opens.)
 
 **State commands on grouped lists — behaviour.** Grouping does not change the
-status-command rule: 86, available again, archive and restore open no form and
+status-command rule. Out of stock, Make available, Archive and Restore open no form and
 carry no catalog version. Category creation also carries no version. These
 commands cannot be refused because a catalog version is stale, but each
 committed change advances that version. A category archive changes only the
@@ -1838,7 +2047,7 @@ never implicitly restores a record. Pending, unknown and definite failure focus
 the page status; success focuses the affected category's Rename or item's Edit.
 No archive confirmation is added: these actions are reversible, and the named
 category control and result explain their scope.
-86 and Make available act at once while an editor holds unsaved changes: no
+Out of stock and Make available act at once while an editor holds unsaved changes: no
 departure decision, and the draft is kept. They change availability only, which
 never changes a rename or a reorder scope. Their answer, when it is the list's
 standing version plus one, is the page's own write and nothing else, so the open
@@ -1849,7 +2058,7 @@ going through the departure decision, whose body then reads “Your edits have n
 been saved. Stay to keep editing, or discard them to continue.” When the draft's
 own save is unknown, that body reads “The save may or may not have succeeded. Continuing does not send it again. Stay to keep the draft, or discard it to continue.”
 While a save of
-the draft is pending, the one-command-per-screen rule holds: 86 is inert until
+the draft is pending, the one-command-per-screen rule holds. Out of stock is inert until
 the answer arrives.
 
 **BO-03 copy and composition.** `frost/back-office/menu.html` uses the shared
@@ -2029,9 +2238,9 @@ read-only currency and decimal places, Item name, Category, Base price), then
 sticky footer with the save hint, Cancel and Save. In the stale state the form
 narrows to two thirds and *Current item* sits beside it. The heading is the
 item's name with its status as plain facts: “Archived item · ” when archived,
-then “Available” or “86 · Unavailable”, then “ · Hidden from the POS · category
+then “Available” or “Out of stock”, then “ · Hidden from the POS · category
 archived” when its category is archived (BO-03's wording); or “New item” with
-“Not saved yet”. BO-04 offers no 86, available again, archive or restore:
+“Not saved yet”. BO-04 omits Out of stock, Make available, Archive and Restore because
 they are BO-03's row actions. It reads the item and the catalog version itself
 when it opens, and its draft builds on that read (lead ruling, DESIGN-020
 Question 4). Save returns to BO-03 on the
@@ -2101,8 +2310,8 @@ Round 2: a served category row uses 72px as its minimum height and grows to show
 These rules apply the existing Frost geometry to the served POS catalog. They
 add no screen, navigation path, token, color, type size or weight.
 
-**A held read becoming uncertain.** A non-blocking grouping-blue notice at the
-bottom of the menu region says “The menu may be out of date. You can keep taking
+**A held read becoming uncertain.** A non-blocking notice with the
+Grouping fill at the bottom of the menu region says “The menu may be out of date. You can keep taking
 orders.” It appears after two consecutive failed checks and clears when a check
 leaves the client current. It is a polite status, never the emergency banner.
 The menu stays usable. In round 2, a fixed 72px band is reserved at the menu’s
@@ -2114,7 +2323,7 @@ next changed projection, the out-of-date warning, or leaving POS-03. An unchange
 successful poll retains it, so a two-second poll cannot erase it before it is
 read. Each accepted changed projection ends an out-of-date period.
 
-**Names within fixed targets.** A menu tile remains 150×96. Its name wraps and
+**Names within targets.** A menu tile is at least 150×96. Its name wraps and
 ellipsizes after two lines; its price remains complete on its separate bottom
 line. The full name is its accessible name (followed by price and availability)
 and the sheet heading. Every item, including one with no options, opens M-2

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-direction="frost">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Frost accent options</title>
+  <link rel="stylesheet" href="back-office/office.css">
+  <style>
+    main { max-width: var(--frost-office-width); margin: auto; padding: var(--frost-space-5) var(--frost-space-4); }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: var(--frost-text-30); font-weight: var(--frost-weight-medium); letter-spacing: var(--frost-tracking-headline); }
+    .intro, h2, .order-head, .round, .totals > div, .states, .states p {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--frost-space-2);
+    }
+    .intro { flex-wrap: wrap; margin-bottom: var(--frost-space-5); }
+    .intro p, .contrast, .states, .office-table th { color: var(--frost-muted); }
+    .original, h2 { background: var(--frost-group); padding: var(--frost-space-3) var(--frost-space-4); }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--frost-order-panel-width) - var(--frost-action-height))), 1fr));
+      gap: var(--frost-space-6) var(--frost-space-4);
+    }
+    article {
+      display: grid;
+      grid-row: span 5;
+      grid-template-rows: subgrid;
+      row-gap: var(--frost-space-4);
+    }
+    h2 { font-size: var(--frost-text-20); font-weight: var(--frost-weight-medium); }
+    h2 span { font-size: var(--frost-text-14); }
+    .contrast { display: flex; flex-wrap: wrap; gap: var(--frost-space-4); margin-block: var(--frost-space-2); }
+    .contrast, .states { font-size: var(--frost-text-13); }
+    .order { background: var(--frost-elevated); border-left: var(--frost-control-stroke); }
+    .order-head, .round { padding-inline: var(--frost-space-4); border-bottom: var(--frost-divider-stroke); flex-wrap: wrap; }
+    .order-head { min-height: var(--frost-order-head-height); font-size: var(--frost-text-16); }
+    .round {
+      min-height: var(--frost-round-height);
+      background: var(--frost-group);
+      color: var(--frost-muted);
+      font-size: var(--frost-text-11);
+      font-weight: var(--frost-weight-medium);
+    }
+    .round span { font-size: var(--frost-round-tag-size); padding: var(--frost-round-tag-padding); line-height: var(--frost-leading-tag); }
+    .line {
+      display: grid;
+      grid-template-columns: var(--frost-line-quantity-width) 1fr auto var(--frost-line-slot-width);
+      align-items: center;
+      gap: var(--frost-line-gap);
+      min-height: var(--frost-line-min-height);
+      padding: var(--frost-line-padding);
+      font-size: var(--frost-text-15);
+      font-weight: var(--frost-weight-medium);
+    }
+    .line .office-muted { font-weight: var(--frost-weight-regular); }
+    .line small, .tax { display: block; font-size: var(--frost-text-12); }
+    .totals { border-top: var(--frost-control-stroke); padding: var(--frost-totals-padding); }
+    .totals .grand {
+      background: var(--frost-group);
+      border-top: var(--frost-divider-stroke);
+      margin: var(--frost-space-2) calc(-1 * var(--frost-grand-total-bleed)) var(--frost-space-1);
+      padding: var(--frost-space-1) var(--frost-grand-total-bleed);
+      font-size: var(--frost-text-24);
+      font-weight: var(--frost-weight-medium);
+    }
+    .office-table th { position: static; }
+    .office-notice { margin: 0; }
+    .states { justify-content: flex-start; flex-wrap: wrap; gap: var(--frost-space-6); }
+    .states .office-button { cursor: default; pointer-events: none; }
+    .states .hover { background: var(--frost-group); border-color: var(--frost-primary); }
+  </style>
+</head>
+<body>
+<main>
+  <header class="intro">
+    <div>
+      <h1>Frost accent options</h1>
+      <p>The owner chose Lilac to try for Grouping. Spruce actions and green keyboard focus stay the same.</p>
+    </div>
+    <div class="original" style="--frost-group: #e2f4ff">Original grouping · #e2f4ff</div>
+  </header>
+  <div class="options">
+    <article aria-labelledby="oat" style="--frost-group: #f3e9d8">
+      <header>
+        <h2 id="oat">Oat <span>#f3e9d8</span></h2>
+        <p class="contrast"><span>Text 13.99:1</span><span>Muted 7.49:1</span></p>
+        <p>The warm band sets the total apart from white order lines. Its tan tint comes closest to the amber receipt warning.</p>
+      </header>
+    </article>
+    <article aria-labelledby="eucalyptus" style="--frost-group: #d9eee7">
+      <header>
+        <h2 id="eucalyptus">Eucalyptus <span>#d9eee7</span></h2>
+        <p class="contrast"><span>Text 13.89:1</span><span>Muted 7.43:1</span></p>
+        <p>This soft green echoes Spruce across a busy order. Staff may need to read the round label to tell it from pending green.</p>
+      </header>
+    </article>
+    <article aria-labelledby="lilac">
+      <header>
+        <h2 id="lilac">Lilac <span>Owner’s pick</span> <span class="value"></span></h2>
+        <p class="contrast"><span>Text 13.86:1</span><span>Muted 7.42:1</span></p>
+        <p>The violet band keeps fired rounds distinct from pending green and leaves amber and red for print problems.</p>
+      </header>
+    </article>
+  </div>
+</main>
+
+<template id="excerpts">
+  <section class="order" aria-label="POS order panel">
+    <div class="order-head"><strong>Order · T1</strong><span class="office-muted">1 line</span></div>
+    <div class="round">Round 1 · fired 19:42 · printed <span>MANAGER TO VOID</span></div>
+    <div class="line">
+      <span class="office-muted">1</span>
+      <div>Burger<small class="office-muted">Large (+20.000) · Extra cheese (+15.000)</small></div>
+      <span>135.000</span>
+    </div>
+    <div class="totals">
+      <div>Subtotal <span>135.000</span></div>
+      <div>Service charge 5% <span>6.750</span></div>
+      <div class="grand">Total <span>141.750</span></div>
+      <div class="tax office-muted">Includes tax 10% <span>12.273</span></div>
+    </div>
+  </section>
+  <table class="office-table" aria-label="Back-office menu">
+    <thead>
+      <tr><th scope="col">Item</th><th scope="col" class="num">Base price · IDR</th><th scope="col">Availability</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Burger</td><td class="num">100.000</td><td>Available</td></tr>
+      <tr><td>Soda</td><td class="num">30.000</td><td>Available</td></tr>
+    </tbody>
+  </table>
+  <div class="office-notice">
+    <strong>Your session has resumed.</strong>
+    <p>Your changes are still here. Nothing has been submitted.</p>
+  </div>
+  <div class="states" role="group" aria-label="Secondary button examples">
+    <p>At rest <span class="office-button">Cancel</span></p>
+    <p>On hover <span class="office-button hover">Cancel</span></p>
+  </div>
+</template>
+<script>
+  const pick = document.getElementById('lilac');
+  pick.querySelector('.value').textContent = getComputedStyle(pick).getPropertyValue('--frost-group').trim();
+  const excerpts = document.getElementById('excerpts');
+  for (const option of document.querySelectorAll('.options article')) {
+    option.append(excerpts.content.cloneNode(true));
+  }
+</script>
+</body>
+</html>
