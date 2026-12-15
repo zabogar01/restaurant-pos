@@ -9,17 +9,16 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 
 ## Last updated
 
-2026-12-15. Since 12-02: FR-B1 switches and FR-B2 seats (#184), idle limits as a manager setting (#185), FE-038 quick
-feedback fixes (#186), the responsive contract NFR-6/AC-38 and DESIGN-024's groundwork (#187, merged 12-15) are all on
-`development`. The designer now runs on Codex `gpt-6.3-astra` (owner, 12-15; on `agent/lead-1215`).
-**DESIGN-024 complete** (12-15), PR #188 open. Narrative: [journal/2026-12-14.md](journal/2026-12-14.md).
+2026-12-15 (wrap-up for a fresh session). **DESIGN-024 merged** (#188) with the lead's memory (#189); `development` is at
+`0bbe6ca`. The designer and the reviewer of Claude-built work now run on Codex `gpt-6.3-astra` (owner, 12-15). Lilac
+`#eee6f7` is the grouping colour on trial, in both built clients. Narrative: [journal/2026-12-15.md](journal/2026-12-15.md).
 
 ## Phase and gates
 
-- **Phase 2 (order capture): not planned.** Before its plan: design tasks DESIGN-024 to -026 (owner, 12-01: follow-ups
-  before the plan, so screens are not built twice). The plan takes Square as its reference. Entry conditions: ARCH-013
+- **Phase 2 (order capture): not planned.** Before its plan: design tasks DESIGN-025 and -026 (DESIGN-024 merged 12-15;
+  owner, 12-01: follow-ups before the plan, so screens are not built twice). The plan takes Square as its reference. Entry conditions: ARCH-013
   items 2-3, FR-M3/B-2, Pasal 8 (Q3).
-- **Phase 2 scope added since 12-01** (contract merged or in the lead PR): FR-B1 tax and service-charge switches (AC-36);
+- **Phase 2 scope added since 12-01** (contract merged): FR-B1 tax and service-charge switches (AC-36);
   FR-B2 recommended seat count 1-20; idle limits as a manager setting, POS 1-30 min (default 10), back office 15-120
   (default 60), changes apply to sessions signed in afterwards and are audited (FR-A2, A2b, B1, J3, AC-37); both
   clients responsive 360-1920 px (NFR-6, AC-38). Items 4-7 of RESEARCH-square go into the plan.
@@ -30,35 +29,36 @@ feedback fixes (#186), the responsive contract NFR-6/AC-38 and DESIGN-024's grou
   tablet/desktop-shaped (`:201`, `:218`); ADR-009 `:251` and ADR-011 `:220`, `:408`, `:715` reason from 90 seconds.
   **Owed, not drafted:** ROADMAP Phase 1 users: role change (Q1c); tender: "reactivate" (OQ1).
 - **Built:** POS-01 to POS-07; BO-01, M-6, BO-03 to BO-08. **Frost designed:** all but BO-09, BO-10, 11.
-- **Implementation gate: OPEN since 2026-09-14.** **Last verify:** FE-038's final tree (now `e064dc5`) 180 files / 6295
-  tests, e2e:all 152 (lead, 12-14).
+- **Implementation gate: OPEN since 2026-09-14.** **Last verify:** DESIGN-024's `a9616c9` (now in `0bbe6ca`) 180 files /
+  6295 tests, e2e:all 152, design012-024 green (lead, 12-15).
 
 ## Integration branch
 
-- **`development`** at `22cb02e` (#187) on GitHub; the main checkout matches it (fast-forwarded 12-15). `main` and
+- **`development`** at `0bbe6ca` (#188) on GitHub; the main checkout matches it (fast-forwarded 12-15). `main` and
   `development` are protected: PR required, 0 approvals, admins too. Only the owner merges.
 - **At every `/lead` and after every merge:** `git fetch`, fast-forward the main checkout, then `npm ci` if the lockfile
   changed, `npm run db:migrate` if a migration landed, **before reporting or dispatching** (`dispatch.sh` cuts from the
   local `development`; LESSONS 12-14). No lockfile change since 10-26; dev `pos` at `0015`, matching.
-- **Guard hooks** reinstalled 12-15 from the kit's `agents.yaml` (designer model); the main checkout's `--check` reads stale until `agent/lead-1215` merges.
-- **Lead work: `../restaurant-pos-kit` on `agent/lead-1215`** (from `22cb02e`; PR #189 open): the designer model change. New lead branches: from `origin/development`, `--unset-upstream`.
+- **Guard hooks** reinstalled 12-15 after #189 (designer model); `--check` matches. **The reviewer model change is
+  on `agent/lead-1215b`:** reinstall after it merges.
+- **Lead work: `../restaurant-pos-kit` on `agent/lead-1215b`** (from `0bbe6ca`; unpushed): the reviewer model, this
+  wrap-up, journal 12-15. New lead branches: from `origin/development`, `--unset-upstream`.
 - **Pushing needs the owner's word, every time** (LESSONS); `gh pr view <n> --json state` before any follow-up push.
 - **Contract commits are the owner's:** the lead applies approved wording, then gives `! cd "<kit>" && ALLOW_CONTRACT=1
   git commit <files> -m "..."` to run **in the Claude prompt** (in plain zsh the `!` skips the commit, 12-09).
-- **Task worktrees:** none live. Left behind: `runs/PHASE1-S7a`, `runs/DESIGN-021`, `-023`, `wt/evidence/*`;
+- **Task worktrees:** none live (DESIGN-024's removed 12-15). Left behind: `runs/PHASE1-S7a`, `runs/DESIGN-021`, `-023`,
+  `wt/evidence/*` (DESIGN-024's screenshots kept for the Lilac look);
   `wt/ARCH-021`, `wt/DESIGN-021` (the owner's). Not ours: `restaurant-pos-design`, `keen-chebyshev-ccf255`.
 
 ## Running tasks and agents
 
-- **Nothing running; only `lead` in Herdr** (pane `design024` closed). **DESIGN-024 complete** at `71bb963` on
-  `agent/design-024` (worktree `../restaurant-pos-wt/DESIGN-024`), PR #188. Responsive rules in D (phone 360-767,
-  tablet 768-1279, laptop 1280-1920, short window below 640 high), `F/responsive.html`, `design024.cjs`; "out of stock"
-  and idle wording in S and I; Lilac `#eee6f7` as `--frost-group`. Opus review 6 findings, round 2 R4-R9, lead reviews
-  R10 and R12. Lead evidence on `a9616c9`: run7 87/0 and design012-023 green, verify 180/6295, **e2e:all 152**.
-  **The token change recolours both built clients** (`@pos/tokens` imports `docs/design/tokens/frost.css`).
-  Host sleeps on battery: run long commands under `caffeinate -i`.
-- **FE-038 as built** (#186): "out of stock" for users (ids, `tag-86`, the PRD term stay "86"); BO-03 one table per
-  category; `router.ts` `read()` sends unnamed paths to Menu; `landing` removed; BO-04 help lines (journal 12-14).
+- **Nothing running; only `lead` in Herdr.** No task file written yet for DESIGN-025.
+- **DESIGN-024 as merged** (#188): D's Responsive section (phone 360-767, tablet 768-1279, laptop 1280-1920; short
+  window below 640 high; width alone decides the class); `F/responsive.html`, `design024.cjs` (87 measurements, 45
+  keyboard walks); on a phone the actor, Release, countdown and total stay pinned, order actions before the menu, Total
+  and Balance once in the pinned strip with "Includes tax". "Out of stock" and idle wording in S and I. **Lilac
+  `#eee6f7` as `--frost-group`; the build reads it** (`@pos/tokens` imports `docs/design/tokens/frost.css`). The built
+  clients are not yet responsive (Phase 2, AC-38). **Host sleeps on battery:** long commands under `caffeinate -i`.
 - **Frontend tasks carry design rules:** BO-13 DESIGN-013's N1, N2, async focus; BO-12 DESIGN-014's C1, density. **Open
   ACs (stand-ins, server owes them):** FE-032 AC-11/14/18/25/34; FE-035 AC-8/9/18/21; FE-036 AC-3/10/11/18/21/22.
 
@@ -79,11 +79,13 @@ feedback fixes (#186), the responsive contract NFR-6/AC-38 and DESIGN-024's grou
 - **The lead cannot sign in to the back office:** a screen's look is the owner's. **Close panes once no round is expected.**
 - **`max_fix_cycles` is 2** (three rounds; every resume counts): a round's ruling goes above the Handoff in the
   worktree, committed there, then `--resume --message`.
-- **Codex reviews Claude-built work; Claude Opus reviews Codex- or OpenCode-built work.** Codex's limit: wait for the
+- **Codex reviews Claude-built work (strong: `gpt-6.3-astra`, light: `gpt-6-luna`); Claude Opus reviews Codex- or
+  OpenCode-built work.** Codex's limit: wait for the
   reset its log names, then `--role reviewer --resume`.
 - **Designers and architects are hand-opened; Codex interactive's folder trust is the owner's** (recipes: journal 10-24,
   11-03): worktree from `development`, the task file as its first commit, a Herdr pane running Codex `gpt-6.3-astra`
-  effort high (DESIGN-024). Scope an owner stop to its decision (LESSONS 12-15).
+  effort high (DESIGN-024). Scope an owner stop to its decision (LESSONS 12-15). **Reviewers cannot read
+  `wt/evidence/`** (outside their paths): quote the lead's evidence in the review brief. Not filed.
 - Evidence: `../restaurant-pos-wt/evidence/<ID>/`. Never print `db/dev.env`. `ask.sh`: Haiku, then luna.
 
 ## Live bugs and known defects
@@ -106,8 +108,9 @@ feedback fixes (#186), the responsive contract NFR-6/AC-38 and DESIGN-024's grou
 
 Nothing here is decided. Detail is where each line points.
 
-- **Accent:** Lilac `#eee6f7` applied "to try" (DECISIONS 12-15); screenshots in `wt/evidence/DESIGN-024/run7/`. Keep or
-  change once the owner sees it. **Reviewer strong pick to `gpt-6.3-astra`?**
+- **Accent:** Lilac `#eee6f7` applied "to try" and now merged (DECISIONS 12-15); screenshots in
+  `wt/evidence/DESIGN-024/run7/`. Keep it, or change the one token, once the owner has seen it in the app.
+- **Push `agent/lead-1215b` and open its PR?** (the reviewer model, the wrap-up).
 - **Owner feedback 11-18, still open:** BO-03 as an item library after Square (DESIGN-025), a day-level dashboard drawn
   now and built once sales exist (DESIGN-026; Phase 4-5). **Which BO-03 extras** (bulk select, images, units, import:
   RESEARCH-square defers them)?
@@ -137,11 +140,11 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Owner merges #188 (DESIGN-024) and #189 (lead-1215)**; then `install-hooks.sh` in the main checkout, remove the
-   DESIGN-024 worktree and `.agent/runs/DESIGN-024/`.
+1. **Push `agent/lead-1215b` and open its PR** (owner's word); after the merge, `install-hooks.sh` in the main checkout.
 2. **Write DESIGN-025** (BO-03 item library per RESEARCH-square items 1-2; BO-08 tax/service switches and the two
-   idle limits with bounds; BO-05 seat count 1-20 and its mark on the POS floor) and **DESIGN-026** (day-level dashboard).
-3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square, the scope above and the architecture
-   items owed (idle settings, ARCHITECTURE.md, ADR reasoning).
+   idle limits with bounds; BO-05 seat count 1-20 and its mark on the POS floor; responsive per D from the start) and
+   **DESIGN-026** (day-level dashboard). Hand-open the designer as for DESIGN-024; stop only on owner decisions.
+3. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square, the scope above, AC-38 for the built
+   clients, the Release-on-POS-04 conflict and the architecture items owed (idle settings, ARCHITECTURE.md, ADRs).
 4. **Small, between slices:** the code-point cleanup; the frame focus (`OfficeApp.tsx`); the dialog and name-check
    extraction.
