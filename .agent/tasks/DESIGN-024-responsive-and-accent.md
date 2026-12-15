@@ -217,8 +217,8 @@ uses the order line's reserved empty slot, so its price sits one slot and a
 gap to the left of the subtotal.
 
 **Part A, step 4.** R1 allowed Parts C and B to proceed with the existing
-palette. The choice is still outstanding. Nothing under `docs/design/tokens/`
-has changed. Once the lead relays the choice, update the front matter, colour
+palette. The choice is still outstanding. Round 2 added only geometry
+tokens. Once the lead relays the choice, update the front matter, colour
 roles and contrast entries in D, the registry and generated CSS, and the
 Frost-specific grouping rules in `docs/design/visual-directions/visual.css`.
 That stylesheet also has literal fills on the amount, total and table header.
@@ -252,8 +252,8 @@ Without the review parameter or frame they retain their historical layouts.
 The POS examples are POS-01's PIN pad, POS-02's floor, POS-03 with the
 item sheet open and POS-04 during partial settlement. The office examples
 are BO-01, the shell with its rail, BO-05 with an active table label edit
-and BO-08 before DESIGN-025. There is no
-new route, token, product control or application code.
+and BO-08 before DESIGN-025. The drawings add no route, product control
+or application code.
 
 On the phone the order actions precede the menu. During a sheet the total
 stays pinned, order lines are read-only below the choices and Cancel and
@@ -304,5 +304,75 @@ give the number of checks each earlier script completed.
 These are Chromium checks on the host.
 Physical devices, production end-to-end tests and the future layout of
 every undrawn state were outside this pass.
+
+### Round 2
+
+**R4.** In `6503e17`, `design024.cjs` measures each row of D's POS touch
+table at all five widths. It also checks the 144px floor minimum, the
+quantity keys and the empty reserved line slot. A separate pending order
+exercises Remove. The lead's deliberate failure run is in
+`../evidence/DESIGN-024/red/`. The test temporarily forced three columns
+on the 360px menu. It caught three 107×96 tiles against 150×96. I removed
+that override. Of 68 measurements, 17 failed in that run, including two
+findings independent of the mutation.
+
+First, I had applied the 72px standard minimum to compact actions. As the
+lead confirmed, D assigns 48px to Release and secondary floor actions and
+72px to New quick sale. Second, the lead measured the existing laptop
+category on development at 1280×800. The rail's 1px divider left only
+171px inside the 172px box. The responsive drawing now paints the divider
+over the edge and checks the full 172×72 target.
+
+**R5.** The check measures M-6 with its password message visible and the
+manager approval modal with all twelve 72px keys at the five review sizes
+and 740×360. It scrolls through each dialog's text and actions. On all
+four office drawings and M-6 it also walks the enabled controls by Tab,
+using arrow keys within the native radio group. It checks the focus ring
+and its 6px clearance against the viewport and clipping ancestors. The rail
+leaves space on both sides. Centring every newly focused button during a
+pointer press displaced the M-6 opener on the phone in the first preflight.
+I restricted centring to visible keyboard focus. In `preflight2/`, the
+lead recorded 87 measurements and 45 keyboard walks with no failures.
+None of these eight drawings requires a horizontal table scroller. D names
+BO-12's audit table as the first example requiring one. This pass does not
+certify that future layout.
+
+**R6.** D lists six geometry tokens with their uses. The registry and
+generated CSS now provide two zero-minimum POS columns, minimum floor
+width and height, the tablet office rail, the POS modal action minimum
+and the tender amount minimum. All 176 previous records are unchanged.
+The token tests are unchanged.
+
+**R7.** The POS order and served menu, BO-03, BO-04 and their fixture
+pickers now use FE-038's wording, including the spoken tile name and
+the two option explanations. I checked the Frost fixture sources for
+the old strings. None remains in visible or spoken copy. State IDs,
+command values and `tag-86` still identify the same states. The 41st
+gallery link opens `served-extremes-86` at 360×740. The 164×96 tile
+showed 99.999.999 beside a two-line “Out of stock” tag.
+
+Only four earlier expectations changed. The selectors, state IDs and
+assertions are intact.
+
+| File and line | Previous expectation | Current expectation |
+|---|---|---|
+| `design019.cjs:149` | {name} is now marked 86. It stays hidden from the POS while it or its category is archived. | {name} is now out of stock. It stays hidden from the POS while it or its category is archived. |
+| `design019.cjs:163` | Mark Steak 86 | Mark Steak out of stock |
+| `design020.cjs:32` | 86 | Out of stock |
+| `design020.cjs:118` | Archived item · 86 · Unavailable | Archived item · Out of stock |
+
+The third row replaces one complete action label in the anchored list
+of commands that BO-04 must omit.
+
+**R8 and R9.** The phone and short-window strip holds “Includes tax”
+immediately under Total. Both figures come from the committed breakdown.
+The 360px and rotated captures show that the strip fits, so the scrolling
+breakdown omits both rows. I restored the AC-12 parenthesis in I's M-2
+and the countdown and expiry takeover in S.
+
+**Verification.** The host slept during two attempts at `npm run verify`.
+The lead ran the same command with `caffeinate -i` on the tree committed
+as `6503e17`. I read `../evidence/DESIGN-024/verify-caffeinate.log`.
+Typechecking and all 6,295 tests in 180 files passed in 104 seconds.
 
 BLOCKED: Which grouping colour has the owner chosen for Part A step 4?
