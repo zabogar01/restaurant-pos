@@ -231,14 +231,56 @@ distinct from pending green and leaves the two alert hues alone. The preview
 uses the order line's reserved empty slot, so its price sits one slot and a
 gap to the left of the subtotal.
 
-**Part A, step 4.** R1 allowed Parts C and B to proceed with the existing
-palette. The choice is still outstanding. Round 2 added only geometry
-tokens. Once the lead relays the choice, update the front matter, colour
-roles and contrast entries in D, the registry and generated CSS, and the
-Frost-specific grouping rules in `docs/design/visual-directions/visual.css`.
-That stylesheet also has literal fills on the amount, total and table header.
-The office stylesheet already reads the token. Keep the historical comparison
-reference blue and verify the resulting renders before closing the task.
+**Part A, step 4.** The lead relayed the owner's choice to try Lilac
+after the round 2 acceptance of B and C. I applied it in `a9616c9` under
+R11. The owner can review it in the [comparison](../../docs/design/visual-directions/frost/accent-options.html)
+and the [responsive gallery](../../docs/design/visual-directions/frost/responsive.html).
+
+The three design files carrying the literal trial value are listed below.
+This task file records the decision and its history.
+
+- `docs/design/tokens/frost.tokens.json` is the editable source. Change
+  the value of `--frost-group` there to try another accent.
+- `docs/design/tokens/frost.css` is generated from the registry in order.
+- `docs/DESIGN.md` mirrors the value in `colors.group`. Its colour roles
+  and contrast table describe the trial. For another colour, update the
+  mirror, the colour name and the ratios. I measured 13.86:1 for text,
+  7.42:1 for muted text, 10.78:1 for Spruce and 3.23:1 for the control
+  border against Lilac.
+
+`docs/design/visual-directions/visual.css` imports the generated properties.
+The Frost alias at line 44 feeds the POS, including the three former literal
+fills on the prefilled amount, grand total and table header. Paper retains
+its own Grouping value. `F/back-office/office.css` and `F/responsive.css`
+already consume the token. The screen inventory names the POS
+notice by role.
+`F/accent-options.html` keeps the original blue swatch, Oat and Eucalyptus
+local to the comparison. The owner's pick inherits the shared fill and
+reads its hex from the same property. If the pick changes, move that
+treatment and the label to the new pick and keep Lilac as a local sample.
+
+I compared the registry with the previous commit. Only the Grouping
+record changed, including its source alias. All 182 generated declarations
+match the registry in order. No earlier check asserted the old blue, so
+R11 changed no check. I ran `caffeinate -i npm run verify`. Typechecking
+and all 6,295 tests in 180 files passed.
+
+I read the lead's `../evidence/DESIGN-024/run7/` reports on `a9616c9`.
+All 87 measurements, 45 keyboard walks and eleven earlier scripts passed.
+The counts matched run 6. The lead's `run7/lilac/spot.txt` covers the
+Frost pages at 360 and 1280. It shows Lilac on the fired headings,
+grand totals, prefilled amount, solid tags, open table, closed-order
+list header, settings group labels and office headers. The original blue
+appears there only in the comparison's reference swatch. I checked the
+screenshots of the comparison, order and payment strips, menu and Tables.
+The phone strip keeps the included tax directly under Total.
+
+I retained the blue swatch in `docs/design/visual-directions/review.css:22`
+as history. It represents the original Frost proposal in the direction
+picker. Open the comparison or responsive gallery above for the current
+trial. The lead confirmed that both applications import the generated
+stylesheet through `packages/tokens`. Rebuilding both clients therefore
+picks up Lilac without any application or package edits.
 
 **Part C.** In `f20407a`, S §§2–3 and I's two client introductions replace
 the single device targets with phone, tablet and laptop. I's POS-03, M-2,
@@ -419,11 +461,11 @@ The lead ran the same command with `caffeinate -i` on the tree committed
 as `6503e17`. I read `../evidence/DESIGN-024/verify-caffeinate.log`.
 Typechecking and all 6,295 tests in 180 files passed in 104 seconds.
 
-I reviewed the lead's final browser results for `4c242c0` in
+I reviewed the lead's round 2 browser results for `4c242c0` in
 `../evidence/DESIGN-024/run6/`. All 87 measurements and 45 keyboard
 walks passed. The run produced 66 screenshots. All eleven earlier scripts
 reported no errors or failures, with the same counts as run 4. Both
 gallery comparisons passed after the caption correction. The full
 `design019` result was 998/998 and `design020` was 754/754.
 
-BLOCKED: Which grouping colour has the owner chosen for Part A step 4?
+DONE
