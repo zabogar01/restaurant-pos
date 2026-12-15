@@ -22,7 +22,7 @@ window.MOCKUPS = [
       ["served-categories", "Served menu — many categories"],
       ["served-overflow", "Served menu — many items"],
       ["served-extremes", "Served menu — longest name, maximum and zero price"],
-      ["served-86", "Served menu — Nasi Goreng 86"],
+      ["served-86", "Served menu — Nasi Goreng out of stock"],
       ["served-restored", "Served menu — Nasi Goreng restored"],
       ["served-archived", "Served menu — item archived"],
       ["served-price", "Served menu — price changed"],
@@ -34,7 +34,7 @@ window.MOCKUPS = [
       ["served-item-many", "Served M-2 — many options"],
       ["served-item-extremes", "Served M-2 — longest names and deltas"],
       ["served-item-floor", "Served M-2 — unit price floors at zero"],
-      ["served-item-86", "Served M-2 — 86 while open"],
+      ["served-item-86", "Served M-2 — out of stock while open"],
       ["served-item-archived", "Served M-2 — archived while open"],
       ["served-item-price", "Served M-2 — price changed"],
       ["served-item-options", "Served M-2 — options changed"],
@@ -63,12 +63,12 @@ window.MOCKUPS = [
       ["served-presets-loading", "Served presets — first read"],
       ["served-presets-error", "Served presets — first read failed"],
       ["served-presets-changed", "Served presets — value changed"],
-      ["served-fireblocked", "Served pending lines — plural 86 refusal"],
+      ["served-fireblocked", "Served pending lines — multiple out-of-stock lines"],
       ["served-loading-order", "First read — existing order stays live"],
       ["served-error-order", "First read failed — existing order stays live"],
       ["served-item-many-removed", "Served M-2 — scrolled, selected modifier removed"],
       ["served-fireblocked-same", "Served pending lines — one unavailable item on several lines"],
-      ["served-extremes-86", "Served menu — largest price with 86 tag"],
+      ["served-extremes-86", "Served menu — largest price with Out of stock tag"],
       ["served-presets-error-internal", "Served presets — unexpected first-read failure"],
       ["served-error-internal-order", "Served menu — unexpected failure with existing order"],
       [
@@ -501,7 +501,7 @@ window.MOCKUPS = [
       ],
       [
         "eightysix",
-        "Item marked 86"
+        "Item marked out of stock"
       ],
       [
         "available",
@@ -533,23 +533,23 @@ window.MOCKUPS = [
       ],
       [
         "leaserejected",
-        "Phase 4 only — 86 refused during quick-sale payment"
+        "Phase 4 only — Out of stock refused during quick-sale payment"
       ],
       [
         "pending-86",
-        "86 — pending"
+        "Out of stock — pending"
       ],
       [
         "unknown-86",
-        "86 — unknown"
+        "Out of stock — unknown"
       ],
       [
         "failure-86",
-        "86 — failure"
+        "Out of stock — failure"
       ],
       [
         "session-86",
-        "86 — session"
+        "Out of stock — session"
       ],
       [
         "pending-available",
@@ -1367,7 +1367,7 @@ window.MOCKUPS.push({path:"back-office/item-editor.html",title:"Item editor",dir
   ],
   [
     "archived-eightysix",
-    "Editing an archived, 86’d item"
+    "Editing an archived item that is out of stock"
   ],
   [
     "in-archived-category",
@@ -1830,6 +1830,17 @@ window.MOCKUPS.push({
 
 // DESIGN-021 states have no Paper counterpart.
 window.MOCKUPS[0].paperStates = window.MOCKUPS[0].states.filter(([state]) => !state.includes('served'));
+
+// The three original POS captions were shared. Replace only the Frost pairs
+// after Paper has retained its original picker entries.
+window.MOCKUPS[0].states = window.MOCKUPS[0].states.map(entry => {
+  switch (entry[0]) {
+    case 'eightysix': return [entry[0], 'Item out of stock — disabled in place'];
+    case 'fireblocked': return [entry[0], 'Fire blocked — out-of-stock pending line'];
+    case 'sheet-item86': return [entry[0], 'Sheet — item out of stock mid-choice'];
+    default: return entry;
+  }
+});
 
 window.MOCKUPS.push({
   "path": "back-office/users.html",

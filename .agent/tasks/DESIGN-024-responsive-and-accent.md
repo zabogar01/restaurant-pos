@@ -364,6 +364,35 @@ assertions are intact.
 The third row replaces one complete action label in the anchored list
 of commands that BO-04 must omit.
 
+**Gallery correction after run 5.** On `d729b96` the lead measured 87
+layouts and completed 45 keyboard walks with no failures. The 66 captures
+are in `../evidence/DESIGN-024/run5/`. I missed the separate captions in
+the main gallery manifest. Both `design019` (997/998) and `design020`
+(753/754) failed only “every state registered in gallery”. The other nine
+earlier checks passed. I corrected the following Frost captions in
+`docs/design/visual-directions/manifest.js` without changing a check.
+I evaluated both versions and compared the arrays. The two office lists
+match their fixture lists exactly, the changed POS entries match their
+picker, and every state ID, position and Paper caption is unchanged.
+The last three replacements run after Paper keeps the original pairs.
+
+| Manifest line | Previous caption | Frost caption |
+|---|---|---|
+| 25 | Served menu — Nasi Goreng 86 | Served menu — Nasi Goreng out of stock |
+| 37 | Served M-2 — 86 while open | Served M-2 — out of stock while open |
+| 66 | Served pending lines — plural 86 refusal | Served pending lines — multiple out-of-stock lines |
+| 71 | Served menu — largest price with 86 tag | Served menu — largest price with Out of stock tag |
+| 504 | Item marked 86 | Item marked out of stock |
+| 536 | Phase 4 only — 86 refused during quick-sale payment | Phase 4 only — Out of stock refused during quick-sale payment |
+| 540 | 86 — pending | Out of stock — pending |
+| 544 | 86 — unknown | Out of stock — unknown |
+| 548 | 86 — failure | Out of stock — failure |
+| 552 | 86 — session | Out of stock — session |
+| 1370 | Editing an archived, 86’d item | Editing an archived item that is out of stock |
+| 1838 | Item 86’d — disabled in place | Item out of stock — disabled in place |
+| 1839 | Fire blocked — 86’d pending line | Fire blocked — out-of-stock pending line |
+| 1840 | Sheet — item 86’d mid-selection | Sheet — item out of stock mid-choice |
+
 **R8 and R9.** The phone and short-window strip holds “Includes tax”
 immediately under Total. Both figures come from the committed breakdown.
 The 360px and rotated captures show that the strip fits, so the scrolling
