@@ -151,6 +151,14 @@ work survives an allowance limit. Write the Handoff below in full prose, ending 
     herdr agent prompt lead "design024: DESIGN-024 done — <one line>"
     herdr agent prompt lead "design024: BLOCKED — <question>"
 
+## Lead ruling, 2026-12-15 (after Part A)
+
+R1. **Go on with Part C, then Part B, while the owner chooses the accent.** The stop in Part A step 3 holds only for the
+accent itself: change no colour token and no `--frost-group` value until the lead relays the owner's pick. Parts B and C
+do not depend on it, because every artifact reads the grouping colour through the token, so the pick flows through
+when it is applied (Part A step 4). Draw B with today's tokens; do not hard-code any candidate. When the pick arrives,
+apply Part A step 4 at the next convenient point and say in the Handoff where you were.
+
 ## Handoff
 
 (The designer writes this.)
