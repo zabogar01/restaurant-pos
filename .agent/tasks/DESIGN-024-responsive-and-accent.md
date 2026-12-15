@@ -5,8 +5,8 @@ category: ui
 touches: []
 depends_on: [FE-038]
 owns: [docs/design/**, docs/DESIGN.md]
-status: review
-cycles: 0
+status: active
+cycles: 1
 ---
 # DESIGN-024 — Responsive rules, a new accent, and the copy and idle updates
 
@@ -176,6 +176,33 @@ lead's runs are the evidence: run 4 on `f903dc1` with a clean tree, `design024.c
 commit, design012 to design023, all exit 0 with no failures (`run4/earlier/`, one log per script). Runs 1 to 3 are
 beside it and show how the check was corrected. Lead's `npm run verify` on `918b434`: 180 files, 6295 tests passed.
 Judge whether `design024.cjs` measures what Part B and AC-38 require, not only whether it passed.
+
+## Lead rulings, 2026-12-15, round 2 (from `.agent/reviews/DESIGN-024-review.md`)
+
+All six findings are accepted; fix each, then re-run `npm run verify` if anything under `docs/design/tokens/` changed,
+and ask the lead to run `design024.cjs` (new run directory) and the earlier suite on the new commit.
+
+R4 (F1). Add one size assertion per row of D's *POS touch targets* table, scoped as the table is, with the floor cell at
+144 as D:Responsive says. Prove it goes red once (for example a three-column phone menu grid), record that in the
+Handoff, then restore.
+R5 (F2). In `design024.cjs`: a full `measure()` with M-6 open at every size and in the rotated pass; open one POS modal
+(settlement's Cancel payment or the order's manager approval) at 360x740 and 740x360 and measure it, with an exception
+for the approval keys; on the four back-office screens, Tab through every enabled control and assert it takes focus and
+its focus ring stays inside its scroll owner. Draw one dense-table example with the contained horizontal scroller (the
+rule at D:876-877) so it can be measured, or say in D that no screen in this task has one and name where it first
+appears.
+R6 (F3). Register named responsive tokens in `docs/design/tokens/` (the phone grid as `repeat(2, minmax(0, 1fr))`, the
+floor-cell minimum, the tablet office rail width, and any other borrowed value in the review's table), list them in
+D:Responsive, and use them in `responsive.css`. Do not rename existing tokens. `npm run verify` green and
+`packages/tokens/test/tokens.test.ts` unchanged.
+R7 (F4). D's three sentences and the visible and spoken "86" strings in the Frost scripts take FE-038's wording;
+identifiers, state names and the token `tag-86` stay. Add POS-03's `served-extremes-86` state at 360x740 to the gallery
+and to `design024.cjs`, so the two-line tag rule is drawn and measured.
+R8 (F5). Put "Includes tax" in the pinned strip directly under the Total on a phone and in a short window, so the tax
+line stays under the figure it is part of (B-4). If the strip cannot hold it at 360x740 without clipping, keep a muted
+Total row in the breakdown instead, and say which in D.
+R9 (F6). Restore M-2's parenthesis after "(FR-C6, AC-12" and name the sitemap node "Idle countdown (final 30 seconds) /
+expiry takeover".
 
 ## Handoff
 
