@@ -9,9 +9,9 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 
 ## Last updated
 
-2026-12-14 (wrap-up for a fresh session). Since 12-02: contract changes merged for FR-B1 switches and FR-B2 seat
-count (#184), idle limits as a manager setting (#185); FE-038 quick feedback fixes merged (#186). The responsive
-contract (NFR-6, AC-38) and DESIGN-024's groundwork ride on `agent/lead-1214`'s PR (number in *Integration branch*).
+2026-12-15. Since 12-02: FR-B1 switches and FR-B2 seats (#184), idle limits as a manager setting (#185), FE-038 quick
+feedback fixes (#186), the responsive contract NFR-6/AC-38 and DESIGN-024's groundwork (#187, merged 12-15) are all on
+`development`. The designer now runs on Codex `gpt-6.3-astra` (owner, 12-15; on `agent/lead-1215`).
 Nothing running. Narrative: [journal/2026-12-14.md](journal/2026-12-14.md).
 
 ## Phase and gates
@@ -35,14 +35,13 @@ Nothing running. Narrative: [journal/2026-12-14.md](journal/2026-12-14.md).
 
 ## Integration branch
 
-- **`development`** at `e064dc5` (#186) on GitHub; the main checkout matches it (fast-forwarded 12-14). `main` and
+- **`development`** at `22cb02e` (#187) on GitHub; the main checkout matches it (fast-forwarded 12-15). `main` and
   `development` are protected: PR required, 0 approvals, admins too. Only the owner merges.
 - **At every `/lead` and after every merge:** `git fetch`, fast-forward the main checkout, then `npm ci` if the lockfile
   changed, `npm run db:migrate` if a migration landed, **before reporting or dispatching** (`dispatch.sh` cuts from the
   local `development`; LESSONS 12-14). No lockfile change since 10-26; dev `pos` at `0015`, matching.
-- **Guard hooks** current (`--check` 2026-12-14 dry run: ok).
-- **Lead work: `../restaurant-pos-kit` on `agent/lead-1214`**, PR #187 open: the owner's
-  responsive contract commit `3c75cd7`, decisions, drafts. New lead branches: from `origin/development`, `--unset-upstream`.
+- **Guard hooks** reinstalled 12-15 from the kit's `agents.yaml` (designer model); the main checkout's `--check` reads stale until `agent/lead-1215` merges.
+- **Lead work: `../restaurant-pos-kit` on `agent/lead-1215`** (from `22cb02e`; unpushed): the designer model change. New lead branches: from `origin/development`, `--unset-upstream`.
 - **Pushing needs the owner's word, every time** (LESSONS); `gh pr view <n> --json state` before any follow-up push.
 - **Contract commits are the owner's:** the lead applies approved wording, then gives `! cd "<kit>" && ALLOW_CONTRACT=1
   git commit <files> -m "..."` to run **in the Claude prompt** (in plain zsh the `!` skips the commit, 12-09).
@@ -83,7 +82,7 @@ Nothing running. Narrative: [journal/2026-12-14.md](journal/2026-12-14.md).
   reset its log names, then `--role reviewer --resume`.
 - **Designers and architects are hand-opened; Codex interactive's folder trust is the owner's** (recipes: journal 10-24,
   11-03). For DESIGN-024: worktree `../restaurant-pos-wt/DESIGN-024` on `agent/design-024` from `development`, the task
-  file as its first commit, then a Herdr pane `design024` running Codex `gpt-6-astra` effort high.
+  file as its first commit, then a Herdr pane `design024` running Codex `gpt-6.3-astra` effort high.
 - Evidence: `../restaurant-pos-wt/evidence/<ID>/`. Never print `db/dev.env`. `ask.sh`: Haiku, then luna.
 
 ## Live bugs and known defects
@@ -137,7 +136,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Owner merges PR #187** (`agent/lead-1214`); then fast-forward the main checkout.
+1. **Push `agent/lead-1215` and open its PR** (owner's word); the owner merges.
 2. **Start DESIGN-024:** cut `wt/DESIGN-024` from `development`, commit the kit's untracked task file there first
    (then delete the kit copy), open pane `design024` (Codex; the owner accepts folder trust). Relay the accent options
    to the owner; the designer applies only the owner's pick.
