@@ -159,6 +159,15 @@ do not depend on it, because every artifact reads the grouping colour through th
 when it is applied (Part A step 4). Draw B with today's tokens; do not hard-code any candidate. When the pick arrives,
 apply Part A step 4 at the next convenient point and say in the Handoff where you were.
 
+R2. **No Release on POS-04 (settlement) in this task.** The existing drawing and the build (`SettlementScreen.tsx:780`,
+`ActorChip` without `release`; PHASE1-S9 kept it out of scope) both omit it, although `S:120` lists Release as global
+POS chrome. On POS-04 Release is a behaviour question, not a layout one: the screen holds a `CheckoutLease`, and
+releasing the actor without the lease would leave the order locked until the lease expires (up to five minutes),
+which FR-G14 says a cashier must not wait. Whether Release on POS-04 also releases the lease, is refused, or is absent
+is for the Phase 2/4 plan and the owner. Draw POS-04 at every size with the actor and the idle countdown as today, no
+Release, and add no new fixture state for it. Name the `S:120` versus POS-04 gap in the Handoff. The incidents screen
+is the same.
+
 ## Handoff
 
 (The designer writes this.)
