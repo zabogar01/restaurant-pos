@@ -56,16 +56,18 @@ non-authenticating, and a dedicated waiter role is deferred.
 
 The product is two applications, not one:
 
-**POS** — touch-first, tablet-shaped, used standing on the floor. Order entry,
-firing, discounts, tender, voids, refunds, receipt reprints, print recovery.
-Identity is per action: a staff member taps a PIN, does something, and the
-next person taps theirs. Sessions expire in seconds because the device is
-shared and unattended between uses.
+**POS** — touch-first, used standing on the floor, on whatever screen is to
+hand: a tablet, a phone or a laptop. Order entry, firing, discounts, tender,
+voids, refunds, receipt reprints, print recovery. Identity is per action: a
+staff member taps a PIN, does something, and the next person taps theirs.
+Sessions end after a few idle minutes, set by a manager, because the device
+is shared and unattended between uses.
 
-**Back office** — web, desktop-shaped, manager only. Menu, staff, tables,
-presets, settings, audit history, reports, and the end-of-day close. Sessions
-last as long as an ordinary desk session, because expiring mid-edit while
-someone builds a menu is its own kind of failure.
+**Back office** — web, manager only, built for a desk but usable on a tablet
+or a phone. Menu, staff, tables, presets, settings, audit history, reports,
+and the end-of-day close. Sessions last as long as an ordinary desk session,
+because expiring mid-edit while someone builds a menu is its own kind of
+failure.
 
 They share one server, one database, and one transaction boundary. The
 separation is in the clients and their sessions, never in the data. A

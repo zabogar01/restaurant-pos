@@ -13,8 +13,9 @@ runs entirely on the owner's local development machine: POS client, back
 office, application server, and PostgreSQL. It supports one active interactive
 POS workflow at a time, with the back office permitted to run alongside it.
 
-**Two clients, one server.** The POS client is touch-first and tablet-shaped;
-the back-office client is web and desktop-shaped. They are separate frontend
+**Two clients, one server.** The POS client is touch-first; the back-office
+client is built for a manager at a desk. Both adapt to the screen they are
+shown on, from a phone to a laptop (NFR-6). They are separate frontend
 applications with separate sessions, served from one origin at `/pos/` and
 `/back-office/` against one API, one modular-monolith server, one database,
 and one transaction boundary. The split is in the clients, never in the data.
@@ -46,8 +47,8 @@ pre-production gate in [ROADMAP.md](ROADMAP.md).
 | Tender | One recorded contribution to settlement. `Tender` is the entity name; "payment" may be used for the customer-facing workflow |
 | Business day | The period between two end-of-day closes |
 | ClientInstance | An opaque server-issued browser identifier used for UI continuity and telemetry. Not an authorization boundary |
-| POS client | Touch-first tablet-shaped app at `/pos/`. Order entry through settlement |
-| Back-office client | Web desktop-shaped app at `/back-office/`. Configuration, history, reporting, end-of-day |
+| POS client | Touch-first app at `/pos/`, laid out for any screen from a phone to a laptop. Order entry through settlement |
+| Back-office client | Web app at `/back-office/`, laid out for any screen from a phone to a laptop. Configuration, history, reporting, end-of-day |
 | Session audience | `POS` or `BACK_OFFICE`, recorded on the server-side session. Decides which routes and timeout policy apply, never what a role may do |
 | CheckoutLease | Server-side marker that settlement is in progress on an order, so back-office changes cannot invalidate an in-flight payment |
 | Catalog version | Monotonic marker of menu and preset state, used to reject commands built on stale prices or options |
@@ -480,8 +481,15 @@ Receipt shows subtotal 16.50, discount −1.65, service charge 0.74, total
   repository and served from one deployment. They share API schemas, the
   money module, validation, authentication primitives, and design tokens.
   Touch components and data-table components stay independent. A single
-  responsive application that shows or hides navigation by role or viewport
-  does not satisfy this requirement.
+  application that shows or hides navigation by role or viewport does not
+  satisfy this requirement; each client adapting its own layout to the screen
+  (NFR-6) does not merge them.
+- **NFR-6** Every screen of both clients adapts to the browser window it is
+  shown in, from 360 pixels wide (a phone, upright) to 1920 pixels wide (a
+  laptop or desktop), in either orientation, with no horizontal scrolling of
+  the page and every action reachable. The POS stays touch-first at every
+  size. In the MVP these sizes are tested in a browser on the host (NFR-1);
+  using them on another device waits for the ROADMAP's pre-production gate.
 
 ## 6. Edge cases the build must handle
 
@@ -576,6 +584,7 @@ the browser is the wrong place to prove it.
 | AC-35 | A manager signs in to the back office with a username and password; a PIN is refused there. Five consecutive wrong passwords for one username block that username for five minutes (a username that has no account is refused every time and is never blocked), surviving restart, without affecting any other username, PIN login or manager approval; a successful PIN login does not reset it. After an idle timeout the same manager resumes with their password alone and finds their unsaved work; a different manager who signs in instead does not | FR-A2b, A5b |
 | AC-36 | A manager switches tax off in the back office: an order opened afterwards shows no tax line and its total is unchanged, while an order opened before keeps its tax line. A manager switches the service charge off: an order opened afterwards carries no service charge and its total is lower by that amount. Switching either back on restores the stored rate for orders opened afterwards *(integration tests)* | FR-B1, FR-M4 |
 | AC-37 | A manager sets the POS idle limit to 5 minutes: a POS session signed in afterwards expires after 5 minutes idle, while one signed in before keeps 10. A value outside 1 to 30 minutes for the POS, or 15 to 120 minutes for the back office, is refused. Each change is audited with the manager and the old and new values *(integration tests)* | FR-A2, A2b, B1, J3 |
+| AC-38 | Every POS and back-office screen, in its main states, is usable at 360×740, 768×1024, 1024×768, 1280×800 and 1920×1080: no horizontal page scroll, no clipped control, and every action reachable by touch on the POS and by keyboard on the back office *(browser tests)* | NFR-6 |
 
 ## 8. Out of scope for MVP
 

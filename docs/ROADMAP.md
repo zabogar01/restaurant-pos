@@ -11,8 +11,8 @@ than starting with them.
 
 **What the MVP is.** A single-host vertical slice on the owner's local
 machine, exercising the full domain through two roles and **two clients** — a
-touch-first POS and a desktop back office, sharing one server and one
-database. It is explicitly not a deployable floor system; see the
+touch-first POS and a back office, each laid out for any screen from a phone
+to a laptop, sharing one server and one database. It is explicitly not a deployable floor system; see the
 pre-production gate below for what stands between this and a real restaurant.
 
 The two-client split is built now rather than later. Extracting a back office
@@ -104,6 +104,8 @@ The order model and the arithmetic, without the kitchen or the money.
   on the floor (FR-B2)
 - Idle limits as a manager setting, defaults 10 minutes at the POS and 60
   minutes at the back office (FR-A2, A2b, B1, AC-28, AC-37)
+- Both clients responsive from 360 to 1920 pixels wide, the Phase 0 and
+  Phase 1 screens included (NFR-6, AC-38)
 - Server-side order persistence across restarts (FR-D6)
 - Totals: subtotal, discount, derived tax, service charge (FR-M4)
 - Monetary and rate bounds (FR-M5)
@@ -116,7 +118,7 @@ The order model and the arithmetic, without the kitchen or the money.
   and availability revalidated when a line is added (FR-C6, C7)
 
 **Demonstrable:** an order is built on screen and its total matches the
-worked example exactly. **AC-4, AC-8, AC-9, AC-10, AC-24, AC-26, AC-31, AC-36, AC-37** pass
+worked example exactly. **AC-4, AC-8, AC-9, AC-10, AC-24, AC-26, AC-31, AC-36, AC-37, AC-38** pass
 here, with AC-32's second sentence and AC-12's rejection of an unavailable
 item when a line is added.
 
@@ -198,7 +200,7 @@ customer has already been charged.
 - Throttle behavior under restart, and `ClientInstance` reset (AC-19)
 - Snapshot immutability verified against later edits (AC-17)
 - Session-audience isolation across both clients (AC-27, AC-28)
-- Full acceptance pass, AC-1 through AC-37
+- Full acceptance pass, AC-1 through AC-38
 
 Test-level traceability: AC-4 is unit and property tests; AC-16 and AC-17 are
 PostgreSQL-backed integration tests; AC-18 is integration, permission, and
