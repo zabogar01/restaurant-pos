@@ -5,7 +5,7 @@ category: ui
 touches: []
 depends_on: [FE-038]
 owns: [docs/design/**, docs/DESIGN.md]
-status: not-started
+status: review
 cycles: 0
 ---
 # DESIGN-024 — Responsive rules, a new accent, and the copy and idle updates
