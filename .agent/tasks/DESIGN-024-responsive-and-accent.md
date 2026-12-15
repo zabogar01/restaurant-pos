@@ -404,4 +404,11 @@ The lead ran the same command with `caffeinate -i` on the tree committed
 as `6503e17`. I read `../evidence/DESIGN-024/verify-caffeinate.log`.
 Typechecking and all 6,295 tests in 180 files passed in 104 seconds.
 
+I reviewed the lead's final browser results for `4c242c0` in
+`../evidence/DESIGN-024/run6/`. All 87 measurements and 45 keyboard
+walks passed. The run produced 66 screenshots. All eleven earlier scripts
+reported no errors or failures, with the same counts as run 4. Both
+gallery comparisons passed after the caption correction. The full
+`design019` result was 998/998 and `design020` was 754/754.
+
 BLOCKED: Which grouping colour has the owner chosen for Part A step 4?
