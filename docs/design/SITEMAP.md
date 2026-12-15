@@ -21,11 +21,10 @@ would drift.
 
 **Retyped 2026-09-14, applying the owner's ruling of 2026-09-10.** The three
 tender pads under POS-04 — cash, card, custom — are `[INLINE]`, not `[SHEET]`.
-The tender pad is a persistent panel occupying the right column of the
-settlement screen: it does not enter from an edge, is never dismissed, and
-choosing another method replaces its content in place; leaving it means
-leaving POS-04. The prototype has drawn it that way since DESIGN-002 pass 1
-and this document lagged. Overlay semantics change; the count of 7 POS
+The tender pad is a persistent panel beside the summary or below it on a
+phone. Choosing another method replaces its content in place. The panel
+stays on the screen until the cashier leaves POS-04. The prototype has
+drawn a persistent panel since DESIGN-002 pass 1. Overlay semantics change; the count of 7 POS
 screens, 13 back-office screens and 6 modals does not, because M-4 keeps its
 number in the inventory as a retyped node. Applied in SCREEN-INVENTORY.md and
 EXTERNAL-HANDOFF.md in the same change (DESIGN-004, finding 2).
@@ -202,7 +201,7 @@ Only the final 30 seconds show a countdown. Visitor mode is Operate.
 │   ├── [INLINE] Draft tender list (client-side, unstored) ...... FR-G9
 │   ├── [INLINE] Tender amount PREFILLED with the remaining
 │   │             balance, editable in place. No split mode ..... FR-G2, G3, B-5, I-13
-│   ├── [INLINE] Cash tender pad — persistent right-column panel,
+│   ├── [INLINE] Cash tender pad — persistent inline panel,
 │   │             never dismissed; choosing a method swaps it .... FR-G4, M5
 │   │   └── [INLINE] Above cash limit — change or single-tender cap ..... FR-M5
 │   ├── [INLINE] Card tender pad — same panel, card rules ....... FR-G3

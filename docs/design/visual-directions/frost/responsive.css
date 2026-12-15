@@ -1,0 +1,236 @@
+@import url('../../tokens/frost.css');
+
+/* DESIGN-024. Only the gallery and the live window load these overrides. */
+.device.device--pos, .floor-app, .bo { width: 100%; height: 100dvh; }
+button, a, input, select, textarea, [tabindex] { scroll-margin: var(--frost-space-2); }
+.lock { min-height: 0; overflow-y: auto; justify-content: flex-start; padding: var(--frost-space-4); }
+.lock__box { margin-block: auto; max-width: 100%; }
+.floor-head, .pos__bar {
+  background: var(--frost-elevated);
+  min-height: var(--frost-pos-header-height);
+  height: auto;
+  flex-wrap: wrap;
+  gap: var(--frost-space-2) var(--frost-space-4);
+}
+.floor-actor, .pos__actor { flex-wrap: wrap; gap: var(--frost-space-2); }
+.floor-idle, .pos__actor .idle { white-space: nowrap; padding: var(--frost-idle-chip-padding); }
+.floor-toolbar, .floor-tools, .floor-warning, .floor-table-bottom, .emg, .floor-emg { flex-wrap: wrap; }
+.floor-table { height: auto; min-height: calc(var(--frost-tile-height) + var(--frost-action-compact-height)); overflow-wrap: anywhere; }
+.floor-tools, .floor-toolbar, .floor-action { flex-shrink: 0; }
+.floor-action { max-width: 100%; text-align: center; }
+.floor-grid { grid-template-columns: repeat(auto-fit, minmax(var(--frost-office-nav-width), 1fr)); }
+.running, .order-context { display: none; }
+.pos__body > *, .tender-body, .sheet__body, .lines { min-height: 0; min-width: 0; }
+.menugrid { overflow-y: auto; }
+.roundhead { height: auto; min-height: var(--frost-round-height); white-space: normal; overflow: visible; }
+.roundhead .tag { flex: none; }
+.line__b { overflow-wrap: anywhere; }
+.line__q, .line__x { flex-shrink: 0; }
+.modal { max-width: calc(100% - 2 * var(--frost-space-3)); max-height: calc(100% - 2 * var(--frost-space-3)); overflow: auto; }
+.modal__body { min-height: 0; overflow-y: auto; }
+.modal__foot { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--frost-category-width)), 1fr)); }
+
+/* Tablet order entry moves categories above the tiles. The two working
+   regions use separate scroll owners so the order does not move with the menu. */
+[data-layout="tablet"][data-screen="POS-03"] .pos__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(50%, var(--frost-order-panel-width));
+  grid-template-rows: auto minmax(0, 1fr);
+}
+[data-layout="tablet"] .orderpanel { grid-column: 2; grid-row: 1 / -1; width: auto; }
+[data-layout="tablet"] .menuarea { grid-column: 1; grid-row: 2; }
+[data-layout="tablet"] :is(.sheet, .scrim--sheet) { right: min(50%, var(--frost-order-panel-width)); }
+:is([data-layout="phone"], [data-layout="tablet"]) .catrail {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(var(--frost-category-width), 1fr));
+  max-height: calc(2 * var(--frost-category-height));
+  overflow-y: auto;
+  border-right: none;
+}
+:is([data-layout="phone"], [data-layout="tablet"]) .menugrid { grid-template-columns: var(--frost-report-columns); }
+[data-layout="tablet"][data-wide-tablet] .menugrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+[data-layout="laptop"] .menugrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+[data-layout="laptop"] .menuarea { max-width: calc(100% - var(--frost-order-panel-width)); }
+[data-layout="tablet"] .floor-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+[data-layout="tablet"][data-wide-tablet] .floor-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* The sheet buttons keep their handlers, enabled states and physical sizes. */
+:is([data-layout="phone"], [data-layout="tablet"]) .flow-foot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--frost-space-2);
+  padding: var(--frost-space-3);
+}
+:is([data-layout="phone"], [data-layout="tablet"]) .flow-commit { display: contents; }
+:is([data-layout="phone"], [data-layout="tablet"]) .flow-stepper { grid-area: 1 / 1 / 2 / -1; justify-content: center; }
+:is([data-layout="phone"], [data-layout="tablet"]) .flow-secondary { flex-wrap: wrap; gap: var(--frost-space-2); }
+:is([data-layout="phone"], [data-layout="tablet"]) .flow-secondary .btn { min-width: 0; width: 100%; }
+:is([data-layout="phone"], [data-layout="tablet"]) .flow-save { height: var(--frost-action-height); }
+.flow-bound:empty { display: none; }
+#served-add-reason, .flow-bound { grid-column: 1 / -1; }
+:is([data-layout="phone"], [data-layout="tablet"]) .served-drawer .flow-options .btn { padding-inline: var(--frost-space-2); }
+:is([data-layout="phone"], [data-layout="tablet"]) .served-sheet-summary { padding: var(--frost-space-2) var(--frost-space-4); }
+:is([data-layout="phone"], [data-layout="tablet"]) .served-drawer .flow-line-total { margin-top: var(--frost-space-1); }
+
+/* Settlement keeps the two panels in source order at every width. */
+[data-screen="POS-04"] .pos__body > div:first-child { width: min(45%, var(--frost-settlement-summary-width)) !important; }
+[data-screen="POS-04"] .pos__body > div:first-child > div { flex-shrink: 0; }
+[data-screen="POS-04"] .pos__body > div:first-child > div:nth-child(3) { overflow-y: auto !important; min-height: 0; }
+.settlement-methods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.settlement-methods .btn { padding-inline: var(--frost-space-2); }
+.tender-body > .rowflex { flex-wrap: wrap; }
+.tender-body > .rowflex > div:first-child { min-width: var(--frost-allocation-field-width); }
+:is([data-layout="tablet"], [data-layout="phone"]) .settlement-methods { grid-template-columns: var(--frost-report-columns); }
+html[data-screen="POS-04"]:is([data-layout="tablet"], [data-layout="phone"]) .tender-lower { display: block; }
+[data-screen="POS-04"] .listrow > a { display: inline-flex; align-items: center; min-height: var(--frost-action-compact-height); }
+
+/* With little height the sheet scrolls as a unit above its two pinned actions. */
+:is([data-layout="phone"], [data-short]) .running {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  gap: var(--frost-space-2);
+  background: var(--frost-group);
+  padding: var(--frost-space-2) var(--frost-space-4);
+}
+.running > div { display: flex; justify-content: space-between; align-items: baseline; flex: 1; flex-wrap: wrap; gap: var(--frost-space-2); }
+.running > div + div { border-left: var(--frost-control-stroke); padding-left: var(--frost-space-2); }
+.running span { margin-left: auto; white-space: nowrap; font-size: var(--frost-text-24); font-weight: var(--frost-weight-medium); }
+[data-layout="phone"] :is(.floor-head, .pos__bar) { padding: var(--frost-space-2) var(--frost-space-3); gap: 0 var(--frost-space-3); }
+[data-layout="phone"] :is(.floor-actor, .pos__actor) { margin: 0; width: 100%; justify-content: space-between; }
+[data-layout="phone"] :is(.floor-toolbar, .floor-tools) { gap: var(--frost-space-2); }
+[data-layout="phone"] .floor-toolbar { padding: var(--frost-space-3); }
+[data-layout="phone"] .floor-tools { width: 100%; }
+[data-layout="phone"] .floor-tools .floor-action { flex: 1 1 auto; }
+[data-layout="phone"] .floor-grid { grid-template-columns: var(--frost-report-columns); gap: var(--frost-space-2); padding: var(--frost-space-3); }
+[data-layout="phone"] .floor-table { padding: var(--frost-space-3); }
+[data-layout="phone"] .floor-table-bottom { row-gap: 0; }
+[data-layout="phone"] .floor-action { padding-inline: var(--frost-space-3); }
+[data-layout="phone"] .floor-app { overflow: auto; scroll-padding-top: calc(2 * var(--frost-pos-header-height)); }
+[data-layout="phone"] .floor-grid { overflow: visible; flex: none; }
+[data-layout="phone"] .floor-head { position: sticky; top: 0; z-index: 1; }
+[data-layout="phone"] .pos__body { flex-direction: column; overflow-y: auto; }
+[data-layout="phone"] .pos__body > * { flex: none !important; width: 100% !important; }
+[data-layout="phone"] .orderpanel { order: -1; border-left: 0; }
+[data-layout="phone"] .orderpanel .lines { flex: none; max-height: calc(2 * (var(--frost-line-min-height) + var(--frost-round-height))); }
+[data-layout="phone"] .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-layout="phone"] .actions .btn { padding-inline: var(--frost-space-2); }
+[data-layout="phone"] .pos:has(.flow-drawer) .pos__body { display: none; }
+[data-layout="phone"] .flow-drawer { min-height: 0; flex: 1; }
+[data-layout="phone"] .flow-drawer .scrim { display: none; }
+[data-layout="phone"] .flow-sheet { position: static; height: 100%; border: 0; }
+[data-layout="phone"] .sheet__body { padding: var(--frost-space-3); }
+[data-layout="phone"] .order-context { display: block; margin-top: var(--frost-space-4); border-top: var(--frost-control-stroke); }
+[data-layout="phone"] .order-context .lines { overflow: visible; }
+[data-layout="phone"][data-screen="POS-04"] .pos__body > div:first-child { width: 100% !important; border: 0 !important; }
+/* At compact sizes the live strip is the only copy of each figure. */
+:is([data-layout="phone"], [data-short]) :is(.orderpanel, .pos__body > div:first-child) .totals .t--grand,
+:is([data-layout="phone"], [data-short])[data-screen="POS-04"] .pos__body > div:first-child > div:nth-child(2) > .rowflex:first-child,
+:is([data-layout="phone"], [data-short])[data-screen="POS-04"] .pos__body > div:first-child > div:nth-child(2):not(:has([data-when]:not([hidden]):not(.mono))) {
+  display: none;
+}
+[data-layout="phone"] .close-band { flex: none; padding: var(--frost-space-2) var(--frost-space-3) !important; border-top: var(--frost-control-stroke) !important; }
+[data-layout="phone"] .tender-body { flex: none !important; overflow: visible !important; }
+[data-layout="phone"] .tender-body > .rowflex { display: block; }
+[data-layout="phone"] .tender-body > .rowflex > div:last-child { width: 100% !important; }
+[data-layout="phone"] .tender-body > .rowflex > div:last-child .label { display: none; }
+[data-layout="phone"] .tender-body > .rowflex .btn { margin-top: var(--frost-space-2); }
+[data-layout="phone"] .tender-lower .keypad { justify-content: center !important; }
+
+/* A short window must still have a scrolling body between the fixed bands. */
+[data-short] .pos__body { overflow-y: auto; }
+[data-short] .floor-app { overflow: auto; }
+[data-short] .floor-grid { overflow: visible; flex: none; }
+[data-short] .floor-head { position: sticky; top: 0; z-index: 1; }
+[data-short] .orderpanel { overflow-y: auto; }
+[data-short] .orderpanel .lines { flex: none; }
+[data-short] .flow-sheet { overflow-y: auto; scroll-padding-bottom: calc(2 * var(--frost-action-height)); }
+[data-short] .flow-sheet .sheet__body { flex: none; overflow: visible; }
+[data-short] .flow-sheet .flow-foot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--frost-space-2);
+  padding: var(--frost-space-2);
+  position: sticky;
+  bottom: 0;
+}
+[data-short] .flow-sheet .flow-save { height: var(--frost-action-height); }
+[data-short] .flow-secondary .btn { width: 100%; min-width: 0; }
+[data-short] .flow-sheet .flow-commit { display: contents; }
+[data-short] .flow-sheet .flow-stepper { justify-content: center; margin-bottom: var(--frost-space-3); }
+[data-short] .pos__bar { min-height: var(--frost-action-compact-height); gap: 0 var(--frost-space-2); }
+[data-short] .pos__actor { width: auto; margin-left: auto; }
+[data-short] .running { padding-block: 0; }
+[data-short][data-screen="POS-04"] .pos__body > div { overflow-y: auto; }
+[data-short][data-screen="POS-04"] .pos__body > div > div { flex: none !important; }
+
+/* Office navigation retains the original links and native tab sequence. */
+.bo .bonav a { overflow-wrap: anywhere; }
+.office-heading, .settings-part__head, .office-dialog__foot, .botop, .office-emergency { flex-wrap: wrap; }
+.botop { min-height: var(--frost-office-header-height); height: auto; white-space: normal; }
+.bocontent, .office-dialog, .office-heading, .settings-row { overflow-wrap: anywhere; }
+.bocontent :is(button, a, input, select, textarea) { scroll-margin-top: calc(var(--frost-space-12) + var(--frost-space-2)); }
+.office-dialog__foot .office-button, .office-dialog .office-actions .office-button {
+  height: auto;
+  min-height: var(--frost-office-action-height);
+  white-space: normal;
+  max-width: 100%;
+}
+.office-dialog__body, .office-fieldrow > *, .office-field { min-width: 0; }
+.office-field { max-width: 100%; }
+[data-layout="tablet"] .bo .bonav { width: var(--frost-category-width); }
+[data-layout="tablet"] .bonav a { padding-inline: var(--frost-space-4); }
+:is([data-layout="phone"], [data-layout="tablet"]) .tables-workspace.editing,
+:is([data-layout="phone"], [data-layout="tablet"]):not([data-wide-tablet]) .settings-columns {
+  grid-template-columns: minmax(0, 1fr);
+}
+:is([data-layout="phone"], [data-layout="tablet"]) .table-editor {
+  grid-row: 1;
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+[data-layout="phone"] .login-page { padding: var(--frost-space-4); }
+[data-layout="phone"] .bo { flex-direction: column; }
+[data-layout="phone"] .bo .bonav {
+  display: flex;
+  align-items: center;
+  gap: var(--frost-space-1);
+  flex-wrap: wrap;
+  width: 100%;
+  padding: var(--frost-space-2);
+  max-height: 25dvh;
+  border-right: 0;
+  border-bottom: var(--frost-divider-stroke);
+}
+[data-layout="phone"] .bonav .bonav__brand { width: 100%; height: auto; padding: 0 var(--frost-space-2); border-bottom: none; }
+[data-layout="phone"] .bonav .bonav__sec { padding: var(--frost-space-2); }
+[data-layout="phone"] .bonav a { padding: var(--frost-space-2); }
+[data-layout="phone"] .botop { gap: var(--frost-space-2); padding: var(--frost-space-3); }
+[data-layout="phone"] .bocontent { padding: var(--frost-space-3); }
+[data-layout="phone"] .office-heading { gap: var(--frost-space-2); margin-block: 0 var(--frost-space-4); }
+[data-layout="phone"] .office-fieldrow { grid-template-columns: minmax(0, 1fr); gap: var(--frost-space-1); }
+[data-layout="phone"] .office-fieldrow > label { padding: 0; }
+[data-layout="phone"] .office-dialog { max-width: calc(100% - 2 * var(--frost-space-3)); }
+[data-layout="phone"] :is(.office-dialog__head, .office-dialog__body, .office-dialog__foot, .settings-form__body) {
+  padding: var(--frost-space-4);
+}
+[data-layout="phone"] .settings-row { grid-template-columns: minmax(0, 1fr) auto; gap: var(--frost-space-1) var(--frost-space-3); }
+[data-layout="phone"] .settings-row dt { grid-column: 1; }
+[data-layout="phone"] .settings-row .settings-value { grid-column: 1; }
+[data-layout="phone"] .settings-row .settings-action { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+[data-layout="phone"] .settings-rate { grid-template-columns: minmax(0, 1fr) auto; }
+[data-layout="phone"] .settings-part__head { gap: var(--frost-space-2); }
+[data-layout="phone"] .settings-part__head .office-push { margin-left: 0; }
+
+/* Keep the native three-column header. Stack the named actions in their cell. */
+[data-layout="phone"] .office-table { table-layout: fixed; }
+[data-layout="phone"] .office-table th { top: calc(-1 * var(--frost-space-3)); }
+[data-layout="phone"] .office-table :is(td, th) { padding: var(--frost-space-3) var(--frost-space-2); }
+[data-layout="phone"] :is(#tables-list, #methods-list) td:last-child,
+[data-layout="phone"] :is(#tables-list, #methods-list) .table-status { white-space: normal; }
+[data-layout="phone"] :is(#tables-list, #methods-list) td:last-child button { display: flex; margin-left: auto; }
+[data-layout="phone"] :is(#tables-list, #methods-list) td:last-child button + button { margin: var(--frost-space-2) 0 0 auto; }
+[data-short] .office-dialog[open] { overflow-y: auto; }
+[data-short] .office-dialog .office-dialog__body { overflow: visible; flex: none; }

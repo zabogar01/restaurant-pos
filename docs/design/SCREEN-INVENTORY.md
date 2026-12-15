@@ -38,8 +38,10 @@ and mid-conversation. The cashier will not read a confirmation dialog — every
 destructive path is either ungated by design (FR-H2) or gated by a PIN that
 cannot be dismissed by muscle memory (FR-A6).
 
-**Shared POS chrome.** Keep the actor and Release visible throughout signed-in
-work. A manager sets the POS idle limit in BO-08, from 1 to 30 whole minutes,
+**Shared POS chrome.** Keep the actor visible throughout signed-in work.
+Keep Release beside the actor wherever the screen already offers it. POS-04
+and POS-07 retain their existing omission pending a ruling (DESIGN-024 R2).
+A manager sets the POS idle limit in BO-08, from 1 to 30 whole minutes,
 defaulting to 10. Each session keeps the limit in force at sign-in (FR-A2,
 FR-B1, AC-37). Reserve space beside the actor but show nothing there until
 30 seconds remain. Show “Idle 30s”, then the remaining whole seconds rounded
@@ -366,7 +368,7 @@ client-side and tab-local until close (FR-G9).
 - *empty* — no tenders drafted; full balance outstanding. **Ruling I-13:** the
   tender amount field is **prefilled with the remaining balance** for every
   method, and is editable in place. The tender pad itself is a persistent
-  `[INLINE]` panel in the right column, never a sheet (M-4, retyped
+  `[INLINE]` panel beside the summary or below it on a phone (M-4, retyped
   2026-09-14).
 - *tender prefilled* — a method is chosen and the amount is already correct.
   The ordinary payment is method, Add, Close, with nothing keyed.
@@ -1263,9 +1265,8 @@ These drawings follow C4's recommended real-preset path pending its owner ruling
 ## M-4 — Tender pads `[INLINE]` — POS-04
 
 **Retyped 2026-09-14, applying the owner's ruling of 2026-09-10.** Not a sheet.
-The tender pad is a persistent panel in the right column of POS-04, drawn that
-way since DESIGN-002 pass 1 ("what the drawing exposed", item 2 below). It
-does not enter from an edge and is never dismissed: choosing a method replaces
+On POS-04 the persistent tender panel sits to the right of the summary on
+tablets and laptops and below the summary on phones. Choosing a method replaces
 the pad's content in place, and the only ways off it are Cancel payment or a
 successful close, both of which leave POS-04. It keeps its `M-4` number so the
 references here and in EXTERNAL-HANDOFF.md stay stable; it is no longer an
@@ -1377,8 +1378,8 @@ Found by building it, not by listing it. Each is already applied in the prototyp
 `[SHEET]` as "not obscuring the order context", then the first draft drew it as a
 right-hand panel that covered the order panel completely. Configuring an item,
 choosing a discount, or writing a void reason are all judgements *about the order*,
-and hiding it while making them is wrong. On a laptop the sheet sits to the left of the 460 px order
-panel below the 64 px POS bar. At every size keep the actor, running total
+and hiding it while making them is wrong. On a laptop the sheet sits to
+the left of the 460 px order panel below the 64 px POS bar. At every size keep the actor, running total
 and final 30 seconds of the manager-set idle limit visible during the decision.
 The [responsive sheet rules](../DESIGN.md#responsive) preserve that context
 when the panels stack.
