@@ -55,8 +55,9 @@ DESIGN-024 running (Part A). Narrative: [journal/2026-12-14.md](journal/2026-12-
   A done (`8fc1c8b`: Oat `#f3e9d8`, Eucalyptus `#d9eee7`, Lilac `#eee6f7` for the grouping blue `#e2f4ff`; lead
   recommends Lilac). **The pick is the owner's.** R1 (`3d7b296`): C and B went ahead with today's tokens; C `f20407a`,
   B `f903dc1`. Lead run4 on `f903dc1`: design024.cjs 68/0 failures, design012-023 all green (`wt/evidence/DESIGN-024/run4`).
-  Handoff `918b434` (ends BLOCKED on the pick only); lead verify 180/6295. **Review dispatched** 12-15 (Claude Opus,
-  oneshot, pane `DESIGN-024-review`; scope R3 `ffc88ef`). Pane `design024` kept open for Part A step 4.
+  Handoff `918b434` (BLOCKED on the pick only); lead verify 180/6295. **Review** (Claude Opus): 6 findings, all accepted,
+  report and rulings R4-R9 `496c53c`; **round 2 running** in pane `design024` (cycles 1). The reviewer could not read
+  `wt/evidence/` (outside its permitted paths): kit gap, not filed.
 - **FE-038 as built** (#186): "out of stock" for users (ids, `tag-86`, the PRD term stay "86"); BO-03 one table per
   category; `router.ts` `read()` sends unnamed paths to Menu; `landing` removed; BO-04 help lines (journal 12-14).
 - **Frontend tasks carry design rules:** BO-13 DESIGN-013's N1, N2, async focus; BO-12 DESIGN-014's C1, density. **Open
