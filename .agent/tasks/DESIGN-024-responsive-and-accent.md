@@ -170,4 +170,103 @@ is the same.
 
 ## Handoff
 
-(The designer writes this.)
+**Part A, steps 1–3.** I agree that the accent under review is Grouping. In
+`8fc1c8b`, `F/accent-options.html` compares Oat, Eucalyptus and Lilac on
+the same fired order, grand total, menu table, notice and secondary button.
+Each preview states its hex value and the two measured text contrasts. The
+lead checked the renders at 360, 1280 and 1440 wide and received the requested
+Herdr notice. My recommendation is Lilac (#eee6f7). It keeps the fired band
+distinct from pending green and leaves the two alert hues alone. The preview
+uses the order line's reserved empty slot, so its price sits one slot and a
+gap to the left of the subtotal.
+
+**Part A, step 4.** R1 allowed Parts C and B to proceed with the existing
+palette. The choice is still outstanding. Nothing under `docs/design/tokens/`
+has changed. Once the lead relays the choice, update the front matter, colour
+roles and contrast entries in D, the registry and generated CSS, and the
+Frost-specific grouping rules in `docs/design/visual-directions/visual.css`.
+That stylesheet also has literal fills on the amount, total and table header.
+The office stylesheet already reads the token. Keep the historical comparison
+reference blue and verify the resulting renders before closing the task.
+
+**Part C.** In `f20407a`, S §§2–3 and I's two client introductions replace
+the single device targets with phone, tablet and laptop. I's POS-03, M-2,
+BO-03, BO-04 and C-3 entries carry FE-038's tags, spoken names, statuses,
+picker labels and both option explanations. Technical names and requirements
+retain the term 86. I's shared POS chrome, POS-01, POS-04, office frame,
+BO-01, M-6 and BO-08 record the manager-set limits, with defaults of 10 and
+60 minutes and changes applying only to later sign-ins. The POS reserves
+the idle slot and shows seconds only in the last 30 seconds. Polls do not
+extend either session. Part B aligns M-4 and the sheet notes with the same
+layouts and records the Release exception.
+
+**Part B.** In `f903dc1`, D's Responsive section defines width classes,
+orientation and short-window rules, each shell, touch minima, scroll owners,
+sheets, settlement, sign-in, forms, data tables, dialogs and M-6.
+The phone layout covers widths from 360 to below 768 CSS pixels (360×740).
+The tablet layout covers 768 to below 1280 (768×1024 and 1024×768).
+The laptop layout covers 1280 through 1920 (1280×800 and 1920×1080).
+Width determines the class in either orientation. Below 640 pixels high,
+the short-window rules also apply.
+
+`F/responsive.html` has all 40 links. The screen and size parameters select
+a real viewport. The live link uses `?size=window`. The eight existing
+fixtures opt into `F/responsive.js` and `F/responsive.css` for this review.
+Without the review parameter or frame they retain their historical layouts.
+The POS examples are POS-01's PIN pad, POS-02's floor, POS-03 with the
+item sheet open and POS-04 during partial settlement. The office examples
+are BO-01, the shell with its rail, BO-05 with an active table label edit
+and BO-08 before DESIGN-025. There is no
+new route, token, product control or application code.
+
+On the phone the order actions precede the menu. During a sheet the total
+stays pinned, order lines are read-only below the choices and Cancel and
+Add stay visible. Settlement retains its inline tender panel and shows the
+total and balance once, above the scrolling content. The office navigation
+keeps the current page and the existing departure guard. These are drawings
+of the named states. The countdown shows a sample second. The prototypes
+do not implement a live session timer or prove every application state.
+
+**Exceptions and open decisions.** The global Release entry at S:120 conflicts with
+the existing POS-04 and POS-07 drawings. R2 resolves this design task by
+leaving Release absent there. On POS-04, releasing the actor alone could
+leave the order locked for up to five minutes while the checkout lease
+expires, contrary to FR-G14. For the owner and the Phase 2/4 plan, I
+recommend retaining that omission until the actor and lease outcome is
+defined. Cancel payment retains its existing meaning. No other screen needs
+a new navigation step or an exception to the responsive patterns identified
+here. In particular, POS-05/06 use the list, summary and sheet rules, and
+wide reports and audit tables use the contained table scroller. DESIGN-025
+and DESIGN-026 still own their new content.
+
+**Evidence.** I ran `npm run verify` with local PostgreSQL access. Typechecking
+and all 6,295 tests in 180 files passed. The lead ran the browser checks.
+The first two runs exposed three measurement errors. The corrected check
+allows the specified total bleed only inside its parent, measures closed
+and expanded review controls separately, and hit-tests each text fragment
+of a wrapped link. I removed the repeated phone figures. I read the lead's
+run 4 report for `f903dc1` in `../evidence/DESIGN-024/run4/design024.json`.
+All 68 measurements passed, including the 740×360 rotation. It checks
+page overflow, scroll reachability, target bounds, fixed elements and the
+sheet's committed total. The 58 captures also include M-6 and the menu
+after Cancel.
+
+I reviewed the lead's rerun on the same commit in
+`../evidence/DESIGN-024/run4/earlier/`. All eleven earlier scripts and
+`design024.cjs` exited 0 with no errors or failures. The counts below
+give the number of checks each earlier script completed.
+
+| Script | Checks | Script | Checks |
+| --- | ---: | --- | ---: |
+| design012 | 421 | design019 | 998 |
+| design013 | 371 | design020 | 754 |
+| design014 | 287 | design021 | 543 |
+| design016 | 399 | design022 | 691 |
+| design017 | 350 | design023 | 1,946 |
+| design018 | 733 | | |
+
+These are Chromium checks on the host.
+Physical devices, production end-to-end tests and the future layout of
+every undrawn state were outside this pass.
+
+BLOCKED: Which grouping colour has the owner chosen for Part A step 4?
