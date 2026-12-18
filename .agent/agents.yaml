@@ -175,7 +175,7 @@ roles:
     owns: [.agent/reviews/**]
     pick:                         # by the builder's family x review strength (cross-family rule)
       openai:    { light: { cli: claude, model: claude-sonnet-5-5 }, strong: { cli: claude, model: claude-opus-5-5 } }
-      anthropic: { light: { cli: codex,  model: gpt-6-luna },        strong: { cli: codex,  model: gpt-6-astra, effort: high } }
+      anthropic: { light: { cli: codex,  model: gpt-6-luna },        strong: { cli: codex,  model: gpt-6.3-astra, effort: high } }
   docs-writer:                    # only when a docs task is large enough to justify one
     default: { cli: claude, model: claude-sonnet-5-5 }
     mode: oneshot
