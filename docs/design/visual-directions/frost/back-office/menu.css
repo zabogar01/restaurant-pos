@@ -61,3 +61,12 @@
 #menu-signin .office-actions { margin-top: var(--frost-space-6); }
 .menu-table caption { text-align: left; font-size: var(--frost-text-12); color: var(--frost-muted); padding-bottom: var(--frost-space-3); }
 .menu-table [aria-disabled='true'] { color: var(--frost-unavailable-text); background: var(--frost-unavailable); cursor: default; }
+
+#category-table th:last-child { text-align: right; }
+#category-table .office-actions { justify-content: flex-end; }
+#category-table td { vertical-align: middle; }
+:is([data-layout=phone],[data-layout=tablet]) .menu-editor .office-dialog__body { grid-template-columns: minmax(0,1fr); }
+[data-layout=phone] .menu-reorder li { flex-wrap: wrap; }
+[data-layout=phone] .menu-reorder .menu-order-name { flex-basis: 100%; }
+[data-layout=phone] :is(#category-table,.menu-reorder) .office-button { height: var(--frost-action-compact-height); }
+[data-layout=phone] .menu-views { flex-wrap: wrap; }

@@ -81,6 +81,7 @@
     $('#item-table').hidden=hidden||!matches.length;
     $('#no-match').hidden=hidden||!!matches.length||!items.length;
     $('#no-items').hidden=hidden||!!items.length;
+    $('#no-items p').textContent=categories.some(c=>c.active)?'Use New item to add your first item.':'Create or restore a category in Categories first.';
     $('#item-count').textContent=(read==='ready'?matches.length+' of '+items.length+' items · ':'')+'Prices include tax · Whole rupiah · IDR';
     $('#item-rows').innerHTML=matches.map(itemRows).join('');
     if(pending){
@@ -94,6 +95,7 @@
     $('#menu-empty').hidden=read!=='ready'||!!categories.length;
     $('#first-category').hidden=categoryView;
     $('#items-view').setAttribute('aria-pressed',String(!categoryView));
+    $('#items-view').disabled=!!form&&!!pending&&categoryView;
     $('#categories-view').setAttribute('aria-pressed',String(categoryView));
     $('#category-tools').hidden=!categoryView;
     $('#category-table').hidden=!categoryView;
@@ -117,9 +119,23 @@
   function renderCategories(){
     $('#reorder-categories').disabled=categories.filter(x=>x.active).length<2||!!pending||read!=='ready';
     $('#new-category').disabled=read==='loading'||!!pending;
-    $('#menu-rows').innerHTML=cats().map(c=>'<tr data-category="'+esc(c.id)+'"><td>'+esc(c.name)+'</td><td>'+button('Rename','data-rename="'+esc(c.id)+'"','Rename category '+c.name)+'</td></tr>').join('');
+    $('#menu-rows').innerHTML=cats().map(c=>{
+      const count=items.filter(r=>r.category===c.id).length;
+      const active=scope({kind:'items',id:c.id}).length;
+      const status=c.active?'Archive':'Restore', id=esc(c.id);
+      const controls=button('Rename','data-rename="'+id+'"','Rename category '+c.name)+
+        button(status,'data-category-state="'+id+'"',status+' category '+c.name)+
+        (c.active?button('Reorder items','data-reorder="'+id+'" '+(active<2||read!=='ready'?'disabled':''),'Reorder items in '+c.name):'');
+      return '<tr data-category="'+id+'"><td>'+esc(c.name)+
+        (holder===c.id?'<span class="menu-category-note">Name in use</span>':'')+
+        '<span class="menu-category-note">'+(c.active?'Active':'Archived · Hidden from the POS')+
+        (read==='ready'?' · '+count+(count===1?' item':' items')+(count>active?' ('+active+' active)':''):'')+
+        '</span></td><td><div class="office-actions">'+controls+'</div></td></tr>';
+    }).join('');
+    if(pending)$$('#menu-rows button').forEach(b=>b.disabled=true);
   }
   function renderForm(){
+    $('#categories-view').textContent=form&&!categoryView?'Categories · Draft':'Categories';
     $('#menu-editor').hidden=!form||!categoryView;if(!form)return;
     const reorder=form.kind==='categories'||form.kind==='items';
     $('#editor-title').textContent=form.title;
@@ -158,7 +174,7 @@
     emergency($('#departure-emergency'),logout?'Decide whether to keep this draft or discard it before opening print incidents.':'Decide whether to stay or discard before opening print incidents.',false);
     Office.open($('#departure'),$('#stay'));
   }
-  function stay(){Office.close($('#departure'),null);leaveAction=null;if(held&&!gate){const answer=held;held=null;finish(answer);}else if(gate==='idle')focus('#reauth-password');else form?.order?focus('#draft-order button:not(:disabled)'):focus('#menu-name');}
+  function stay(){if(!categoryView&&form)switchView(true);Office.close($('#departure'),null);leaveAction=null;if(held&&!gate){const answer=held;held=null;finish(answer);}else if(gate==='idle')focus('#reauth-password');else form?.order?focus('#draft-order button:not(:disabled)'):focus('#menu-name');}
   function discard(){const action=leaveAction;leaveAction=null;if(pending)pending.departed=true;Office.close($('#departure'),null);closeForm();if(pending)page('Waiting for an earlier save to finish. Nothing will be sent again.','status',false);if(held&&!gate){const answer=held;held=null;finish(answer);}action?.();}
   function validation(){const s=$('#menu-name').value.trim();$('#menu-name').value=s;return !s?'Enter a name':s.length>32?'Use 32 characters or fewer.':/\p{Cc}/u.test(s)?'Remove control characters from the name.':'';}
   function fieldError(text){form.error=text;$('#name-error').textContent=text;$('#name-error').hidden=!text;$('#menu-name').setAttribute('aria-invalid',String(!!text));$('#menu-name').setAttribute('aria-describedby',text?'name-error menu-name-help':'menu-name-help');renderForm();focus('#menu-name');}
@@ -281,12 +297,12 @@
     $('#reauth-password').value='';$('#signin-password').value='';$('#menu-reauth').close();$('#menu-signin').hidden=true;$('#menu-signin').removeAttribute('role');$('#menu-main').setAttribute('role','main');$('#menu-frame').hidden=false;$('#menu-frame').inert=false;gate=null;
     if(!same){
       resetFilters();expanded.clear();
-      if(pending)pending.departed=true;const old=pending,answer=held;pending=null;held=null;form=null;leaveAction=null;savedDecision=false;$('#departure').close();$('#menu-name').value='';actor='Ratna Ayu';$('.office-actor').textContent=actor+' · Manager';if(old&&answer==='saved')apply(old);render();clearResult();focus('#new-category');return;
+      if(pending)pending.departed=true;const old=pending,answer=held;pending=null;held=null;form=null;leaveAction=null;savedDecision=false;$('#departure').close();$('#menu-name').value='';actor='Ratna Ayu';$('.office-actor').textContent=actor+' · Manager';if(old&&answer==='saved')apply(old);render();clearResult();focus(categoryView?'#new-category':'#items-view');return;
     }
     if(savedDecision){savedDecision=false;Office.open($('#departure'),$('#stay'));return;}
     if($('#departure').open){focus('#stay');return;}
     if(held){const answer=held;held=null;finish(answer);return;}
-    if(!categoryView)focus('#search-items');else if(form)form.order?focus('#draft-order button:not(:disabled)'):focus('#menu-name');else focus('#new-category');
+    if(!categoryView)focus($('#filters').hidden?'#items-view':'#search-items');else if(form)form.order?focus('#draft-order button:not(:disabled)'):focus('#menu-name');else focus('#new-category');
   }
   document.addEventListener('click',e=>{
     const b=e.target.closest('button,a');if(!b)return;
@@ -365,7 +381,7 @@
   $('#stay').onclick=stay;$('#discard').onclick=discard;
   $('#departure').addEventListener('cancel',e=>{e.preventDefault();stay();});
   $('#menu-reauth').addEventListener('cancel',e=>e.preventDefault());
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gate&&!$('#departure').open&&form){e.preventDefault();leave(()=>closeForm());}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gate&&!$('#departure').open&&form&&categoryView){e.preventDefault();leave(()=>closeForm());}});
   $('#fixture-idle').onclick=()=>session('idle');$('#fixture-ended').onclick=()=>session('ended');
   $('#fixture-partial').onclick=()=>{read='partial';render();};
   // A write by another tab that this list has not read: the server's version moves, the list's does not.
@@ -420,6 +436,7 @@
   }
   if(params.has('returnItem')&&!params.get('item'))$('#filter-category').add(new Option('',params.get('category'),true,true));
   render();
+  if(state==='expanded')focus('[data-expand=burger]');
   if(state==='availability'||state==='row-menu')$(state==='availability'?'[data-stock=burger]':'[data-actions=burger]').click();
   if(state==='items-ended'||state==='items-reauth')session(state==='items-ended'?'ended':'idle');
   // An unchanged answer names the version still in force; it never claims a save. A clean return from a

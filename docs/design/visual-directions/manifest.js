@@ -432,6 +432,10 @@ window.MOCKUPS = [
         "Kitchen emergency"
       ],
       [
+        "categories",
+        "Categories in POS order"
+      ],
+      [
         "category",
         "Create category"
       ],
