@@ -9,7 +9,7 @@
   const categories=[{id:'mains',name:'Mains',active:true,order:0},{id:'sides',name:'Sides',active:true,order:1},{id:'drinks',name:'Drinks',active:true,order:2},{id:'seasonal',name:'Seasonal',active:false,order:3}];
   const records=[['burger','Burger','mains','100000',3,3,true,true],['wings','Chicken Wings','mains','90000',0,1,true,true],['steak','Steak','mains','240000',3,2,true,true],['fish','Fish & Chips','mains','140000',0,0,true,true],['salad','Caesar Salad','mains','75000',2,2,true,true],['stew','Winter Stew','mains','110000',0,0,false,true],['fries','Fries','sides','40000',2,0,true,true],['soda','Soda','drinks','30000',0,0,true,false],['pie','Apple Pie','seasonal','65000',0,0,true,true],['iced','Spiced Iced Tea','seasonal','35000',0,0,true,false]].map(([id,name,category,price,variants,modifiers,active,available],order)=>({id,name,category,price,variants,modifiers,active,available,order}));
   const category=id=>categories.find(c=>c.id===id);
-  // Only the fields drawn by BO-03 cross the URL. Option rows below are illustrative, not saved configuration.
+  // BO-03 passes illustrative row snapshots only, including any options just edited.
   function readSnapshot(key){try{return JSON.parse(params.get(key));}catch{return null;}}
   const suppliedCategory=readSnapshot('fixtureCategory');
   if(suppliedCategory?.id===params.get('category')){const c=category(suppliedCategory.id);if(c)Object.assign(c,suppliedCategory);else categories.push(suppliedCategory);}
@@ -23,10 +23,18 @@
   if(state==='archived-eightysix'&&row)row={...row,available:false};
   let missing=(!isNew&&!row)||(isNew&&!category(params.get('category')||'mains'))||state==='not-found';
   const optionRows=(kind,n)=>Array.from({length:n},(_,i)=>({id:kind+'-'+(i+1),name:(kind==='variant'?['Regular','Large','Small']:['Extra cheese','Bacon','No onion'])[i]||kind+' '+(i+1),delta:(kind==='variant'?['0','20000','-10000']:['15000','20000','0'])[i]||'0'}));
-  let server=isNew?null:row?{...copy(row),variants:optionRows('variant',row.variants),modifiers:optionRows('modifier',row.modifiers)}:null;
+  let server=isNew?null:row?{...copy(row),variants:row.variantRows||optionRows('variant',row.variants),modifiers:row.modifierRows||optionRows('modifier',row.modifiers)}:null;
   const blank=()=>({id:null,name:'',category:params.get('category')||'mains',price:'',variants:[],modifiers:[]});
   let original=copy(server||blank()), draft=copy(original), current=copy(server), version=12, base=12, factsVersion=12;
   let pending=null, held=null, gate=null, decisionHeld=false, leaveAction=null, otherStep=0, unknown=false, stale=false, readFailed=false, refusedCategory=false, closed=false, seq=0, lastField='item-name', savedAnswer=null;
+  const duplicating=isNew&&row&&params.has('copyName');
+  if(duplicating){
+    const fresh=rows=>rows.map(({name,delta})=>({name,delta,id:'new-'+(++seq),new:true}));
+    draft={...blank(),name:params.get('copyName'),price:row.price,
+      category:category(row.category)?.active?row.category:'',
+      variants:fresh(row.variantRows||optionRows('variant',row.variants)),
+      modifiers:fresh(row.modifierRows||optionRows('modifier',row.modifiers))};
+  }
   const errors=new Map();
   const fx={commands:[],reads:0,get draft(){return draft;},get original(){return original;},get current(){return current;},get base(){return base;},get version(){return version;},get pending(){return !!pending;},get stale(){return stale;},get unknown(){return unknown;},get newItem(){return isNew&&!savedAnswer;},money:parseMoney,otherTab(){version++;},other(change){change(server);version++;},get changes(){return changes(original,draft);}};
   window.ItemFixture=fx;
@@ -101,6 +109,7 @@
     $('#item-status').textContent=isNew&&!savedAnswer?'Not saved yet':(!original.active?'Archived item · ':'')+(original.available?'Available':'Out of stock')+(hostArchived?' · Hidden from the POS · category archived':'');
     $('#item-context').textContent=hostArchived&&original.active?'Its category is archived, so it stays hidden from the POS. Category actions are on Menu. Existing orders keep their saved names and prices.':!isNew&&!original.active?'Archived item. Saving does not restore it. Availability and archive actions are on Menu. Existing orders keep their saved names and prices.':!isNew&&!original.available?'Out of stock. Saving does not make it available. Availability and archive actions are on Menu. Existing orders keep their saved names and prices.':'Save the item, its variants and its modifiers together. Existing orders keep their saved names and prices.';
     $('#item-form').hidden=closed||missing;$('#closed-actions').hidden=!closed&&!missing;
+    if(duplicating&&!savedAnswer)$('#item-context').textContent='Copy of '+row.name+'. Saving creates an active, available item.'+(category(row.category)?.active?'':' Choose an active category first.');
     $('#item-name').value=draft.name;$('#item-price').value=shown(draft.price,'base');
     $('#item-category').innerHTML='<option value="">Choose a category</option>'+categories.filter(c=>c.active||c.id===draft.category||c.id===original.category).map(c=>'<option value="'+esc(c.id)+'" '+(c.id===draft.category?'selected ':'')+(!c.active&&c.id!==original.category?'disabled':'')+'>'+esc(c.name)+(c.active?'':' · Archived')+'</option>').join('');
     options('variant');options('modifier');
@@ -168,11 +177,14 @@
     if(valid)focus('#save-item');
   }
   function reread(succeeds=true){fx.reads++;readFailed=!succeeds;if(succeeds){current=copy(server);factsVersion=version;}}
-  function summary(r){return {id:r.id,name:r.name,category:r.category,price:r.price,variants:r.variants.filter(x=>!x.removed).length,modifiers:r.modifiers.filter(x=>!x.removed).length,active:r.active??true,available:r.available??true,order:r.order??records.length};}
-  function returnHref(answer=false){const q=new URLSearchParams({item:answer?savedAnswer.id:params.get('returnItem')||(!isNew?id:''),returnItem:params.get('returnItem')||'',category:answer?savedAnswer.category:original.category});if(answer){q.set('returnedItem',JSON.stringify(summary(savedAnswer)));if(answer==='unchanged'){q.set('saved','unchanged');q.set('version',String(version));}else q.set('saved','1');q.set('returnedCategory',JSON.stringify(category(savedAnswer.category)));}else if(row)q.set('returnedItem',JSON.stringify(row));return 'menu.html?'+q;}
+  function summary(r){return {id:r.id,name:r.name,category:r.category,price:r.price,variantRows:r.variants,modifierRows:r.modifiers,variants:r.variants.filter(x=>!x.removed).length,modifiers:r.modifiers.filter(x=>!x.removed).length,active:r.active??true,available:r.available??true,order:r.order??records.length};}
+  function returnHref(answer=false){const q=new URLSearchParams({item:answer?savedAnswer.id:params.get('returnItem')||(!isNew?id:''),returnItem:params.get('returnItem')||'',category:answer?savedAnswer.category:original.category});if(answer){q.set('returnedItem',JSON.stringify(summary(savedAnswer)));if(answer==='unchanged'){q.set('saved','unchanged');q.set('version',String(version));}else q.set('saved','1');q.set('returnedCategory',JSON.stringify(category(savedAnswer.category)));}else if(row&&(!isNew||duplicating))q.set('returnedItem',JSON.stringify(row));
+    if(params.has('size'))q.set('size','window');
+    if(!answer&&suppliedCategory)q.set('returnedCategory',JSON.stringify(suppliedCategory));
+    return 'menu.html?'+q;}
   function submit(){
     if(closed||missing||pending||stale||refusedCategory)return;if(!validate())return;
-    const value=normalized(draft),command={kind:isNew&&!savedAnswer?'create':'edit',item:id,expected:isNew&&!savedAnswer?null:base,changes:changes(original,draft),value};
+    const value=normalized(draft),command={kind:isNew&&!savedAnswer?'create':'edit',item:duplicating?null:id,expected:isNew&&!savedAnswer?null:base,changes:changes(original,draft),value};
     pending=command;unknown=false;showNotice('Saving…','Wait for the result. Your draft is kept.');fx.commands.push(copy(command));render();focus('#form-notice');const answer=$('#fixture-response').value;if(answer!=='pending')queueMicrotask(()=>finish(answer));
   }
   function apply(c){const next=copy(c.value);next.id=next.id||'created-item';for(const k of ['variants','modifiers'])next[k]=next[k].filter(r=>!r.removed).map(r=>{const clean={id:r.new?'saved-'+r.id:r.id,name:r.name,delta:r.delta};return clean;});next.active=next.active??true;next.available=next.available??true;const changed=JSON.stringify(normalized(server||blank()))!==JSON.stringify(normalized(next));if(changed)version++;server=next;return changed;}

@@ -377,7 +377,39 @@ window.MOCKUPS = [
     "states": [
       [
         "default",
-        "Grouped menu"
+        "Items by name"
+      ],
+      [
+        "expanded",
+        "Read-only variants"
+      ],
+      [
+        "availability",
+        "Availability choice"
+      ],
+      [
+        "row-menu",
+        "Item actions"
+      ],
+      [
+        "no-match",
+        "No matching items"
+      ],
+      [
+        "archived",
+        "Archived items"
+      ],
+      [
+        "items-reauth",
+        "M-6 over Items"
+      ],
+      [
+        "items-ended",
+        "BO-01 with item search held"
+      ],
+      [
+        "items-partial",
+        "Items may be out of date"
       ],
       [
         "empty",

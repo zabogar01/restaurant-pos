@@ -26,47 +26,101 @@
   const record=(kind,id)=>kind==='category'?cat(id):item(id);
   const money=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
   const focus=s=>$(s)?.focus({preventScroll:false});
-  const editSelector=(kind,id)=>kind==='category'?'[data-rename="'+id+'"]':'[data-edit="'+id+'"]';
+  const editSelector=(kind,id)=>kind==='category'?'[data-rename="'+id+'"]':'[data-actions="'+id+'"]';
   function notice(where,text,kind='status',takeFocus=false){const el=$(where);el.hidden=!text;el.textContent=text;el.dataset.kind=kind;el.setAttribute('role',kind==='failure'?'alert':'status');if(text&&takeFocus)el.focus();}
   function page(text,kind='status',takeFocus=true){notice('#page-status',text,kind,takeFocus);}
   function clearResult(){unknownSubject=null;page('', 'status',false);$('#phase-note').hidden=true;holder=null;}
-  function editorHref(r,c){
+  function editorHref(r,c,duplicate=false){
     const query=new URLSearchParams({item:r?.id||'',category:c.id,return:'frost-menu',returnItem:r?.id||''});
-    if(!r)query.set('state','new');
+    if(!r||duplicate)query.set('state','new');
+    if(duplicate)query.set('copyName',copyName(r.name));
+    if(params.has('size'))query.set('size','window');
     // URL-only review plumbing. S4c replaces this snapshot with the real catalog read.
     if(r)query.set('fixtureItem',JSON.stringify(r));
     query.set('fixtureCategory',JSON.stringify({id:c.id,name:c.name,active:c.active,order:c.order}));
     return 'item-editor.html?'+query;
   }
   const button=(text,attr,name)=>'<button class="office-button small" '+attr+' aria-label="'+esc(name)+'">'+text+'</button>';
+  let categoryView=false;
+  const expanded=new Set();
+  function copyName(name){
+    const used=new Set(items.filter(r=>r.active).map(r=>r.name.toLowerCase()));
+    for(let n=1;;n++){
+      const suffix=n===1?' (copy)':' (copy '+n+')';
+      const candidate=[...name.trim()].slice(0,64-suffix.length).join('').trimEnd()+suffix;
+      if(!used.has(candidate.toLowerCase()))return candidate;
+    }
+  }
+  function itemRows(r){
+    const c=cat(r.category), id=esc(r.id), name=esc(r.name);
+    const stock=r.available?'Available':'Out of stock';
+    const category=esc(c.name)+(c.active?'':'<span class="menu-item-note">Hidden from the POS · category archived</span>');
+    const details=r.variantRows||['Regular','Large','Small'].slice(0,r.variants).map((name,i)=>({name,delta:['0','20000','-10000'][i]}));
+    const variants=details.length?button(details.length+(details.length===1?' variant':' variants'),'data-expand="'+id+'" aria-expanded="'+expanded.has(r.id)+'" aria-controls="variants-'+id+'"','Variants for '+r.name):'';
+    const pill=r.active?button(stock,'data-stock="'+id+'" aria-expanded="false" aria-controls="stock-'+id+'"',stock+' · Change availability for '+r.name):'<span class="menu-availability">'+stock+'</span>';
+    const actions=button('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>','data-actions="'+id+'" aria-expanded="false" aria-controls="actions-'+id+'"','Actions for '+r.name);
+    const choice=(available)=>button(available?'Available':'Out of stock','data-availability="'+id+'" '+(available===r.available?'disabled aria-current="true"':''),available?'Make available '+r.name:'Mark '+r.name+' out of stock');
+    const link=(copy,label)=>'<a class="office-button" data-'+(copy?'duplicate':'edit')+'="'+id+'" href="'+esc(editorHref(r,c,copy))+'" aria-label="'+label+' '+name+'">'+label+'</a>';
+    const action=r.active?'Archive':'Restore';
+    const subrow=(key,content,hide=true)=>'<tr id="'+key+'-'+id+'" class="item-detail" '+(hide?'hidden':'')+'><td colspan="5"><div class="office-actions">'+content+'</div></td></tr>';
+    return '<tr data-item="'+id+'" data-active="'+r.active+'" data-selected="'+(params.get('item')===r.id)+'">'+
+      '<td>'+name+(r.active?'':'<span class="menu-item-note">Archived item</span>')+(holder===r.id?'<span class="menu-item-note">Name in use</span>':'')+
+      '<span class="compact-only">'+category+'</span><span class="compact-only compact-price">'+money(r.price)+'</span>'+variants+'</td>'+
+      '<td class="wide-only">'+category+'</td><td class="num wide-only">'+money(r.price)+'</td><td>'+pill+'</td><td>'+actions+'</td></tr>'+
+      (r.active?subrow('stock','<span>Availability for '+name+'</span>'+choice(true)+choice(false)):'')+
+      subrow('actions','<span>'+name+'</span>'+link(false,'Edit')+link(true,'Duplicate')+button(action,'data-item-state="'+id+'"',action+' item '+r.name))+
+      (variants?subrow('variants','<dl aria-label="Variant price changes for '+name+'">'+details.map(v=>'<div><dt>'+esc(v.name)+'</dt><dd>'+esc(money(v.delta))+'</dd></div>').join('')+'</dl>',!expanded.has(r.id)):'');
+  }
+  function renderItems(){
+    const search=$('#search-items').value.trim().toLowerCase(), category=$('#filter-category').value;
+    const status=$('#filter-status').value, stock=$('#filter-stock').value;
+    const matches=items.filter(r=>r.name.toLowerCase().includes(search)&&(!category||category===r.category)&&
+      (status==='All'||r.active===(status==='Active'))&&(stock==='All'||r.available===(stock==='Available')))
+      .sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true,sensitivity:'base'})||a.id.localeCompare(b.id));
+    const hidden=categoryView||$('#menu-list').hidden;
+    $('#item-table').hidden=hidden||!matches.length;
+    $('#no-match').hidden=hidden||!!matches.length||!items.length;
+    $('#no-items').hidden=hidden||!!items.length;
+    $('#item-count').textContent=(read==='ready'?matches.length+' of '+items.length+' items · ':'')+'Prices include tax · Whole rupiah · IDR';
+    $('#item-rows').innerHTML=matches.map(itemRows).join('');
+    if(pending){
+      $$('#item-rows button').forEach(b=>b.disabled=true);
+      $$('#item-rows a').forEach(a=>{a.setAttribute('aria-disabled','true');a.tabIndex=-1;});
+    }
+  }
   function render(){
     $('#menu-count').textContent=read==='ready'?categories.length+' categories · '+items.length+' items':'';
     $('#menu-list').hidden=read==='loading'||read==='failed'||!categories.length;
     $('#menu-empty').hidden=read!=='ready'||!!categories.length;
-    $('#reorder-categories').disabled=categories.filter(x=>x.active).length<2||!!pending||read!=='ready';
-    $('#new-category').disabled=read==='loading'||!!pending;
-    const rows=[];
-    for(const c of cats()){
-      const group=items.filter(r=>r.category===c.id).sort((a,b)=>Number(b.active)-Number(a.active)||byOrder(a,b));
-      rows.push('<tr class="category-row" data-category="'+c.id+'"><td colspan="4"><div class="menu-category"><h2>'+esc(c.name)+(c.active?'':' · Archived category')+'</h2><div class="office-actions">'+button('Rename','data-rename="'+c.id+'"','Rename category '+c.name)+button(c.active?'Archive':'Restore','data-category-state="'+c.id+'"',(c.active?'Archive':'Restore')+' category '+c.name)+(c.active?button('Reorder items','data-reorder="'+c.id+'"','Reorder items in '+c.name)+'<a class="office-button small" data-new-item="'+c.id+'" href="'+esc(editorHref(null,c))+'" aria-label="New item in '+esc(c.name)+'">New item</a>':'')+'</div></div><span class="menu-category-note">'+(c.active?'Archiving this category hides its items from the POS without changing them.':'Hidden from the POS. Item status and availability are kept. Restore this category to show its active, available items again.')+(holder===c.id?' Name in use.':'')+'</span></td></tr>');
-      if(!group.length)rows.push('<tr><td colspan="4">No items in this category yet.'+(c.active?' Use New item to add the first one.':' Restore the category before adding an item.')+'</td></tr>');
-      for(const r of group){
-        rows.push('<tr data-item="'+r.id+'" data-active="'+r.active+'" data-selected="'+(params.get('item')===r.id)+'"><td>'+esc(r.name)+(r.active?'':' <span class="menu-item-note">Archived item</span>')+'<span class="menu-item-note">'+r.variants+' variants · '+r.modifiers+' modifiers'+(holder===r.id?' · Name in use':'')+'</span></td><td class="num">'+money(r.price)+'</td><td><span class="menu-availability">'+(r.available?'Available':'Out of stock')+'</span>'+button(r.available?'Out of stock':'Make available','data-availability="'+r.id+'"',(r.available?'Mark '+r.name+' out of stock':'Make available '+r.name))+(!r.active||!c.active?'<span class="menu-item-note">Hidden from the POS'+(!c.active?' · category archived':' · item archived')+'</span>':'')+'</td><td><div class="office-actions"><a class="office-button small" data-edit="'+r.id+'" href="'+esc(editorHref(r,c))+'" aria-label="Edit '+esc(r.name)+'">Edit</a>'+button(r.active?'Archive':'Restore','data-item-state="'+r.id+'"',(r.active?'Archive':'Restore')+' item '+r.name)+'</div></td></tr>');
-      }
-    }
-    $('#menu-rows').innerHTML=rows.join('');
-    $$('#menu-rows button').forEach(b=>b.disabled=!!pending);
-    // A scope of fewer than two active items has no order to change, as with Reorder categories.
-    // A reorder also needs a complete read (F3).
-    $$('[data-reorder]').forEach(b=>{if(scope({kind:'items',id:b.dataset.reorder}).length<2||read!=='ready')b.disabled=true;});
-    $$('#menu-rows a').forEach(a=>{if(pending){a.setAttribute('aria-disabled','true');a.tabIndex=-1;}});
+    $('#first-category').hidden=categoryView;
+    $('#items-view').setAttribute('aria-pressed',String(!categoryView));
+    $('#categories-view').setAttribute('aria-pressed',String(categoryView));
+    $('#category-tools').hidden=!categoryView;
+    $('#category-table').hidden=!categoryView;
+    $('#filters').hidden=$('#status-help').hidden=categoryView||$('#menu-list').hidden||!items.length;
+    const filter=$('#filter-category'), selected=filter.value;
+    filter.replaceChildren(new Option('All',''),...cats().map(c=>new Option(c.name+(c.active?'':' · Archived'),c.id)));
+    filter.value=cat(selected)?selected:'';
+    const host=cat(selected)?.active?cat(selected):cats().find(c=>c.active);
+    const add=$('#new-item');
+    add.hidden=categoryView||!host||$('#menu-list').hidden;
+    if(host){add.dataset.newItem=host.id;add.href=editorHref(null,host);}
+    if(pending)add.removeAttribute('href');
+    add.setAttribute('aria-disabled',String(!!pending));
+    renderItems();
+    renderCategories();
     const load=$('#read-state');load.innerHTML='';
     if(read==='loading')load.innerHTML='<p role="status">Loading menu…</p>';
     if(read==='failed'||read==='partial')load.innerHTML='<div class="office-notice" role="alert"><strong>'+(read==='partial'?'The menu list may be out of date':'Menu could not be loaded')+'</strong><p>'+(read==='partial'?'The menu could not be read again. The rows below are the ones this page knows, including your latest change. Try again to read the full list.':'Try again to read the menu.')+'</p><button class="office-button" id="retry-read">Try again</button></div>';
     renderForm();
   }
+  function renderCategories(){
+    $('#reorder-categories').disabled=categories.filter(x=>x.active).length<2||!!pending||read!=='ready';
+    $('#new-category').disabled=read==='loading'||!!pending;
+    $('#menu-rows').innerHTML=cats().map(c=>'<tr data-category="'+esc(c.id)+'"><td>'+esc(c.name)+'</td><td>'+button('Rename','data-rename="'+esc(c.id)+'"','Rename category '+c.name)+'</td></tr>').join('');
+  }
   function renderForm(){
-    $('#menu-editor').hidden=!form;if(!form)return;
+    $('#menu-editor').hidden=!form||!categoryView;if(!form)return;
     const reorder=form.kind==='categories'||form.kind==='items';
     $('#editor-title').textContent=form.title;
     $('#editor-context').textContent=reorder?'Move each row up or down, then save the full order. Archived records keep their stored order.':form.kind==='create'?'Choose the category name staff will see at the POS.':cat(form.id).active?'Rename this category. Existing orders keep their saved names.':'Archived category. Saving its name does not restore it.';
@@ -81,6 +135,7 @@
     }
   }
   function openForm(kind,id,opener){
+    if(!categoryView)switchView(true);
     clearResult();const r=cat(id),reorder=kind==='categories'||kind==='items';
     form={kind,id,base:listVersion,title:kind==='create'?'New category':kind==='rename'?'Rename '+r.name:kind==='categories'?'Reorder categories':'Reorder items in '+r.name,opener:opener||'#new-category',initial:kind==='create'?'':r?.name,error:'',stale:false,unknown:false};
     if(reorder){form.order=scope(form).map(x=>x.id);form.original=[...form.order];}
@@ -173,7 +228,9 @@
       if(conflict){holder=conflict.id;answer='duplicate';}
     }
     if(answer==='saved'){
-      const changed=apply(c);if(read==='failed')read='partial';if(c.kind!=='state'){form=null;notice('#form-notice','');}render();page(resultText(c,changed),'status',false);focus(c.opener);return;
+      const changed=apply(c);if(read==='failed')read='partial';if(c.kind!=='state'){form=null;notice('#form-notice','');}
+      render();page(resultText(c,changed),'status',false);
+      if($(c.opener)?.getClientRects().length)focus(c.opener);else focus('#page-status');return;
     }
     if(answer==='idle'||answer==='ended'){
       render();if(c.kind==='state')page(c.name+' was not changed. Use its row action to try again.','status',false);
@@ -184,6 +241,7 @@
       render();$('#phase-note').hidden=false;page(c.name+' was not marked out of stock. Quick-sale order ORD-1048 (opened 20:14) is being paid and includes this item. Try again when payment is no longer in progress.','failure');return;
     }
     if(answer==='duplicate'){
+      if(c.subject==='item')resetFilters('All');
       reread();const all=c.kind==='state'&&c.subject==='item'?items:categories;holder=all.find(x=>x.active&&x.id!==c.id&&x.name.toLowerCase()===c.name.toLowerCase())?.id;render();
       if(c.kind==='state'){
         const noun=c.subject==='category'?'category':'item';page(c.name+' was not restored. An active '+noun+' already uses this name. Rename this archived '+noun+(noun==='item'?' in the item editor':'')+', save, then restore it.','failure');
@@ -222,12 +280,13 @@
   function resume(same){
     $('#reauth-password').value='';$('#signin-password').value='';$('#menu-reauth').close();$('#menu-signin').hidden=true;$('#menu-signin').removeAttribute('role');$('#menu-main').setAttribute('role','main');$('#menu-frame').hidden=false;$('#menu-frame').inert=false;gate=null;
     if(!same){
+      resetFilters();expanded.clear();
       if(pending)pending.departed=true;const old=pending,answer=held;pending=null;held=null;form=null;leaveAction=null;savedDecision=false;$('#departure').close();$('#menu-name').value='';actor='Ratna Ayu';$('.office-actor').textContent=actor+' · Manager';if(old&&answer==='saved')apply(old);render();clearResult();focus('#new-category');return;
     }
     if(savedDecision){savedDecision=false;Office.open($('#departure'),$('#stay'));return;}
     if($('#departure').open){focus('#stay');return;}
     if(held){const answer=held;held=null;finish(answer);return;}
-    if(form)form.order?focus('#draft-order button:not(:disabled)'):focus('#menu-name');else focus('#new-category');
+    if(!categoryView)focus('#search-items');else if(form)form.order?focus('#draft-order button:not(:disabled)'):focus('#menu-name');else focus('#new-category');
   }
   document.addEventListener('click',e=>{
     const b=e.target.closest('button,a');if(!b)return;
@@ -239,11 +298,11 @@
       else if(unknownSubject)page(unknownSubject+': the outcome could not be confirmed. The menu has been refreshed. Nothing was sent again.');
       else page('The menu has been refreshed.','status',true);return;
     }
-    if(b.closest('#menu-rows')&&pending){e.preventDefault();return;}
+    if((b.closest('#menu-list')||b.id==='new-item')&&pending){e.preventDefault();return;}
     if(b.dataset.rename){leave(()=>openForm('rename',b.dataset.rename,'[data-rename="'+b.dataset.rename+'"]'));return;}
     if(b.dataset.reorder){leave(()=>openForm('items',b.dataset.reorder,'[data-reorder="'+b.dataset.reorder+'"]'));return;}
     // Availability never changes a rename or a reorder scope, so it acts at once and the draft stays open (F7).
-    if(b.dataset.availability){const id=b.dataset.availability;stateCommand('item',id,item(id).available?'86':'available');return;}
+    if(b.dataset.availability&&!b.disabled){const id=b.dataset.availability;stateCommand('item',id,item(id).available?'86':'available');return;}
     if(b.dataset.categoryState){const id=b.dataset.categoryState;leave(()=>stateCommand('category',id,cat(id).active?'archive':'restore'),false,true);return;}
     if(b.dataset.itemState){const id=b.dataset.itemState;leave(()=>stateCommand('item',id,item(id).active?'archive':'restore'),false,true);return;}
     if(b.dataset.move){
@@ -252,6 +311,49 @@
     }
     if(b.tagName==='A'&&b.closest('#menu-frame')&&!b.closest('.office-fixture')){
       e.preventDefault();const href=b.href;leave(()=>{if(b.classList.contains('office-logout'))session('ended');else location.href=href;},b.classList.contains('office-logout'));
+    }
+  });
+  function switchView(categories){
+    categoryView=categories;
+    render();
+    focus(categories?'#categories-view':'#items-view');
+  }
+  function resetFilters(status='Active'){
+    $('#filter-status').value=status;
+    $('#filter-category').value='';
+    $('#filter-stock').value='All';
+    $('#search-items').value='';
+  }
+  $('#items-view').onclick=()=>switchView(false);
+  $('#categories-view').onclick=$('#first-category').onclick=()=>switchView(true);
+  $('#search-items').oninput=renderItems;
+  $$('#filters select').forEach(el=>el.onchange=()=>el.id==='filter-category'?render():renderItems());
+  function collapse(){
+    const opener=$('#item-rows [aria-expanded=true]:not([data-expand])');
+    if(opener){
+      opener.setAttribute('aria-expanded','false');
+      document.getElementById(opener.getAttribute('aria-controls')).hidden=true;
+    }
+    return opener;
+  }
+  $('#item-rows').addEventListener('click',e=>{
+    const b=e.target.closest('button[aria-controls]');
+    if(!b||pending)return;
+    const detail=document.getElementById(b.getAttribute('aria-controls'));
+    if(b.dataset.expand){
+      detail.hidden=!detail.hidden;
+      if(detail.hidden)expanded.delete(b.dataset.expand);else expanded.add(b.dataset.expand);
+    }else{
+      const old=collapse();
+      detail.hidden=old===b;
+      if(!detail.hidden)detail.querySelector('a,button:not(:disabled)').focus();
+    }
+    b.setAttribute('aria-expanded',String(!detail.hidden));
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!gate&&!$('#departure').open){
+      const b=collapse();
+      if(b){e.preventDefault();e.stopImmediatePropagation();b.focus();}
     }
   });
   $('#new-category').onclick=()=>leave(()=>openForm('create',null,'#new-category'));
@@ -299,12 +401,27 @@
     if(value&&value.id===params.get('item')&&typeof value.name==='string'&&typeof value.price==='string'){
       if(!cat(value.category)&&host?.id===value.category)categories.push({id:host.id,name:host.name,active:host.active,order:host.order});
       if(cat(value.category)){
-        returned={id:value.id,name:value.name,category:value.category,price:value.price,variants:value.variants,modifiers:value.modifiers,active:value.active,available:value.available,order:value.order};
+        returned={id:value.id,name:value.name,category:value.category,price:value.price,variantRows:value.variantRows,modifierRows:value.modifierRows,variants:value.variants,modifiers:value.modifiers,active:value.active,available:value.available,order:value.order};
         const old=item(returned.id);if(old)Object.assign(old,returned);else items.push(returned);
       }
     }
   }catch{/* A malformed review URL never changes the list. */}
+  if(returned&&!returned.active||state==='archived')resetFilters('Archived');
+  if(state.includes('item-')&&state!=='item-restored')resetFilters('All');
+  if(['no-match','items-ended','items-reauth'].includes(state))$('#search-items').value=state==='no-match'?'Ginger':'Burger';
+  if(state==='expanded'||state==='availability')expanded.add('burger');
+  if(state==='items-partial'){item('steak').available=false;read='partial';page('Steak is now out of stock. At the POS it is disabled in place, not removed.','status',false);}
+  if(state.includes('category-')||state==='partial'||state==='categories')categoryView=true;
+  if(!returned&&params.has('returnItem')&&!params.get('item')){
+    try{
+      const host=JSON.parse(params.get('returnedCategory'));
+      if(host?.id===params.get('category')&&!cat(host.id))categories.push(host);
+    }catch{/* No host in this fixture. */}
+  }
+  if(params.has('returnItem')&&!params.get('item'))$('#filter-category').add(new Option('',params.get('category'),true,true));
   render();
+  if(state==='availability'||state==='row-menu')$(state==='availability'?'[data-stock=burger]':'[data-actions=burger]').click();
+  if(state==='items-ended'||state==='items-reauth')session(state==='items-ended'?'ended':'idle');
   // An unchanged answer names the version still in force; it never claims a save. A clean return from a
   // new item has no record, so focus goes back to its opener (New category if that category is gone).
   if(returned){if(params.get('saved')==='1')page(returned.name+' saved.','status',false);else if(params.get('saved')==='unchanged'&&/^\d+$/.test(params.get('version')||''))page('Nothing changed. Menu version '+params.get('version')+' is still current.','status',false);focus(editSelector('item',returned.id));}
