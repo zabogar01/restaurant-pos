@@ -5,8 +5,8 @@ category: ui
 touches: []
 depends_on: [DESIGN-024]
 owns: [docs/design/**, docs/DESIGN.md]
-status: review
-cycles: 0
+status: in-progress
+cycles: 1
 ---
 # DESIGN-025 — The item library, the new settings, and the seat count
 
@@ -215,6 +215,40 @@ work survives an allowance limit. Write the Handoff below in full prose, ending 
     herdr agent prompt lead "design025: DESIGN-025 done — <one line>"
     herdr agent prompt lead "design025: BLOCKED — <question>"
 
+## Lead rulings, 2026-12-21, round 2 (from `.agent/reviews/DESIGN-025-review.md`)
+
+The review found nine things (four medium, five low) and no broken boundary. Each is ruled below; R1 to R9 match the
+review's findings 1 to 9. Fix all nine in one round, commit, add a *Round 2* section to the Handoff mapping each ruling
+to where it is, and ask the lead to run `design025.cjs` and any earlier script you change.
+
+- **R1 (accept).** At a previous service-charge rate of 0, *replace* the off sentence, do not append to it: "The service
+  charge was 0%, so turning it off does not change the total of new orders." When the same edit also changes the rate,
+  the sentence must say which rate it means. An alternative row in `I`, and an assertion in `design025.cjs`.
+- **R2 (accept the proposal, for the architect to confirm).** The idle-limit command carries the two values the form
+  was read from; the server refuses it if either has changed since. Draw one stale state reusing the settings pattern
+  (current values beside the draft, then Keep my changes or Use current settings), register it, and add the question
+  with this proposed answer to the Handoff's decisions for the Phase 2 plan. Keep sending both limits.
+- **R3 (accept).** After an unknown outcome whose reread also fails, withhold both values everywhere (the read view
+  included, after Discard), offer Try again that repeats only the read, and register `idle-unknown-read-failed` in
+  `settings.html` and the manifest.
+- **R4 (accept).** New item preselects a category only when the category filter names an *active* category; otherwise
+  BO-04 opens on "Choose a category" with its existing refusal. Change `item-editor.js:33`, `:36`'s `mains` fallback
+  and the `I` sentence to match.
+- **R5 (accept).** Add the item states the review lists (loading, read failure, `items-partial`, item archived,
+  restored and refused restore, pending, definite failure and unknown outcome of an item command, marked out of stock,
+  made available, the Phase 4 refusal) to `design025.cjs`'s five-size `menu` list, with the measurement count raised.
+- **R6 (accept).** The expander's accessible name begins with its visible label: "3 variants for Burger" (DESIGN-019
+  F6). Assert it.
+- **R7 (accept).** BO-05 validates both fields on Save, shows both messages and focuses the first invalid one; draw a
+  state with both empty.
+- **R8 (accept).** Switching on gets its effect stated too. Service charge on: "Turning the service charge on adds it to
+  new orders and raises their total by the charge", with R1's exception at a rate of 0. Tax on: "Turning tax on shows
+  the tax line on new orders. Prices include tax, so they do not go up." You may tighten the wording; keep the meaning
+  and make no legal claim.
+- **R9 (accept both).** Returning from BO-04 keeps the search and filters; when the edited row no longer matches, focus
+  goes to its named result, as `I:756-757` does for row actions. State it in `I`. Remove the stale "Phase 1 rail" note
+  at `settings.html:115`.
+
 ## Lead verification, for the reviewer (2026-12-21)
 
 The reviewer cannot read `../restaurant-pos-wt/evidence/`, so the lead's runs are quoted here. All ran headless
@@ -232,7 +266,7 @@ Chrome on the host, on battery, under `caffeinate -dims`; the host was slow, whi
   `design019.cjs` (selectors follow the two views; sticky header scoped to `#item-table`); the Handoff names the
   rest. Judge for yourself whether any assertion was loosened.
 - **`npm run verify`:** the designer reports 180 files / 6295 tests green; the lead's own run is in progress and its
-  result will be added to the review record.
+  result: 180 files / 6295 tests green at `7870045` (lead, 2026-12-21).
 
 ## Handoff
 
