@@ -5,7 +5,7 @@ category: ui
 touches: []
 depends_on: [DESIGN-024]
 owns: [docs/design/**, docs/DESIGN.md]
-status: in-progress
+status: review
 cycles: 0
 ---
 # DESIGN-025 — The item library, the new settings, and the seat count
@@ -214,6 +214,25 @@ work survives an allowance limit. Write the Handoff below in full prose, ending 
 
     herdr agent prompt lead "design025: DESIGN-025 done — <one line>"
     herdr agent prompt lead "design025: BLOCKED — <question>"
+
+## Lead verification, for the reviewer (2026-12-21)
+
+The reviewer cannot read `../restaurant-pos-wt/evidence/`, so the lead's runs are quoted here. All ran headless
+Chrome on the host, on battery, under `caffeinate -dims`; the host was slow, which explains the timeouts below.
+
+- **Committed drawings match the checked tree:** every file in `7870045` other than this task file was last modified
+  before run 10 ended.
+- **`design025.cjs`:** run 8, 826 checks, 0 failures; run 10, 831 checks (200 measurements), 0 failures.
+- **Earlier scripts on this work:** run 8 passed 014 (287), 016 (399), 017 (362), 018 (837), 019 (1083), 021 (543),
+  022 (691), 024 (87 measurements, 0 failures); 013 (371) and 020 (754) passed on a retry after a timeout. Run 9
+  passed 012 (439); run 8's one 012 failure was the timing assertion "N3 lockout announcement does not tick", and
+  012 also timed out on untouched `development` in run 9. Run 10 passed 018 (837) and 023 (1946); 023 had timed out
+  in runs 7 to 9 and also on untouched `development` in run 8.
+- **Check changes the lead read:** `design017.cjs` (label reads move to `.table-name`; creates fill Seats with 4) and
+  `design019.cjs` (selectors follow the two views; sticky header scoped to `#item-table`); the Handoff names the
+  rest. Judge for yourself whether any assertion was loosened.
+- **`npm run verify`:** the designer reports 180 files / 6295 tests green; the lead's own run is in progress and its
+  result will be added to the review record.
 
 ## Handoff
 
