@@ -5,7 +5,7 @@ category: ui
 touches: []
 depends_on: [DESIGN-024]
 owns: [docs/design/**, docs/DESIGN.md]
-status: in-progress
+status: complete
 cycles: 1
 ---
 # DESIGN-025 — The item library, the new settings, and the seat count
@@ -214,6 +214,16 @@ work survives an allowance limit. Write the Handoff below in full prose, ending 
 
     herdr agent prompt lead "design025: DESIGN-025 done — <one line>"
     herdr agent prompt lead "design025: BLOCKED — <question>"
+
+## Lead review of round 2, 2026-12-21
+
+A lead review instead of a re-review: every fix was ruled in detail (R1 to R9). The Round 2 Handoff maps each ruling to
+its place; spot-checked in the drawings: R1 and R8's sentences (`settings.js:150-156`), R4's blank "Choose a category"
+(`item-editor.js:90`, `:123`), R9's stale rail note gone. The BO-04 responsive frame was agreed under Part A item 5,
+with BO-04's fields, order and desktop layout unchanged. Lead run 12 on the final drawings (`dc6c68a` changed only
+this file after it): `design025.cjs` 1221 checks, 345 measurements, 0 failures; `design020.cjs` 755/755;
+`design024.cjs` 87 measurements, 0 failures. Run 11: `design017.cjs` 366, `design018.cjs` 853, `design019.cjs` 1083.
+The remaining earlier scripts passed in runs 8 to 10 on this work. Lead `npm run verify` on the final tree: 180 files / 6295 tests green. Accepted: **complete.**
 
 ## Lead rulings, 2026-12-21, round 2 (from `.agent/reviews/DESIGN-025-review.md`)
 
