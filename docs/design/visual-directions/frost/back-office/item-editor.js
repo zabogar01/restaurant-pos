@@ -11,6 +11,15 @@
   const category=id=>categories.find(c=>c.id===id);
   // BO-03 passes illustrative row snapshots only, including any options just edited.
   function readSnapshot(key){try{return JSON.parse(params.get(key));}catch{return null;}}
+  const library=readSnapshot('library');
+  if(library){
+    categories.splice(0,categories.length,...library.categories);
+    if(library.empty)records.length=0;
+    for(const r of library.changes){
+      const old=records.find(item=>item.id===r.id);
+      if(old)Object.assign(old,r);else records.push(r);
+    }
+  }
   const suppliedCategory=readSnapshot('fixtureCategory');
   if(suppliedCategory?.id===params.get('category')){const c=category(suppliedCategory.id);if(c)Object.assign(c,suppliedCategory);else categories.push(suppliedCategory);}
   const isNew=['new','duplicate-create','create-category-archived'].includes(state);
@@ -179,6 +188,7 @@
   function reread(succeeds=true){fx.reads++;readFailed=!succeeds;if(succeeds){current=copy(server);factsVersion=version;}}
   function summary(r){return {id:r.id,name:r.name,category:r.category,price:r.price,variantRows:r.variants,modifierRows:r.modifiers,variants:r.variants.filter(x=>!x.removed).length,modifiers:r.modifiers.filter(x=>!x.removed).length,active:r.active??true,available:r.available??true,order:r.order??records.length};}
   function returnHref(answer=false){const q=new URLSearchParams({item:answer?savedAnswer.id:params.get('returnItem')||(!isNew?id:''),returnItem:params.get('returnItem')||'',category:answer?savedAnswer.category:original.category});if(answer){q.set('returnedItem',JSON.stringify(summary(savedAnswer)));if(answer==='unchanged'){q.set('saved','unchanged');q.set('version',String(version));}else q.set('saved','1');q.set('returnedCategory',JSON.stringify(category(savedAnswer.category)));}else if(row&&(!isNew||duplicating))q.set('returnedItem',JSON.stringify(row));
+    if(library)q.set('library',JSON.stringify(library));
     if(params.has('size'))q.set('size','window');
     if(!answer&&suppliedCategory)q.set('returnedCategory',JSON.stringify(suppliedCategory));
     return 'menu.html?'+q;}
@@ -187,7 +197,12 @@
     const value=normalized(draft),command={kind:isNew&&!savedAnswer?'create':'edit',item:duplicating?null:id,expected:isNew&&!savedAnswer?null:base,changes:changes(original,draft),value};
     pending=command;unknown=false;showNotice('Saving…','Wait for the result. Your draft is kept.');fx.commands.push(copy(command));render();focus('#form-notice');const answer=$('#fixture-response').value;if(answer!=='pending')queueMicrotask(()=>finish(answer));
   }
-  function apply(c){const next=copy(c.value);next.id=next.id||'created-item';for(const k of ['variants','modifiers'])next[k]=next[k].filter(r=>!r.removed).map(r=>{const clean={id:r.new?'saved-'+r.id:r.id,name:r.name,delta:r.delta};return clean;});next.active=next.active??true;next.available=next.available??true;const changed=JSON.stringify(normalized(server||blank()))!==JSON.stringify(normalized(next));if(changed)version++;server=next;return changed;}
+  function apply(c){const next=copy(c.value);if(!next.id){
+      next.id='created-item';
+      let n=1;
+      while(records.some(r=>r.id===next.id))next.id='created-item-'+(++n);
+      next.order=Math.max(-1,...records.filter(r=>r.category===next.category).map(r=>r.order))+1;
+    }for(const k of ['variants','modifiers'])next[k]=next[k].filter(r=>!r.removed).map(r=>{const clean={id:r.new?'saved-'+r.id:r.id,name:r.name,delta:r.delta};return clean;});next.active=next.active??true;next.available=next.available??true;const changed=JSON.stringify(normalized(server||blank()))!==JSON.stringify(normalized(next));if(changed)version++;server=next;return changed;}
   function finish(answer){
     if(!pending)return;if(gate||$('#departure').open){held=answer;return;}const c=pending;pending=null;
     if(c.departed){if(answer==='saved')apply(c);showNotice('','');$('#saved-result').hidden=true;return;}

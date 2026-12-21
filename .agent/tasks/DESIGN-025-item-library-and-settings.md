@@ -217,4 +217,204 @@ work survives an allowance limit. Write the Handoff below in full prose, ending 
 
 ## Handoff
 
-*(The designer writes this.)*
+### Changes and decisions
+
+I worked as design025 on `agent/design-025`. The drawings under
+`docs/design/visual-directions/frost/` use the existing Frost tokens and the
+shared office frame. There are no new tokens, application changes, server
+commands or stored credentials. All records are illustrative. As in DESIGN-020,
+the local BO-04 links carry review snapshots. A builder should use authoritative
+reads and answers in their place. These drawings exercise copy and interaction,
+including the three-second consequence. They do not measure a live POS poll,
+perform an audit write or establish a session deadline.
+
+**A1–2, A6 (170a76e).** In `back-office/menu.html`, `menu.js` and `menu.css`,
+Items sorts by name so a manager can look up an item without knowing its POS
+position. Ties use stable identity. Category, item status and availability are
+independent reading filters combined with a case-insensitive name search.
+Active is the initial status. The other two filters start at All. The sticky
+header remains over the scrolling records in `overflow`. The `no-match` state
+keeps the filters available. The `empty` state instead directs the manager to
+Categories. The first category enables New item on Items. An active category
+filter supplies its initial category, otherwise the first active category in
+display order does. The selector in BO-04 remains editable. An archived
+category keeps its items under their own status, with the reason they are
+hidden beside the category. The inventory lists the exact copy.
+
+**A3–5.** Open `availability`, `expanded`, `row-menu` or `archived` from
+`menu-states.js` and the matching gallery manifest. I used inline disclosures
+because a choice below the subject can wrap without covering another control.
+Escape returns to the opener. The current stock choice is disabled. Available
+is the visible reverse choice requested here and “Make available {name}” is
+its FE-038 accessible name. Both directions retain the pending and success
+sentences, including the hidden-item exception. A3 explicitly supersedes
+DESIGN-019’s archived-item toggle. An active item in an archived category still
+has the pill. Variants have only names and changes in whole rupiah. The
+expander disappears at zero.
+
+Edit, Duplicate and Archive or Restore are the only row actions. The visible
+Actions button takes return focus because Edit is inside the closed disclosure.
+When a filter removes a changed row its named result takes focus instead.
+Duplicate uses `item-editor.js` to open an unsaved create against a blank
+original. It copies the base price, active category and both ordered lists
+with fresh draft identities. An archived category requires an active choice.
+The name takes the first free suffix “ (copy)”, “ (copy 2)” and so on after
+shortening the source within 64 Unicode code points. Check active names across
+categories, including hidden ones. BO-04 still handles a later name conflict.
+A copy starts active and available on Save like an ordinary create because availability
+is a separate item command. The draft says so before Save. Discard returns
+to the source. Part E retains local source changes through that round trip so
+a second copy sees the first name and a source marked out of stock stays so.
+
+**A7.** `loading`, `error`, `items-partial`, `item-archived`, `item-restored`,
+`duplicate-item-restore`, `eightysix`, `available` and `leaserejected` cover the
+list, results and Phase 4 exception. A refused restore exposes both records
+under All. The pending, failure, unknown and session prefixes still exercise
+each state command. `items-reauth` and `items-ended` hold the item search at
+the two gates. A category draft can also be held while viewing Items.
+
+**B1–4 (eba85d7).** The two pressed buttons stay under Menu because neither
+view needs a new rail destination or screen identity. `categories` shows
+one flat list, with totals that include archived items and an active subtotal
+where different. Categories owns New category, Rename, Archive, Restore,
+Reorder categories and each active category’s Reorder items. The last opens
+that category’s numbered active items directly. Both scopes keep the
+two-record and complete-read requirements. Each item has one category.
+The category, rename, invalid, duplicate, archive, restore, stale, departure
+and session fixtures from DESIGN-019 remain registered. Try
+`reorder-items-stale` and `reorder-categories-stale` for the two explicit
+decisions after a refused Save order. Neither decision sends an order.
+
+Switching views keeps a category draft in memory and marks the return button
+“Categories · Draft”. This preserves DESIGN-019 F7 for an urgent availability
+change while keeping the category editor off Items. The single command slot,
+version continuity, pending lock, guard for scope changes, and decision before
+departing remain in force.
+
+**C1–4 (efc715e).** In `back-office/settings.*`, `edit`, `switches-off`,
+`tax-off` and `service-off` show the four combinations. I kept both rates
+editable while off so a manager can prepare a rate without applying it and
+can complete the required blank rates at first run. `confirm-switches` shows
+the order boundary, unchanged tax-inclusive prices and the service-charge
+reduction. At a prior rate of zero the copy explains why the amount stays
+the same. Both switches participate in validation context, dirty state,
+pending, comparison, confirmation and the single versioned Save. The screen
+makes no legal claim about service charge.
+
+Idle limits have their own Change, Save and Cancel within the existing
+one-form and one-command rules. See `idle-edit`, `idle-empty`, `idle-format`,
+`idle-range`, `idle-pending`, `idle-saved`, `idle-unchanged`, `idle-failure`
+and `idle-unknown`. Validate trimmed digits and inclusive bounds locally.
+The inventory records all new wording. The saved result explicitly includes
+the manager’s current session. `first-run` shows 10 and 60 minutes before
+version 1, both switches on, rates blank and IDR with zero decimal places.
+
+**D1–3 (b142413).** In `back-office/tables.*`, `create` starts with Seats
+empty and required. `rename` and `rename-inactive` include the stored value.
+The label cell carries the count to preserve the three-column phone layout.
+`seats-empty`, `seats-format` and `seats-range` show the distinct local
+refusals. The help line applies to new and open orders. I recommend keeping
+the blank start. A guessed party size can put wrong guidance on every table.
+In `pos/floor.html` all 59 links across the four table grids have a text
+mark and a spoken count immediately after the label. Singular and plural
+are distinct. The count wraps intact, carries no independent action or
+occupancy colour and remains stable after close. I left day-closed behaviour
+and the existing order figures alone.
+
+**E1–3.** In `responsive.html`, the Items, availability, Categories, switches,
+idle, Tables and floor links open all five AC-38 sizes. Each has a live
+window link. Below 1024 the item table keeps Item, Availability and Actions.
+The category, hidden reason and full price move below the name. The expanded
+row spans those three columns. Phone row actions and expanders have at least
+48px in each dimension. `docs/DESIGN.md` records the layout and interaction
+rules. `SCREEN-INVENTORY.md` gives states, field bounds, results, copy and
+return targets. `SITEMAP.md` puts the two views under BO-03 and updates BO-05,
+BO-08 and POS-02.
+
+### Earlier check changes
+
+- In `design017.cjs`, the longest stored label, subject-correct editor,
+  save to own row, Discard, explicit save after resumption, Stay with a held
+  response, F4 session success and F5 unchanged longest label checks now
+  read `.table-name`. The first cell also contains the count. The trimmed
+  first create and the late create before and after Discard enter four seats
+  to reach the same save paths. Their previous expectations stand.
+- In `design019.cjs`, the per-row price and availability count uses one pill
+  or one read-only value. The sticky header is scoped to the item table
+  because the category table stays mounted. The every-row Edit identity,
+  availability, reversal and archive/restore walks select All, open Actions
+  or choose the enabled stock option. The archived case asserts no stock
+  opener. F2 retains the hidden success check on Apple Pie. Winter Stew
+  instead exercises the read-only rule. F6 tests the same spoken names on
+  the two choices. The one-command assertion covers both tables.
+- The same script now opens Categories for first category, minimum reorder
+  scope, rename and cancel, reorder, category archive and restore, kitchen
+  departure and F1’s contiguous and skipped answers. First item requires
+  exactly one visible New item after switching back. F7 and round 3 use
+  the switch and Actions for archive during a rename or after an unknown
+  result. F7 also checks that Make available acts without opening a guard. The F7 draft
+  assertion checks the retained value, hidden editor and visible Draft
+  indicator, then returns to Categories and saves at the expected version.
+- In `design020.cjs`, subject-correct Edit including archived rows, clean,
+  saved and unchanged return, 64-character names and the overlong refusal
+  now use the row menu. The three return-focus checks expect Actions.
+  First creation goes through Categories and back to Items, then verifies
+  Breakfast in the new row’s category cell. The clean Sides create uses the
+  category filter to choose its host and returns to that New item opener.
+- In `design024.cjs`, the exact total and unique gallery link counts both
+  increase from 41 to 66 for five additional previews at five sizes. Tables
+  and floor reuse their links. No other prior script changed.
+
+### Evidence and outstanding decisions
+
+The lead ran the browser scripts. Evidence is external under
+`../evidence/DESIGN-025/` from this worktree. Run 1 exposed the ambiguous
+header selector. Run 2 passed BO-03, run 3 passed BO-08 and run 4 passed
+BO-05. Run 5 exposed the compact table reserving two extra columns and
+the expander chevron extending beyond its button. I corrected both and
+added a header-width check. The new script uses native keyboard type-ahead
+for the selects and checks the open dialog itself. Run 6 cleared the geometry
+errors but encountered timeouts. Each case now gets a fresh page, records
+failures independently and closes in a finally block. The walks drive the
+fixture’s pending and finish controls to observe both sides of a save without
+waiting on a timer. Run 7 showed the gallery’s child frame could still be
+navigating at the parent’s DOMContentLoaded. The check now waits for gallery
+load and the visible child subject before reading the frame. Screenshots use
+the live URL at the same size so the surrounding gallery cannot crop them.
+
+Run 8 passed all 826 checks in `design025.cjs`, including 200 measurements
+across the five sizes. I inspected the seven phone captures. The idle errors
+were in the document but below the receipt rows on opening the direct link.
+I made direct idle states scroll to their section on load and added a check
+for both errors inside the viewport before scrolling through the controls.
+The live capture now waits for load as well.
+
+Run 8 also passed 013 (371), 014 (287), 016 (399), 017 (362), 018 (837),
+019 (1,083), 020 (754), 021 (543), 022 (691) and 024 (87 measurements).
+013 and 020 needed retries after timeouts. There is no 015 script. The 012
+lockout timing assertion failed once and a retry timed out. Run 9 passed
+all 439 checks in 012. The 023 script timed out at different steps in runs
+7–9 and on untouched development in run 8.
+
+Run 10 passed 025 (831 checks, 200 measurements), 018 (837 checks)
+and 023 (1,946 checks). The 360×740 idle capture now shows both refusals
+and the form actions together. No existing timeouts or checks were relaxed.
+The only files changed during run 9 were `settings.js` and `design025.cjs`.
+Neither is loaded by 012 or 023.
+
+I ran `npm run verify`. It passed before the part commits. Two later runs
+encountered worker or test timeouts while the host was intermittently asleep. The final run under
+`caffeinate -dims` passed typechecking and all 6,295 tests in 180 files,
+including the existing token tests. I did not run the application end-to-end
+suite. The scope here is the Frost drawings.
+
+**Decisions for later work.** Should a change to an idle limit advance the
+order settings version? I recommend the separate Save drawn here, subject to
+the architect confirming it in the Phase 2 plan. Idle limits take effect at
+sign-in and leave every existing session intact. FR-J3 and AC-37 require an
+audit entry naming the acting manager and the old and new values for a change.
+The owner’s ruling on Pergub 35/2024 Pasal 8 is still pending. Keep
+non-zero service charge off orders until the owner rules. Neither issue
+requires a new owner decision to review these drawings.
+
+DONE

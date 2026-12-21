@@ -125,6 +125,7 @@ Only the final 30 seconds show a countdown. Visitor mode is Operate.
 │   └── [INLINE] Resume interrupted tender draft ............... FR-G9
 │
 ├── POS-02 [SCREEN] Floor — tables and quick sale ............... FR-D1, D2, C8
+│   ├── [INLINE] Recommended seats after each table label ........ FR-B2
 │   ├── [INLINE] Table occupied / open-order badge ............. FR-D1
 │   ├── [MODAL] Open table order confirm-and-name ............... FR-D1
 │   └── [INLINE] Table has no open order — empty state ......... FR-D1
@@ -278,17 +279,22 @@ eight hours (FR-A2b, FR-B1). Reports and audit prioritise reading dense tables.
 │
 ├── Menu ................................................. FR-B4, C1–C5
 │   ├── BO-03 [SCREEN] Items and categories ............... FR-B4, C1, B6
-│   │   ├── [INLINE] Out of stock / Make available per row FR-B6, C5
-│   │   ├── [INLINE] Phase 4: 86 refused — leased quick sale, order named  FR-G13
-│   │   ├── [INLINE] Category create / rename — non-modal panel  FR-B4
-│   │   ├── [INLINE] Category name invalid / name in use .. FR-B4
-│   │   ├── [INLINE] Archive / restore category or item; name-in-use refusal  FR-B4, C8
-│   │   ├── [INLINE] Archived category — items retained, hidden from POS  FR-B4, C8
-│   │   ├── [INLINE] Reorder categories / items — Move up, Move down, Save order  FR-B4
-│   │   ├── [INLINE] Catalog changed — rename / reorder draft kept  ADR-012
+│   │   ├── [INLINE] Items — name search, category, status and availability
+│   │   │   ├── [INLINE] No matches / no items yet / first category needed
+│   │   │   ├── [INLINE] Variant names and price changes, read only  FR-C2
+│   │   │   ├── [INLINE] Available / Out of stock on active items  FR-B6, C5
+│   │   │   ├── [INLINE] Phase 4 refusal — leased quick sale, order named  FR-G13
+│   │   │   ├── [INLINE] New item, Edit or Duplicate → BO-04  FR-B4
+│   │   │   ├── [INLINE] Archive / Restore item, name in use  FR-B4, C8
+│   │   │   └── [INLINE] Archived category — hidden from POS  FR-B4, C8
+│   │   ├── [INLINE] Categories — status and item counts ... FR-B4, C1
+│   │   │   ├── [INLINE] Create / Rename, invalid name or name in use
+│   │   │   ├── [INLINE] Archive / Restore category, name in use
+│   │   │   ├── [INLINE] Reorder categories or one category’s items
+│   │   │   │   └── [INLINE] Move up, Move down, Save order
+│   │   │   └── [INLINE] Catalog changed — rename / reorder draft kept  ADR-012
 │   │   ├── [INLINE] Partial list — may be out of date .... FR-B4
-│   │   ├── [MODAL] Stay or discard unsaved changes ....... FR-A2b
-│   │   └── [INLINE] Empty — create a category, then an item  FR-B4, B-24
+│   │   └── [MODAL] Stay or discard unsaved changes ....... FR-A2b
 │   └── BO-04 [SCREEN] Item editor ................... FR-B4, C1–C4, C7, C8
 │       ├── [INLINE] Currency and decimal places — fixed, plain text  FR-B1, M1
 │       ├── [INLINE] Variants — single-select, ± delta .... FR-C2
@@ -303,6 +309,7 @@ eight hours (FR-A2b, FR-B1). Reports and audit prioritise reading dense tables.
 │
 ├── BO-05 [SCREEN] Tables ................................ FR-B2, C8
 │   ├── [INLINE] Table create / edit — non-modal panel .... FR-B2
+│   ├── [INLINE] Seats required, whole number from 1 to 20 .. FR-B2
 │   ├── [INLINE] Label in use — refused .................. FR-B2
 │   ├── [INLINE] Row actions — deactivate / reactivate ... FR-B2
 │   ├── [MODAL] Stay or discard unsaved changes .......... FR-A2b
@@ -329,9 +336,11 @@ eight hours (FR-A2b, FR-B1). Reports and audit prioritise reading dense tables.
 │
 ├── BO-08 [SCREEN] Settings ......................... FR-B1, B7, M1, M5, G1
 │   ├── [INLINE] Currency + precision — fixed, shown only .. FR-B1, M1
-│   ├── [INLINE] POS and back-office idle limits for new sessions  FR-B1
+│   ├── [INLINE] Idle limits — separate Save for future sign-ins  FR-B1, J3
+│   │   └── [INLINE] Required, whole minutes, POS 1–30 and office 15–120  AC-37
+│   ├── [INLINE] Tax and service charge — switches and kept rates  FR-B1
 │   ├── [INLINE] Settings edit — whole set, one version .... FR-B1
-│   ├── [MODAL] Rate change — applies to future orders only  FR-B1
+│   ├── [MODAL] Rate or switch change — future orders only  FR-B1, AC-36
 │   ├── [INLINE] Settings changed — draft kept, manager decides  FR-B1
 │   ├── [INLINE] Custom payment methods (configuration) ...... [RULED IN] I-9, G1
 │   ├── [INLINE] Payment method create / edit — non-modal panel  [RULED IN] I-9, B7

@@ -14,6 +14,11 @@
     ['fries','Fries','sides','40000',2,0,true,true], ['soda','Soda','drinks','30000',0,0,true,false],
     ['pie','Apple Pie','seasonal','65000',0,0,true,true], ['iced','Spiced Iced Tea','seasonal','35000',0,0,true,false]
   ].map(([id,name,category,price,variants,modifiers,active,available],order)=>({id,name,category,price,variants,modifiers,active,available,order}));
+  // Keep a copy's source intact across the local BO-04 round trip. Only
+  // differences from the illustrative menu travel with the review link.
+  const initialRows=new Map(items.map(r=>[r.id,JSON.stringify(r)]));
+  const initialCategories=JSON.stringify(categories);
+  let snapshot='';
   // version is the server's catalog version; listVersion is the version this page's list stands at (F1).
   let version=12, listVersion=12, form=null, pending=null, held=null, gate=null, leaveAction=null, savedDecision=false, otherStep=0;
   let read='ready', staleRead=false, holder=null, unknownSubject=null, actor='M. Iqbal';
@@ -34,6 +39,7 @@
     const query=new URLSearchParams({item:r?.id||'',category:c.id,return:'frost-menu',returnItem:r?.id||''});
     if(!r||duplicate)query.set('state','new');
     if(duplicate)query.set('copyName',copyName(r.name));
+    if(snapshot)query.set('library',snapshot);
     if(params.has('size'))query.set('size','window');
     // URL-only review plumbing. S4c replaces this snapshot with the real catalog read.
     if(r)query.set('fixtureItem',JSON.stringify(r));
@@ -71,6 +77,12 @@
       subrow('actions','<span>'+name+'</span>'+link(false,'Edit')+link(true,'Duplicate')+button(action,'data-item-state="'+id+'"',action+' item '+r.name))+
       (variants?subrow('variants','<dl aria-label="Variant price changes for '+name+'">'+details.map(v=>'<div><dt>'+esc(v.name)+'</dt><dd>'+esc(money(v.delta))+'</dd></div>').join('')+'</dl>',!expanded.has(r.id)):'');
   }
+  function spanDetails(){
+    // A five-column span would reserve two ghost columns in compact tables.
+    const span=document.documentElement.matches('[data-layout]:not([data-wide-tablet])')?3:5;
+    $$('.item-detail td').forEach(td=>td.colSpan=span);
+  }
+  addEventListener('resize',spanDetails);
   function renderItems(){
     const search=$('#search-items').value.trim().toLowerCase(), category=$('#filter-category').value;
     const status=$('#filter-status').value, stock=$('#filter-stock').value;
@@ -84,12 +96,16 @@
     $('#no-items p').textContent=categories.some(c=>c.active)?'Use New item to add your first item.':'Create or restore a category in Categories first.';
     $('#item-count').textContent=(read==='ready'?matches.length+' of '+items.length+' items · ':'')+'Prices include tax · Whole rupiah · IDR';
     $('#item-rows').innerHTML=matches.map(itemRows).join('');
+    spanDetails();
     if(pending){
       $$('#item-rows button').forEach(b=>b.disabled=true);
       $$('#item-rows a').forEach(a=>{a.setAttribute('aria-disabled','true');a.tabIndex=-1;});
     }
   }
   function render(){
+    const changes=items.filter(r=>!r.id.startsWith('long-')&&initialRows.get(r.id)!==JSON.stringify(r));
+    snapshot=changes.length||JSON.stringify(categories)!==initialCategories?
+      JSON.stringify({categories,changes,empty:!items.some(r=>initialRows.has(r.id))}):'';
     $('#menu-count').textContent=read==='ready'?categories.length+' categories · '+items.length+' items':'';
     $('#menu-list').hidden=read==='loading'||read==='failed'||!categories.length;
     $('#menu-empty').hidden=read!=='ready'||!!categories.length;
@@ -413,6 +429,15 @@
   // never replace an existing category or change another item. Count rules remain in render().
   let returned=null;
   try {
+    const library=JSON.parse(params.get('library'));
+    if(library){
+      categories.splice(0,categories.length,...library.categories);
+      if(library.empty)items.length=0;
+      for(const r of library.changes){
+        const old=item(r.id);
+        if(old)Object.assign(old,r);else items.push(r);
+      }
+    }
     const value=JSON.parse(params.get('returnedItem')), host=JSON.parse(params.get('returnedCategory'));
     if(value&&value.id===params.get('item')&&typeof value.name==='string'&&typeof value.price==='string'){
       if(!cat(value.category)&&host?.id===value.category)categories.push({id:host.id,name:host.name,active:host.active,order:host.order});
@@ -436,6 +461,9 @@
   }
   if(params.has('returnItem')&&!params.get('item'))$('#filter-category').add(new Option('',params.get('category'),true,true));
   render();
+  if(['expanded','availability','row-menu'].includes(state)){
+    addEventListener('load',()=>document.querySelector('[data-item=burger]').scrollIntoView({block:'center'}));
+  }
   if(state==='expanded')focus('[data-expand=burger]');
   if(state==='availability'||state==='row-menu')$(state==='availability'?'[data-stock=burger]':'[data-actions=burger]').click();
   if(state==='items-ended'||state==='items-reauth')session(state==='items-ended'?'ended':'idle');

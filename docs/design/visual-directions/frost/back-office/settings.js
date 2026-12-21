@@ -599,6 +599,9 @@
   if(s==='method-deactivated')status('methods','Meal voucher deactivated. It is kept for history.');
   if(s==='method-reactivated')status('methods','Gift card reactivated.');
   if(s.startsWith('idle-')){
+    // On narrow screens the receipt details above grow as the page loads.
+    // Direct review links should land on the requested idle state.
+    addEventListener('load',()=>$('#idle-part').scrollIntoView({block:'start'}));
     openLimits();
     const bad={'idle-empty':['',''],'idle-format':['2.5','half'],'idle-range':['31','14']}[s];
     if(bad){idleField('pos').value=bad[0];idleField('office').value=bad[1];submitLimits();}

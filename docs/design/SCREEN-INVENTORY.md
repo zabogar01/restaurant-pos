@@ -161,7 +161,12 @@ table order, or a quick sale.
 - *business day closed* — standing banner (**ruling I-4**); new orders belong to
   the next day, and orders on the closed day can no longer be voided or refunded.
 
-**Requirements.** FR-D1, FR-D2, FR-C8, FR-I1.
+**Seat mark.** Every table reads “{label}, {n} seats recommended,” followed by
+its existing action. Use “1 seat” for one. Keep the same mark on free and open
+tables, after Close, on a closed day, with alerts and throughout overflow.
+It is guidance only. It never measures occupancy or limits an order.
+
+**Requirements.** FR-B2, FR-D1, FR-D2, FR-C8, FR-I1.
 
 **Must not invent.**
 - A table holds **at most one** open order (FR-D1). No second tab per table,
@@ -725,41 +730,79 @@ notice placement and repeat-logout action in the shared failures table above.
 
 **Purpose.** See and manage the whole menu and change availability quickly.
 
-**Availability copy (FE-038).** The availability cell and the action to take
-an item off sale both read “Out of stock”. The action's accessible name is
-“Mark {name} out of stock”. While pending, say “Marking {name} out of stock…”.
-On success, begin “{name} is now out of stock.” and keep the existing second
-sentence. The reverse action reads “Make available”.
+**Reached by / from.** A manager opens Menu in the rail. Items and Categories
+are two views of BO-03. Both have loading, read failure with Try again, overflow
+and the partial-list warning “The menu list may be out of date”. Withhold counts
+until the complete read succeeds. Try again repeats only the read. An empty
+installation says “No menu yet” and “Create a category first, then add your
+first item.” Go to Categories opens that view. With categories but no items,
+show “No items yet” and “Use New item to add your first item.” If all categories
+are archived, say “Create or restore a category in Categories first.”
 
-**Reached by / from.** Manager, from navigation.
+**Items.** Search by item name matches a substring without regard to case.
+Combine Category (All or one category, including archived ones), Status
+(Active by default, Archived, All) and Availability (All, Available, Out of
+stock). With no matches say “No matching items” and “Change your search or
+filters.” The status explanation reads “Status follows the item. Active items
+in archived categories stay under Active, hidden from the POS.” Such items
+carry “Hidden from the POS · category archived”. The item’s own archive flag
+alone puts it under Archived. All includes both. Search and filtering never
+send a command.
 
-**States.** *empty* (no category and no item; create the first category, then
-its first item; B-24) · *loading* · *read failure with Try again* ·
-*permission-denied* (n/a; manager only) · *overflow* (grouped long menu,
-sticky headers, complete prices and availability actions) · *category create
-and rename*, including archived categories · *local invalid category name*
-(empty, more than 32 UTF-16 units, control character; trimmed before checking;
-"Enter a name" for empty; typing clears the error and enables Create again) ·
-*name in use* on category create, rename or restore, and on item restore ·
-*category and item archived / restored* (retained rows; archived categories
-show all their items and explain that they are hidden from the POS without
-changing their status or availability) · *Out of stock / Make available*, directly
-from each row · *category reorder / item reorder within a category*, with
-Move up, Move down and Save order · *catalog changed on rename or reorder*
-(`CATALOG_CHANGED`: nothing saved, draft/order kept, menu reread, explicit
-Keep my changes or Use current menu before Save) · *pending, saved, definite
-failure and outcome unknown* · *partial list — the menu list may be out of date*
-(counts withheld, known rows with the latest answer, Try again reads the full
-list) · *departure decision* · *M-6 over an inert form* · *BO-01 with draft held* ·
-*Phase 4 only: 86 refused while a CheckoutLease holds a quick-sale order carrying
-that item, naming the order* (FR-G13, AC-29; S5 does not build this refusal).
+Show name, category, whole tax-inclusive price, availability and Actions in
+name order. A variant count expands a read-only list of names and signed
+price changes in the editor’s order. Omit the expander at zero. Only the item
+has availability. The row disclosure “Actions for {name}” contains Edit,
+Duplicate and Archive or Restore. After a successful action, focus that
+opener if the row still matches, otherwise focus the named page result.
+Restore refused for a name in use shows both rows under All and directs the
+manager to Edit, save the renamed archived item, then explicitly Restore it.
+
+**Availability copy (FE-038).** The pill names the current value followed by
+“· Change availability for {name}”. Archived items show the value as text.
+For active items show both choices, with the current value disabled. Escape
+closes the choice and returns focus. “Changes reach the POS within three
+seconds. Existing orders keep their saved names and prices.”
+
+| Choice | Accessible action | Pending | Success |
+|---|---|---|---|
+| Out of stock | Mark {name} out of stock | Marking {name} out of stock… | {name} is now out of stock. At the POS it is disabled in place, not removed. |
+| Available | Make available {name} | Making {name} available… | {name} is available again. |
+
+For a hidden item use “It stays hidden from the POS while it or its category
+is archived.” as the second sentence in either direction. The Phase 4 refusal
+names the quick-sale order and ends “Try again when payment is no longer in
+progress.” (FR-G13, AC-29). S5 does not build that refusal.
+
+**Categories.** Active categories precede archived categories in stored order.
+Each row names its status, count, Rename and Archive or Restore. Archiving
+hides the items from the POS and keeps their status and availability. New
+category and Rename open the non-modal editor. Trim before checking. Empty
+gets “Enter a name”, more than 32 UTF-16 units gets “Use 32 characters or
+fewer.” and a control gets “Remove control characters from the name.”
+Typing clears the refusal. Keep the name-in-use refusals for create, rename
+and restore. Reorder categories and an active category’s Reorder items
+open one numbered scope. Move up and Move down edit that draft. Save order
+sends the complete active scope. A stale rename or reorder
+(`CATALOG_CHANGED`) saves nothing. Keep the draft, reread once and require
+Keep my changes or Use current menu before another Save. Switching views
+keeps the draft behind “Categories · Draft” so urgent availability changes
+can proceed. Archive, Restore and departures retain the draft decision.
+
+**Shared results.** Pending, saved, definite refusal, unknown outcome with
+a successful or failed reread, same-manager recovery through M-6 or BO-01,
+and a different manager’s clean start follow the shared configuration rules.
+The item search can be held at either gate. The category editor also shows
+unchanged, unknown with a newer menu, stale comparison unavailable and
+departure while pending or uncertain.
+
 A category create and the state commands never carry the catalog version and
 cannot be refused for a stale catalog. An item create (BO-04) carries none either,
 but is refused `CATALOG_CHANGED` when its category has been archived (C1 §2.3). Every committed catalog write, including 86, archive and
 restore, advances the version. The [Frost BO-03 composition](visual-directions/frost/back-office/menu.html)
-and DESIGN-019 Handoff supply the exact copy and walks, pending design review.
+and the DESIGN-019 and DESIGN-025 Handoffs supply the copy and walks.
 
-**Requirements.** FR-B4, FR-B6, FR-C1, FR-C5, FR-C7, FR-C8, FR-G13.
+**Requirements.** FR-B4, FR-B6, FR-C1, FR-C2, FR-C5, FR-C6, FR-C7, FR-C8, FR-G13, AC-12.
 
 **Must not invent.**
 - The 86 toggle is here, in the back office, and its effect must reach the POS
@@ -785,12 +828,20 @@ keep the rest of the explanation. After the existing note under Variants,
 add “A variant is a choice the customer must make, such as size.” After the
 note under Modifiers, add “A modifier is an optional extra, such as extra cheese.”
 
-**Reached by / from.** BO-03: an item's Edit opens that item; a category's
-New item opens a new item in that category. Cancel, a clean return and a saved
-return land on the same BO-03 row (a new item's clean return, on that
-category's New item).
+**Reached by / from.** BO-03 Items opens Edit for one item. New item uses the
+active category filter or the first active category in POS order. A clean
+return goes back to New item. Edit and saved returns focus the subject’s
+Actions button. Duplicate opens New item with a dirty draft. It copies price,
+category and both ordered option lists with fresh identities. If the source
+category is archived, require a choice of active category. Suggest “{name}
+(copy)”, then “{name} (copy 2)” and so on until free among active items.
+Shorten the source name by code point to fit the suffix within 64. The
+ordinary name-in-use refusal still applies. Show “Copy of {name}. Saving
+creates an active, available item.” Append “Choose an active category first.”
+when needed. No command precedes Save. Discard returns to the source row.
 
-**States.** *new item* (empty, in the category it was created from, no variant
+**States.** *duplicate* (unsaved copy as above) · *new item* (empty, in the
+selected active category, no variant
 or modifier, nothing that implies a saved item) · *loading* · *read failure
 with Try again* · *permission-denied* (n/a) · *an item with variants and
 modifiers*, and *with none* · *archived item being edited* (archived shown as a
@@ -855,7 +906,7 @@ FR-M1, FR-M5.
 **Purpose.** Define the floor: create, edit, deactivate and reactivate tables.
 
 **Reached by / from.** Manager, from navigation. The [Frost BO-05 composition](visual-directions/frost/back-office/tables.html)
-(DESIGN-017, awaiting review) supplies every form state and its exact copy.
+(DESIGN-017 and DESIGN-025) supplies every form state and its exact copy.
 
 **States.** *empty* (no tables — a real starting state, B-24) · *loading* ·
 *error* (read failed or command failure, draft kept) · *permission-denied* (n/a) ·
@@ -867,8 +918,17 @@ saved, outcome unknown, stay-or-discard and the retained draft through M-6 / BO-
 
 **Requirements.** FR-B2, FR-C8, FR-A2b, AC-35.
 
-**Must not invent.** Rows show only label, active status and actions: no seats,
-area, current order or timestamps (Q10, C2). Labels are 1–32 characters after
+**Seats (recommended).** Show “{n} seats” beside each label, including inactive
+tables. Use “1 seat” for one. Create starts blank and requires a count. Edit
+opens with the saved count. “Enter a whole number from 1 to 20. This guides
+seating and never limits an order. Changing it does not affect open orders.”
+On Save, focus the invalid field. Empty gets “Enter a seat count from 1 to 20.”
+Non-digits get “Use a whole number from 1 to 20.” Outside the bounds use
+“Use 1 to 20 seats.” Changing just Seats makes a draft and saves with the
+label. Existing activation, refusal and session rules apply.
+
+**Must not invent.** Rows show label, seats, status and actions. Omit area,
+current order and timestamps. Labels are 1–32 characters after
 trimming, without control characters, and unique among active tables without
 regard to case. Inactive tables may share labels and may be renamed. A table
 holding an OPEN order cannot be deactivated (FR-C8) — the Phase 2 rejection
@@ -961,19 +1021,57 @@ DESIGN-022's Handoff fixes its words, focus targets and testable field rules.
 
 ## BO-08 — Settings
 
-**Purpose.** Show the installation's fixed currency and minor-unit precision;
-set the tax rate, the service-charge rate and the five business details printed
-on receipts, saved together as one settings version; and manage the payment
-methods (ruling I-9): cash and card, fixed, and the restaurant's own custom
-methods, created, renamed, deactivated and reactivated.
+**Purpose.** Show the fixed currency and precision. Set tax, service charge
+and the five receipt details as one order settings version. Set idle limits
+separately. Manage cash and card as fixed methods and create, rename,
+deactivate or reactivate custom methods (I-9).
 
-**Session settings (FR-B1).** Managers set each client's idle limit in whole
-minutes. The POS range is 1–30 with a default of 10. The back-office range is
-15–120 with a default of 60. Changes affect only subsequent sign-ins. DESIGN-025
-covers these fields. The current drawing predates them.
+**Rates and switches (FR-B1, AC-36).** The read view pairs On or Off with the
+stored rate. Change opens both switches alongside editable rates. “Off keeps
+the rate for next time. You can still edit it.” Both switches start on before
+version 1, with both rates blank. Draw both on, both off, Tax off alone and
+Service charge off alone. Save includes the flags in the same version as both
+rates and all receipt details. The stale comparison includes changed flags.
+
+A switch change or a change to a kept rate opens “Save rate settings?”
+List each change from old to new with the retained percent. “Only orders
+opened after you save use these settings. Orders already open keep their
+original settings. Closed orders and day reports never change.” Add the
+applicable sentences below. Back to editing starts focused. Save rate
+settings commits. Keep the existing rate-only wording when both stay on.
+
+| Change | Confirmation copy |
+|---|---|
+| Tax off | Turning tax off removes the tax line from new orders. Prices include tax, so they do not go down. |
+| Service charge off | Turning the service charge off removes its line and lowers the total of new orders by the charge. |
+| Previous service rate zero | At 0% the total stays the same. |
+| On | {Tax or Service charge} will use the stored rate on new orders. |
+| Rate edited while off | {Tax or Service charge} stays off. The new rate is kept for next time. |
+
+**Idle limits (FR-B1, AC-37).** “Each limit applies to sign-ins after you
+save.” Change opens the two fields together with a separate Save and Cancel.
+POS idle limit (minutes) has range 1 to 30, default 10. Back-office idle
+limit (minutes) has range 15 to 120, default 60. Show both defaults before
+version 1. In the copy below, {range} is “1 to 30” or “15 to 120”.
+
+| State | Copy |
+|---|---|
+| Empty | Enter an idle limit of {range} minutes. |
+| Non-whole | Use a whole number from {range} minutes. |
+| Outside bounds | Use {range} minutes. |
+| Pending | Saving idle limits… Wait for the result. Your draft is kept. |
+| Saved | Idle limits saved. The new limits apply to sign-ins after saving. Everyone already signed in, including you, keeps the limit they signed in under. |
+| Unchanged | Nothing changed. The idle limits are unchanged. |
+| Definite failure | Something went wrong. Nothing was saved. Your draft is kept. Press Save to try again. |
+| Unknown | Outcome not confirmed. The idle limits were read again. POS {n} min · Back office {m} min. Your draft is kept. Nothing was sent again. |
+| Unknown with failed read | Replace the reread and values with “The idle limits could not be read again.” |
+
+The separate Save is the Phase 2 proposal for architect confirmation.
+A change is audited with the manager and the old and new values (FR-J3).
+Only one form or command is active on this screen at a time.
 
 **Reached by / from.** Manager, from navigation. The [Frost BO-08 composition](visual-directions/frost/back-office/settings.html)
-(DESIGN-018, awaiting review) supplies every state and its exact copy.
+(DESIGN-018 and DESIGN-025) supplies the settings and payment-method states.
 
 **States.** *first run* (no settings version: every rate and detail empty,
 currency and precision still shown; saving creates version 1 — a real starting
@@ -991,14 +1089,14 @@ card still listed) · *name in use — create, rename or reactivation refused*
 local validation, pending, outcome unknown, stay-or-discard and the retained
 draft through M-6 / BO-01.
 
-**Requirements.** FR-B1, FR-B7, FR-M1, FR-M5, FR-A2b, AC-35; ADR-012.
+**Requirements.** FR-B1, FR-B7, FR-M1, FR-M5, FR-A2, FR-A2b, FR-J3, AC-35, AC-36, AC-37 and ADR-012.
 
 **Must not invent.**
 - Currency and minor-unit precision are **fixed** for the installation at IDR
   and 0 (FR-B1, FR-M1; owner Q5, 2026-10-20). They are shown as plain facts in
   every state, the first run included, and are never offered for change: no
   field, no lock symbol, no warning.
-- Every settings change, a rate or a business detail, makes a new immutable
+- Every change to a rate, switch or business detail makes a new immutable
   version and is **never retroactive** (FR-B1, B-8, B-9; ADR-012 rule 4). No
   "apply to open orders" option.
 - One tax rate. Tax-inclusive. Service charge untaxed (§4, B-3, B-4). No tax

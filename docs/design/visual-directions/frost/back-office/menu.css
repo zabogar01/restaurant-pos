@@ -20,7 +20,7 @@
 #item-table .office-button { min-height: var(--frost-office-action-height); font-size: var(--frost-text-13); }
 #item-table [data-actions] { width: var(--frost-office-action-height); padding: 0; }
 [data-actions] svg { width: var(--frost-space-5); fill: currentColor; }
-#item-table [data-expand] { display: flex; color: var(--frost-primary); border: none; background: transparent; padding: 0; text-decoration: underline; text-underline-offset: var(--frost-link-underline-offset); }
+#item-table [data-expand] { display: flex; color: var(--frost-primary); border: none; background: transparent; padding: 0 var(--frost-space-1) 0 0; text-decoration: underline; text-underline-offset: var(--frost-link-underline-offset); }
 :is([data-stock],[data-expand])::after { content: ""; margin-left: var(--frost-space-2); width: var(--frost-space-2); height: var(--frost-space-2); border-right: var(--frost-control-stroke); border-bottom: var(--frost-control-stroke); border-color: currentColor; transform: rotate(45deg) translate(-20%,-20%); }
 :is([data-stock],[data-expand])[aria-expanded=true]::after { transform: rotate(225deg) translate(-20%,-20%); }
 [data-stock][aria-expanded=true], [data-actions][aria-expanded=true] { background: var(--frost-group); }
