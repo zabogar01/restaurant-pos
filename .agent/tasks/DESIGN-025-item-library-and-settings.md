@@ -470,4 +470,85 @@ The owner’s ruling on Pergub 35/2024 Pasal 8 is still pending. Keep
 non-zero service charge off orders until the owner rules. Neither issue
 requires a new owner decision to review these drawings.
 
+### Round 2
+
+Commit `81d53f3` addresses the nine review rulings together. The following
+decisions supersede the corresponding passages above. Paths below refer to
+the Frost back-office drawings, the screen inventory and the design checks.
+
+- **R1.** In `settings.js`, `openConfirm` uses the previous service rate
+  when switching off. At zero the unchanged-total sentence replaces the
+  decrease sentence. If the rate also changes, the effect identifies the
+  previous rate. BO-08 lists the alternatives. `walkSettings` checks the
+  change from 0% to a kept 5% in the same edit.
+- **R2.** `settings.html`, `settings.js`, `settings.css` and the manifest
+  add `idle-stale`. The example compares a draft of 5 and 60 with current
+  limits of 10 and 30. Save waits for a choice. Keep my changes takes the
+  current pair as the new basis. Use current settings also replaces both
+  fields. Neither sends a command. The same comparison follows an unknown
+  outcome if the reread pair changed. `walkIdleRecovery` checks both paths.
+- **R3.** In the same files, `idle-unknown-read-failed` simulates a committed
+  change whose answer and reread were lost. The drawing clears the current
+  facts, keeps the draft, disables Save and offers Try again. Discard leaves
+  the read failure and retry in place. The walk checks both retry paths,
+  counting reads and writes separately. The sitemap, inventory and design
+  guidance describe the two recovery states.
+- **R4.** `menu.js` supplies a category for New item only when the filter
+  names an active category. `item-editor.js` opens without a fallback.
+  The BO-04 inventory and `walkReturn` cover All, an archived category, the
+  local refusal and a chosen active category. The first-create walk in
+  `design020.cjs` now checks the blank choice first, explicitly selects
+  Breakfast, then verifies the selected category and saved row as before.
+- **R5.** `design025.cjs` adds the nine item read, result and refusal states
+  and the pending, failure, unknown and session states for each of the four
+  item commands. With both new idle states and the combined table refusal,
+  the five-size expectation increases from 200 to 340 measurements.
+- **R6.** `menu.js` uses the visible count and singular or plural noun in
+  the expander name. The inventory gives both forms. `walkMenu` checks
+  “3 variants for Burger”.
+- **R7.** `tables.js` checks both fields before returning and focuses the
+  first error. `tables.html` and the manifest register `both-empty`.
+  BO-05 and `walkTables` cover both messages and focus. The label-only
+  validation walk in `design017.cjs` fills four seats so its three original
+  refusal and no-command assertions remain specific to the label.
+- **R8.** `openConfirm` and the inventory distinguish showing included tax
+  from adding a service charge. Switching on uses the resulting rate. At
+  zero the total stays unchanged. `walkSettings` checks the positive and
+  zero cases and the tax sentence.
+- **R9.** `menu.js` and `item-editor.js` carry the search and three filters
+  on the review links. BO-04 and the design guidance specify return focus.
+  `walkReturn` renames Burger to Sandwich under a search for “bur” and checks
+  all four values and focus on “Sandwich saved.” The outdated rail note is
+  gone from `settings.html`.
+
+**Phase 2 question for the architect.** If idle limits use a separate Save,
+how should two managers avoid overwriting one another? I propose sending
+both draft limits and both values originally read. The server should compare
+both original values with the stored pair as part of the write and refuse
+the entire change if either differs. Return both current values for the
+decision above. This protects the untouched field and preserves the separate
+order version. FR-J3 and AC-37 still govern auditing.
+
+`npm run verify` under `caffeinate -dims` passed typechecking and all 6,295
+tests in 180 files. The changed scripts also passed syntax checks.
+
+The lead’s run 11 passed DESIGN-017 (366), 018 (853), 019 (1,083) and
+020 (755). All 340 measurements ran. Three 360px keyboard checks in 025
+exposed BO-04 still using the fixed desktop frame on a live BO-03 link.
+With the lead’s agreement under Part A5, `item-editor.html` now loads the
+shared responsive frame for those links. `item-editor.css` places option
+actions after their fields on compact screens. `item-editor.js` centres
+the initially focused name when the live frame loads. The field set, order
+and desktop layout stay intact. The BO-04 state list and manifest now say
+“New item — choose a category”. I kept the failing keyboard assertions and
+added a measurement of the opened Duplicate form at every size, raising
+the total to 345.
+
+Run 12 passed DESIGN-025 with 1,221 checks across 345 measurements and
+zero failures. DESIGN-020 passed 755 of 755 and DESIGN-024 passed all 87
+measurements. Evidence is in `../evidence/DESIGN-025/run11/` and `run12/`.
+I checked the 1440px captures for the conflict, failed read and simultaneous
+table errors. These are fixture checks. The server conflict rule still needs
+architecture confirmation and implementation.
+
 DONE

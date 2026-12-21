@@ -6,7 +6,7 @@ window.WF = {id:"BO-04",client:"bo",nav:"menu",name:"Item editor",reqs:"FR-B4, C
   ],
   [
     "new",
-    "New item in its category"
+    "New item — choose a category"
   ],
   [
     "loading",

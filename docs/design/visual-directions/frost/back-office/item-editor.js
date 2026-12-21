@@ -299,6 +299,10 @@
   history.replaceState({item:true},'',location.href);history.pushState({item:true},'',location.href);
   addEventListener('popstate',()=>{if(dirty()){history.pushState({item:true},'',location.href);leave(()=>{closed=true;history.go(-2);});}else history.back();});
   $('.office-day')?.remove();$('#return-menu').href=returnHref();render();focus('#item-name');
+  // The initial focus precedes the responsive frame’s keyboard listener.
+  if(params.has('size'))addEventListener('load',()=>{
+    if(document.activeElement===$('#item-name'))$('#item-name').scrollIntoView({block:'center'});
+  });
   // Addressable drawings. Result selection is outside the product.
   function answer(a){$('#fixture-response').value='pending';submit();finish(a);$('#fixture-response').value='saved';}
   function typeDraft(){draft.name=original.name+' special';if(draft.variants[0])draft.variants[0].delta='-20000';render();}

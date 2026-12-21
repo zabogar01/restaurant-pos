@@ -172,6 +172,7 @@ function measure({name,selector}){
     await press('[data-actions=burger]');await press('[data-duplicate=burger]');
     await p.waitForFunction(()=>!!window.ItemFixture);
     check(await value('#item-name')==='Burger (copy 2)','Duplicate avoids an active copy name');
+    await record(p,'duplicate-create','#item-name');
   }
   async function walkReturn(){
     await go('menu');
@@ -343,7 +344,7 @@ function measure({name,selector}){
     });
     for(const walk of [walkMenu,walkReturn,walkSettings,walkIdleRecovery,walkTables])await isolated(walk.name,walk);
   }
-  check(report.measurements.length===340,'All screen measurements',report.measurements.length);
+  check(report.measurements.length===345,'All screen measurements',report.measurements.length);
   await context.close();
 })().catch(e=>check(false,'Run',e.stack)).finally(async()=>{
   if(browser)await browser.close();

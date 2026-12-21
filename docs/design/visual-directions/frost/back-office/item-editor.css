@@ -46,3 +46,15 @@
 #item-signin .office-field { margin-bottom: var(--frost-space-4); }
 #item-signin label { display: block; margin-bottom: var(--frost-space-1); font-size: var(--frost-text-12); color: var(--frost-muted); }
 #item-signin .office-actions .office-button { width: 100%; }
+
+/* BO-03 live-window links. Keep each copied option’s actions after its fields. */
+[data-layout="phone"] .item-fields,
+[data-layout="phone"] .item-option { grid-template-columns: minmax(0, 1fr); }
+[data-layout="phone"] .item-option .office-actions { padding-top: 0; }
+[data-layout="phone"] .item-section-head { flex-wrap: wrap; }
+[data-layout="phone"] .item-footer { bottom: calc(-1 * var(--frost-space-3)); }
+[data-layout="tablet"]:not([data-wide-tablet]) .item-option { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+[data-layout="tablet"]:not([data-wide-tablet]) .item-option .office-actions {
+  grid-column: 1 / -1;
+  padding-top: 0;
+}

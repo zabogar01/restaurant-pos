@@ -1375,7 +1375,7 @@ window.MOCKUPS.push({path:"back-office/item-editor.html",title:"Item editor",dir
   ],
   [
     "new",
-    "New item in its category"
+    "New item — choose a category"
   ],
   [
     "loading",
