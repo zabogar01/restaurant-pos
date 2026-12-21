@@ -1975,6 +1975,10 @@ In the editor use a 40px switch with an explicit label and checked state.
 Off retains the editable rate. The confirmation compares switches and
 rates together against the draft’s base. Idle limits use an independent
 Save in the shared settings form layout. They govern later sign-ins.
+The proposed conflict check compares the original pair with the current
+limits. Reuse the inline current values and the two settings choices for
+a conflict. On a failed reread withhold both facts even after Discard.
+Try again repeats only the read.
 Keep the shared one-command, draft, departure and identity rules across
 all three sections.
 
@@ -2246,8 +2250,9 @@ archived” when its category is archived (BO-03's wording); or “New item” w
 “Not saved yet”. BO-04 omits Out of stock, Make available, Archive and Restore because
 they are BO-03's row actions. It reads the item and the catalog version itself
 when it opens, and its draft builds on that read (lead ruling, DESIGN-020
-Question 4). Save returns to BO-03 on the
-same row, which announces the result and focuses the row’s Actions button. Item names are
+Question 4). On return to BO-03 keep the search and all three filters.
+Announce the save result and focus the row’s Actions button if it still
+matches. Otherwise focus the named result. Item names are
 1–64 code points; variant and modifier names 1–32; base price 0 to 99.999.999;
 a variant's change −99.999.999 to 99.999.999; a modifier's change 0 to
 99.999.999. No new token is introduced.

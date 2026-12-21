@@ -751,7 +751,9 @@ send a command.
 
 Show name, category, whole tax-inclusive price, availability and Actions in
 name order. A variant count expands a read-only list of names and signed
-price changes in the editor’s order. Omit the expander at zero. Only the item
+price changes in the editor’s order. The accessible name starts with the
+visible count, as in “3 variants for Burger” or “1 variant for Burger”.
+Omit the expander at zero. Only the item
 has availability. The row disclosure “Actions for {name}” contains Edit,
 Duplicate and Archive or Restore. After a successful action, focus that
 opener if the row still matches, otherwise focus the named page result.
@@ -828,10 +830,15 @@ keep the rest of the explanation. After the existing note under Variants,
 add “A variant is a choice the customer must make, such as size.” After the
 note under Modifiers, add “A modifier is an optional extra, such as extra cheese.”
 
-**Reached by / from.** BO-03 Items opens Edit for one item. New item uses the
-active category filter or the first active category in POS order. A clean
-return goes back to New item. Edit and saved returns focus the subject’s
-Actions button. Duplicate opens New item with a dirty draft. It copies price,
+**Reached by / from.** BO-03 Items opens Edit for one item. New item preselects
+only an active category named by the filter. With All or an archived category,
+show “Choose a category” even if only one category is active. Save without a
+choice gives “Choose a category.” Returning from BO-04 preserves the search,
+Category, Status and Availability. A clean return from New item focuses New
+item. For Edit or a saved item focus its Actions button if the row matches.
+Otherwise focus the named page result, for example “Sandwich saved.”
+
+Duplicate opens New item with a dirty draft. It copies price,
 category and both ordered option lists with fresh identities. If the source
 category is archived, require a choice of active category. Suggest “{name}
 (copy)”, then “{name} (copy 2)” and so on until free among active items.
@@ -841,8 +848,7 @@ creates an active, available item.” Append “Choose an active category first.
 when needed. No command precedes Save. Discard returns to the source row.
 
 **States.** *duplicate* (unsaved copy as above) · *new item* (empty, in the
-selected active category, no variant
-or modifier, nothing that implies a saved item) · *loading* · *read failure
+selected active category if any, no variant or modifier, nothing that implies a saved item) · *loading* · *read failure
 with Try again* · *permission-denied* (n/a) · *an item with variants and
 modifiers*, and *with none* · *archived item being edited* (archived shown as a
 fact; saving does not restore it) · *86'd item being edited* (unavailable shown
@@ -922,7 +928,9 @@ saved, outcome unknown, stay-or-discard and the retained draft through M-6 / BO-
 tables. Use “1 seat” for one. Create starts blank and requires a count. Edit
 opens with the saved count. “Enter a whole number from 1 to 20. This guides
 seating and never limits an order. Changing it does not affect open orders.”
-On Save, focus the invalid field. Empty gets “Enter a seat count from 1 to 20.”
+On Save, show every error and focus the first invalid field. With both
+fields empty (`both-empty`), show “Enter a table label.” and the seat count
+error together and focus Table label. Empty Seats gets “Enter a seat count from 1 to 20.”
 Non-digits get “Use a whole number from 1 to 20.” Outside the bounds use
 “Use 1 to 20 seats.” Changing just Seats makes a draft and saves with the
 label. Existing activation, refusal and session rules apply.
@@ -1043,10 +1051,17 @@ settings commits. Keep the existing rate-only wording when both stay on.
 | Change | Confirmation copy |
 |---|---|
 | Tax off | Turning tax off removes the tax line from new orders. Prices include tax, so they do not go down. |
-| Service charge off | Turning the service charge off removes its line and lowers the total of new orders by the charge. |
-| Previous service rate zero | At 0% the total stays the same. |
-| On | {Tax or Service charge} will use the stored rate on new orders. |
+| Tax on | Turning tax on shows the tax line on new orders. Prices include tax, so they do not go up. |
+| Service charge off, previous rate above zero | Turning the service charge off removes its line and lowers the total of new orders by the charge. |
+| Service charge off, previous rate zero | The service charge was 0%, so turning it off does not change the total of new orders. |
+| Service charge on, resulting rate above zero | Turning the service charge on adds it to new orders and raises their total by the charge. |
+| Service charge on, resulting rate zero | The new service charge is 0%, so turning it on does not change the total of new orders. |
 | Rate edited while off | {Tax or Service charge} stays off. The new rate is kept for next time. |
+
+Choose exactly one service-charge sentence. When the same edit changes the
+rate, use the previous rate for Off and the resulting rate for On. For a
+non-zero amount, precede that sentence with “The previous rate was {n}%.”
+or “The new rate is {n}%.” respectively.
 
 **Idle limits (FR-B1, AC-37).** “Each limit applies to sign-ins after you
 save.” Change opens the two fields together with a separate Save and Cancel.
@@ -1064,9 +1079,26 @@ version 1. In the copy below, {range} is “1 to 30” or “15 to 120”.
 | Unchanged | Nothing changed. The idle limits are unchanged. |
 | Definite failure | Something went wrong. Nothing was saved. Your draft is kept. Press Save to try again. |
 | Unknown | Outcome not confirmed. The idle limits were read again. POS {n} min · Back office {m} min. Your draft is kept. Nothing was sent again. |
-| Unknown with failed read | Replace the reread and values with “The idle limits could not be read again.” |
+| Unknown, values changed on reread | Append “The limits changed. Choose which to keep.” |
+| Failed reread (`idle-unknown-read-failed`) | Outcome not confirmed. The idle limits could not be read again. Nothing was sent again. |
+| Draft during failed reread | Your draft is kept. Try again to read the limits before saving. |
+| Stale (`idle-stale`) | Idle limits changed while you were editing. Nothing was saved. Compare the current values with your draft and choose which to keep. |
+| Field comparison | Current value: {n} minutes (use “1 minute” for one) |
+| Keep my changes | Your draft is kept. Press Save to apply it to the current limits. |
+| Use current settings | The form now shows the current limits. Nothing was sent. |
 
-The separate Save is the Phase 2 proposal for architect confirmation.
+The separate Save and conflict check are proposals for the Phase 2 architect.
+Send both draft values and both values read when opening the form. Refuse
+the whole change if either opening value has since changed. Show both current
+values alongside the draft and disable Save until the manager chooses. Keep
+my changes retains the draft against the latest pair. Use current settings
+replaces both fields. Neither choice submits. Repeat this comparison if an
+unknown outcome reads back a changed pair, even when it matches the draft.
+
+If the reread fails, withhold both current values through Discard. Leave the
+draft editable, disable Save, and withhold Change on the read view. Try again
+repeats only the read and remains available after Discard. A successful read
+restores the facts without claiming the earlier write succeeded.
 A change is audited with the manager and the old and new values (FR-J3).
 Only one form or command is active on this screen at a time.
 

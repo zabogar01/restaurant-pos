@@ -35,15 +35,17 @@
   function notice(where,text,kind='status',takeFocus=false){const el=$(where);el.hidden=!text;el.textContent=text;el.dataset.kind=kind;el.setAttribute('role',kind==='failure'?'alert':'status');if(text&&takeFocus)el.focus();}
   function page(text,kind='status',takeFocus=true){notice('#page-status',text,kind,takeFocus);}
   function clearResult(){unknownSubject=null;page('', 'status',false);$('#phase-note').hidden=true;holder=null;}
+  const filterIds=['search-items','filter-category','filter-status','filter-stock'];
   function editorHref(r,c,duplicate=false){
-    const query=new URLSearchParams({item:r?.id||'',category:c.id,return:'frost-menu',returnItem:r?.id||''});
+    const query=new URLSearchParams({item:r?.id||'',category:c?.id||'',return:'frost-menu',returnItem:r?.id||''});
+    query.set('filters',JSON.stringify(filterIds.map(id=>$('#'+id).value)));
     if(!r||duplicate)query.set('state','new');
     if(duplicate)query.set('copyName',copyName(r.name));
     if(snapshot)query.set('library',snapshot);
     if(params.has('size'))query.set('size','window');
     // URL-only review plumbing. S4c replaces this snapshot with the real catalog read.
     if(r)query.set('fixtureItem',JSON.stringify(r));
-    query.set('fixtureCategory',JSON.stringify({id:c.id,name:c.name,active:c.active,order:c.order}));
+    if(c)query.set('fixtureCategory',JSON.stringify({id:c.id,name:c.name,active:c.active,order:c.order}));
     return 'item-editor.html?'+query;
   }
   const button=(text,attr,name)=>'<button class="office-button small" '+attr+' aria-label="'+esc(name)+'">'+text+'</button>';
@@ -62,7 +64,8 @@
     const stock=r.available?'Available':'Out of stock';
     const category=esc(c.name)+(c.active?'':'<span class="menu-item-note">Hidden from the POS · category archived</span>');
     const details=r.variantRows||['Regular','Large','Small'].slice(0,r.variants).map((name,i)=>({name,delta:['0','20000','-10000'][i]}));
-    const variants=details.length?button(details.length+(details.length===1?' variant':' variants'),'data-expand="'+id+'" aria-expanded="'+expanded.has(r.id)+'" aria-controls="variants-'+id+'"','Variants for '+r.name):'';
+    const count=details.length+(details.length===1?' variant':' variants');
+    const variants=details.length?button(count,'data-expand="'+id+'" aria-expanded="'+expanded.has(r.id)+'" aria-controls="variants-'+id+'"',count+' for '+r.name):'';
     const pill=r.active?button(stock,'data-stock="'+id+'" aria-expanded="false" aria-controls="stock-'+id+'"',stock+' · Change availability for '+r.name):'<span class="menu-availability">'+stock+'</span>';
     const actions=button('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>','data-actions="'+id+'" aria-expanded="false" aria-controls="actions-'+id+'"','Actions for '+r.name);
     const choice=(available)=>button(available?'Available':'Out of stock','data-availability="'+id+'" '+(available===r.available?'disabled aria-current="true"':''),available?'Make available '+r.name:'Mark '+r.name+' out of stock');
@@ -90,6 +93,13 @@
       (status==='All'||r.active===(status==='Active'))&&(stock==='All'||r.available===(stock==='Available')))
       .sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true,sensitivity:'base'})||a.id.localeCompare(b.id));
     const hidden=categoryView||$('#menu-list').hidden;
+    const host=cat(category)?.active?cat(category):null;
+    const add=$('#new-item');
+    add.hidden=hidden||!categories.some(c=>c.active);
+    add.dataset.newItem=host?.id||'';
+    if(pending||add.hidden)add.removeAttribute('href');
+    else add.href=editorHref(null,host);
+    add.setAttribute('aria-disabled',String(!!pending));
     $('#item-table').hidden=hidden||!matches.length;
     $('#no-match').hidden=hidden||!!matches.length||!items.length;
     $('#no-items').hidden=hidden||!!items.length;
@@ -119,12 +129,6 @@
     const filter=$('#filter-category'), selected=filter.value;
     filter.replaceChildren(new Option('All',''),...cats().map(c=>new Option(c.name+(c.active?'':' · Archived'),c.id)));
     filter.value=cat(selected)?selected:'';
-    const host=cat(selected)?.active?cat(selected):cats().find(c=>c.active);
-    const add=$('#new-item');
-    add.hidden=categoryView||!host||$('#menu-list').hidden;
-    if(host){add.dataset.newItem=host.id;add.href=editorHref(null,host);}
-    if(pending)add.removeAttribute('href');
-    add.setAttribute('aria-disabled',String(!!pending));
     renderItems();
     renderCategories();
     const load=$('#read-state');load.innerHTML='';
@@ -459,7 +463,16 @@
       if(host?.id===params.get('category')&&!cat(host.id))categories.push(host);
     }catch{/* No host in this fixture. */}
   }
-  if(params.has('returnItem')&&!params.get('item'))$('#filter-category').add(new Option('',params.get('category'),true,true));
+  if(params.has('filters')){
+    try{
+      const values=JSON.parse(params.get('filters'));
+      if(Array.isArray(values)&&values.length===filterIds.length)filterIds.forEach((id,i)=>{
+        const control=$('#'+id),value=values[i];
+        if(id==='filter-category'&&cat(value))control.add(new Option('',value,true,true));
+        else if(id==='search-items'||[...control.options].some(o=>o.value===value))control.value=value;
+      });
+    }catch{/* Ignore malformed review links. */}
+  }
   render();
   if(['expanded','availability','row-menu'].includes(state)){
     addEventListener('load',()=>document.querySelector('[data-item=burger]').scrollIntoView({block:'center'}));
@@ -469,8 +482,13 @@
   if(state==='items-ended'||state==='items-reauth')session(state==='items-ended'?'ended':'idle');
   // An unchanged answer names the version still in force; it never claims a save. A clean return from a
   // new item has no record, so focus goes back to its opener (New category if that category is gone).
-  if(returned){if(params.get('saved')==='1')page(returned.name+' saved.','status',false);else if(params.get('saved')==='unchanged'&&/^\d+$/.test(params.get('version')||''))page('Nothing changed. Menu version '+params.get('version')+' is still current.','status',false);focus(editSelector('item',returned.id));}
-  else if(params.has('returnItem')&&!params.get('item')){const opener=$('[data-new-item="'+CSS.escape(params.get('category')||'')+'"]');opener?opener.focus():focus('#new-category');}
+  if(returned){
+    const opener=$(editSelector('item',returned.id));
+    if(params.get('saved')==='1')page(returned.name+' saved.','status',!opener);
+    else if(params.get('saved')==='unchanged'&&/^\d+$/.test(params.get('version')||''))page((opener?'':returned.name+' · ')+'Nothing changed. Menu version '+params.get('version')+' is still current.','status',!opener);
+    else if(!opener)page(returned.name+' was not changed.');
+    opener?.focus();
+  }else if(params.has('returnItem')&&!params.get('item'))focus($('#new-item').hidden?'#new-category':'#new-item');
   function directForm(kind='rename',id='mains'){openForm(kind,id,kind==='create'?'#new-category':kind==='categories'?'#reorder-categories':kind==='items'?'[data-reorder="'+id+'"]':'[data-rename="'+id+'"]');if(kind==='rename')$('#menu-name').value='Main plates';}
   function directAnswer(answer){$('#fixture-response').value='pending';submit();finish(answer);$('#fixture-response').value='saved';}
   const formStates=['category','rename','rename-archived','category-invalid','invalid-long','invalid-control','saving','saved','duplicate-create','duplicate-rename','failure','unknown','unknown-changed','unknown-read-failed','stale','stale-read-failed','unsaved','unsaved-logout','leave-pending','leave-unknown','reauth','bo01-draft','reauth-decision','bo01-decision'];

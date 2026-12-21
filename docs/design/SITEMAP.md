@@ -337,7 +337,9 @@ eight hours (FR-A2b, FR-B1). Reports and audit prioritise reading dense tables.
 ├── BO-08 [SCREEN] Settings ......................... FR-B1, B7, M1, M5, G1
 │   ├── [INLINE] Currency + precision — fixed, shown only .. FR-B1, M1
 │   ├── [INLINE] Idle limits — separate Save for future sign-ins  FR-B1, J3
-│   │   └── [INLINE] Required, whole minutes, POS 1–30 and office 15–120  AC-37
+│   │   ├── [INLINE] Required, whole minutes, POS 1–30 and office 15–120  AC-37
+│   │   ├── [INLINE] Idle limits changed — compare draft and current pair
+│   │   └── [INLINE] Outcome unknown, read failed — Try again repeats the read
 │   ├── [INLINE] Tax and service charge — switches and kept rates  FR-B1
 │   ├── [INLINE] Settings edit — whole set, one version .... FR-B1
 │   ├── [MODAL] Rate or switch change — future orders only  FR-B1, AC-36

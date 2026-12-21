@@ -147,6 +147,7 @@ function measure({name,selector}){
     await filter('stock','o','Out of stock');
     check(await visible('#no-match')&&await p.evaluate(()=>MenuFixture.commands.length===1),'Stock filter is read only');
     await filter('stock','al','All');
+    check(await p.locator('[data-expand=burger]').getAttribute('aria-label')==='3 variants for Burger','Expander begins with its visible count and noun');
     await press('[data-expand=burger]','Space');
     check((await text('#variants-burger')).includes('-10.000')&&await p.locator('#variants-burger button').count()===0,'Read-only signed variant delta');
     await press('[data-stock=burger]');
@@ -172,6 +173,54 @@ function measure({name,selector}){
     await p.waitForFunction(()=>!!window.ItemFixture);
     check(await value('#item-name')==='Burger (copy 2)','Duplicate avoids an active copy name');
   }
+  async function walkReturn(){
+    await go('menu');
+    await press('#new-item');await p.waitForFunction(()=>!!window.ItemFixture);
+    check(await value('#item-category')==='','All categories starts unchosen');
+    await press('#cancel-edit');await p.waitForFunction(()=>!!window.MenuFixture);
+    await p.locator('#filter-category').selectOption('seasonal');
+    await press('#new-item');await p.waitForFunction(()=>!!window.ItemFixture);
+    check(await value('#item-category')==='','Archived category starts unchosen');
+    await fill('#item-name','Plum');await fill('#item-price','25000');await press('#save-item');
+    check(await text('#item-category-error')==='Choose a category.'&&await p.evaluate(()=>!ItemFixture.commands.length&&document.activeElement.id==='item-category'),'Unchosen category blocks create');
+    await go('menu');
+    await p.locator('#filter-category').selectOption('mains');
+    await press('#new-item');await p.waitForFunction(()=>!!window.ItemFixture);
+    check(await value('#item-category')==='mains','Active category preselected');
+    await press('#cancel-edit');await p.waitForFunction(()=>!!window.MenuFixture);
+    await fill('#search-items','bur');
+    await p.locator('#filter-status').selectOption('All');
+    await p.locator('#filter-stock').selectOption('Available');
+    await press('[data-actions=burger]');await press('[data-edit=burger]');await p.waitForFunction(()=>!!window.ItemFixture);
+    await fill('#item-name','Sandwich');await press('#save-item');await p.waitForFunction(()=>!!window.MenuFixture);
+    check(await value('#search-items')==='bur'&&await value('#filter-category')==='mains'&&await value('#filter-status')==='All'&&
+      await value('#filter-stock')==='Available'&&await visible('#no-match')&&await text('#page-status')==='Sandwich saved.'&&
+      await p.evaluate(()=>document.activeElement.id==='page-status'),'Return keeps all filters and focuses named result for a renamed item');
+  }
+  async function walkIdleRecovery(){
+    await go('settings','idle-stale');
+    check(await value('#pos-idle')==='5'&&await value('#office-idle')==='60'&&await text('#pos-current')==='Current value: 10 minutes'&&
+      await text('#office-current')==='Current value: 30 minutes'&&await p.locator('#save-idle').isDisabled(),'Compare both current limits with unchanged draft before choosing');
+    await press('#use-idle');
+    check(await value('#pos-idle')==='10'&&await value('#office-idle')==='30'&&await p.evaluate(()=>SettingsFixture.commands===1),'Use current pair sends nothing');
+    await go('settings','idle-stale');await pending();await press('#keep-idle');
+    check(await value('#pos-idle')==='5'&&await value('#office-idle')==='60'&&await p.evaluate(()=>SettingsFixture.commands===1),'Keep preserves both draft limits without a save');
+    await press('#save-idle');await finish();
+    check((await text('#pos-limit')).startsWith('5 minutes')&&(await text('#office-limit')).startsWith('60 minutes')&&
+      await p.evaluate(()=>SettingsFixture.commands===2&&SettingsFixture.version===4),'Explicit save after Keep compares against the new pair');
+    for(const discard of [false,true]){
+      await go('settings','idle-unknown-read-failed');
+      const withheld=()=>p.evaluate(()=>['pos-limit','office-limit','pos-current','office-current'].every(id=>!document.getElementById(id).textContent));
+      check(await withheld()&&await p.locator('#save-idle').isDisabled()&&await value('#pos-idle')==='5','Failed read withholds current pair, preserves draft');
+      if(discard){
+        await press('#cancel-idle');await press('#discard');
+        check(await withheld()&&!await visible('#idle-view')&&!await visible('#change-idle')&&await visible('#retry-idle'),'Discard leaves no stale facts');
+      }
+      await press('#retry-idle');
+      check(await p.evaluate(()=>SettingsFixture.commands===1&&SettingsFixture.rereads===2)&&
+        (discard?(await text('#pos-limit')).startsWith('5 minutes'):await visible('#idle-choices')&&await value('#pos-idle')==='5'),'Retry reads only, '+(discard?'after discard':'before comparing a changed pair'));
+    }
+  }
   async function walkSettings(){
     await go('settings','first-run');
     const on=k=>p.locator('#'+k+'-switch').getAttribute('aria-checked');
@@ -192,6 +241,16 @@ function measure({name,selector}){
     await press('[data-change=tax]');
     await press('#tax-switch','Space');await press('#service-switch','Space');
     check(await value('#tax-rate')==='10'&&await value('#service-rate')==='5'&&await on('tax')==='true'&&await on('service')==='true','Rates restored');
+    await press('#save-settings');
+    check(await text('#confirm-effect')==='Turning tax on shows the tax line on new orders. Prices include tax, so they do not go up. Turning the service charge on adds it to new orders and raises their total by the charge.','Both switch-on effects');
+    await go('settings','service-off');
+    await fill('#service-rate','0');await press('#service-switch','Space');await pending();await press('#save-settings');
+    check(await text('#confirm-effect')==='The new service charge is 0%, so turning it on does not change the total of new orders.','New service rate zero replaces increase');
+    await press('#confirm-save');await finish();
+    await press('[data-change=service]');
+    await fill('#service-rate','5');await press('#service-switch','Space');await press('#save-settings');
+    check((await text('#confirm-changes')).includes('from 0% to 5%')&&
+      await text('#confirm-effect')==='The service charge was 0%, so turning it off does not change the total of new orders.','Previous rate zero replaces decrease even with a new stored rate');
     await go('settings');
     await pending();await press('#change-idle');
     for(const [pos,office] of [['',''],['2.5','5.5'],['0','121'],['31','14']]){
@@ -212,6 +271,9 @@ function measure({name,selector}){
     await go('tables','empty');
     await press('#first-table');
     check(await value('#table-seats')===''&&await p.locator('#table-seats').evaluate(e=>e.required),'Seats starts blank and required');
+    await press('#save-table');
+    check(await text('#label-error')==='Enter a table label.'&&await text('#seats-error')==='Enter a seat count from 1 to 20.'&&
+      await p.evaluate(()=>!TableFixture.commands&&document.activeElement.id==='table-label'),'Both required errors together, label focused first');
     await fill('#table-label','Garden');
     for(const v of ['','0','2.5','21']){
       await fill('#table-seats',v);await press('#save-table');
@@ -258,11 +320,19 @@ function measure({name,selector}){
       await go('floor',state);await record(p,'floor-'+state,'.floor-seats',n);
     });
     for(const [screen,states] of Object.entries({
-      menu:['default','empty','no-match','overflow','archived','row-menu','categories','reorder-items-stale','items-reauth','items-ended'],
-      settings:['first-run','tax-off','service-off','switches-off','idle-edit','idle-empty','idle-format','idle-saved','idle-unchanged','idle-failure','idle-unknown','idle-pending'],
-      tables:['create','seats-empty','seats-format','seats-range']
+      menu:['loading','error','items-partial','item-archived','item-restored','duplicate-item-restore','eightysix','available','leaserejected',
+        ...['86','available','item-archive','item-restore'].flatMap(command=>['pending','failure','unknown','session'].map(result=>result+'-'+command)),
+        'default','empty','no-match','overflow','archived','row-menu','categories','reorder-items-stale','items-reauth','items-ended'],
+      settings:['first-run','tax-off','service-off','switches-off','idle-edit','idle-empty','idle-format','idle-saved','idle-unchanged','idle-failure','idle-unknown','idle-pending','idle-stale','idle-unknown-read-failed'],
+      tables:['create','both-empty','seats-empty','seats-format','seats-range']
     }))for(const state of states)await isolated(screen+'-'+state,async()=>{
-      await go(screen,state);await record(p,screen+'-'+state,'button');
+      await go(screen,state);
+      const marker=screen==='menu'?({
+        loading:'#read-state p',error:'#retry-read','items-partial':'#retry-read',leaserejected:'#phase-note'
+      }[state]||(state.startsWith('session-')?'#menu-reauth[open]':
+        /^(pending-|failure-|unknown-|item-archived|item-restored|duplicate-item-restore|eightysix|available)/.test(state)?'#page-status':'button')):
+        ({'idle-stale':'#idle-choices','idle-unknown-read-failed':'#retry-idle','both-empty':'#seats-error'}[state]||'button');
+      await record(p,screen+'-'+state,marker);
       if(screen==='menu'&&state==='overflow'){
         const diff=await p.evaluate(()=>{
           const owner=document.querySelector('.bocontent');owner.scrollTop=1000;
@@ -271,9 +341,9 @@ function measure({name,selector}){
         check(Math.abs(diff)<1,'Sticky library header',diff);
       }
     });
-    for(const walk of [walkMenu,walkSettings,walkTables])await isolated(walk.name,walk);
+    for(const walk of [walkMenu,walkReturn,walkSettings,walkIdleRecovery,walkTables])await isolated(walk.name,walk);
   }
-  check(report.measurements.length===200,'All screen measurements',report.measurements.length);
+  check(report.measurements.length===340,'All screen measurements',report.measurements.length);
   await context.close();
 })().catch(e=>check(false,'Run',e.stack)).finally(async()=>{
   if(browser)await browser.close();

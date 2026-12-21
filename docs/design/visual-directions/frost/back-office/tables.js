@@ -17,7 +17,6 @@
     note.hidden=!text;note.textContent=text;
     seats.setAttribute('aria-invalid',String(!!text));
     seats.setAttribute('aria-describedby',text?'seats-error seats-help':'seats-help');
-    if(text)seats.focus();
   }
   seats.oninput=()=>seatError('');
   const uncertain=()=>pending || result.startsWith('unknown');
@@ -134,15 +133,13 @@
     if(!editor||pending)return;
     $('#table-label').value=$('#table-label').value.trim();const value=$('#table-label').value;
     const error=!value?copy.empty:value.length>32?copy.long:/\p{Cc}/u.test(value)?copy.control:'';
-    if(error){fieldError(error);set(!value?'invalid-empty':value.length>32?'invalid-long':'invalid-control');return;}
-    fieldError('');
     const raw=seats.value.trim();
     const issue=!raw?'empty':!/^\d+$/.test(raw)?'format':Number(raw)<1||Number(raw)>20?'range':'';
-    if(issue){
-      seatError({empty:'Enter a seat count from 1 to 20.',format:'Use a whole number from 1 to 20.',range:'Use 1 to 20 seats.'}[issue]);
-      set('seats-'+issue);return;
-    }
-    seatError('');seats.value=String(Number(raw));
+    seatError({empty:'Enter a seat count from 1 to 20.',format:'Use a whole number from 1 to 20.',range:'Use 1 to 20 seats.'}[issue]||'');
+    fieldError(error);
+    if(error){set(!value&&!raw?'both-empty':!value?'invalid-empty':value.length>32?'invalid-long':'invalid-control');return;}
+    if(issue){seats.focus();set('seats-'+issue);return;}
+    seats.value=String(Number(raw));
     if(response==='saved'&&(!current()||current().active)&&rows.some(r=>r.active&&r.id!==editor.id&&r.label.toLowerCase()===value.toLowerCase()))response='duplicate';
     send(snapshot(),response);
   }
@@ -237,6 +234,7 @@
   if(initial==='overflow')rows=Array.from({length:60},(_,i)=>({id:'floor-'+i,seats:i%20+1,label:i===0?longest:'Table '+String(i+1).padStart(2,'0'),active:i<52}));
   renderList();
   const formStates=['create','rename','rename-inactive','invalid-empty','invalid-long','invalid-control','saving','duplicate-create','duplicate-rename','duplicate-reactivate','failure','unknown','unknown-read-failed','unsaved','unsaved-escape','unsaved-back','unsaved-rail','unsaved-logout','leave-pending','leave-unknown','reauth','bo01-draft','reauth-decision','bo01-decision'];
+  if(initial==='both-empty'){openForm();submit();}
   if(initial.startsWith('seats-')){
     openForm('t2');seats.value={'seats-empty':'','seats-format':'2.5','seats-range':'21'}[initial];submit();
   }
@@ -245,6 +243,7 @@
     const inactive=['rename-inactive','duplicate-reactivate'].includes(initial);
     if(initial==='duplicate-reactivate')rows.find(r=>r.id==='t4').label='Table 1';
     openForm(creating?null:inactive?'t4':'t2');
+    if(initial.startsWith('invalid-'))seats.value='4';
     if(!['create','rename','rename-inactive','duplicate-reactivate'].includes(initial))$('#table-label').value='Window 2';
     if(initial==='invalid-empty'){$('#table-label').value='';fieldError(copy.empty);}
     if(initial==='invalid-long'){$('#table-label').value=longest+'Z';fieldError(copy.long);}

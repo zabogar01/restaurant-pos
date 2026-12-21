@@ -146,9 +146,15 @@
       if(before[k]!==values[k])lines.push(byKey(k).label+' from '+percentText(before[k])+'% to '+percentText(values[k])+'%');
       if(before[flag]!==values[flag]){
         lines.push(label+' from '+onText(before[flag])+' to '+onText(values[flag])+' · '+percentText(values[k])+'%');
-        if(values[flag])effects.push(label+' will use the stored rate on new orders.');
-        else if(k==='tax')effects.push('Turning tax off removes the tax line from new orders. Prices include tax, so they do not go down.');
-        else effects.push('Turning the service charge off removes its line and lowers the total of new orders by the charge.'+(before.service===0?' At 0% the total stays the same.':''));
+        if(k==='tax'){
+          effects.push(values.taxOn?'Turning tax on shows the tax line on new orders. Prices include tax, so they do not go up.':'Turning tax off removes the tax line from new orders. Prices include tax, so they do not go down.');
+        }else if(values.serviceOn){
+          if(values.service&&before.service!==values.service)effects.push('The new rate is '+percentText(values.service)+'%.');
+          effects.push(values.service===0?'The new service charge is 0%, so turning it on does not change the total of new orders.':'Turning the service charge on adds it to new orders and raises their total by the charge.');
+        }else{
+          if(before.service&&before.service!==values.service)effects.push('The previous rate was '+percentText(before.service)+'%.');
+          effects.push(before.service===0?'The service charge was 0%, so turning it off does not change the total of new orders.':'Turning the service charge off removes its line and lowers the total of new orders by the charge.');
+        }
       }else if(!values[flag])effects.push(label+' stays off. The new rate is kept for next time.');
     }
     $('#confirm-emergency p:last-of-type').textContent=effects.length?'Decide whether to save the rate settings before opening print incidents.':'Decide whether to save the new rates before opening print incidents.';
@@ -221,24 +227,37 @@
      A session setting never advances the version used by orders. */
   const limits=[['pos',1,30],['office',15,120]];
   const idleField=k=>$('#'+k+'-idle');
-  let savedLimits={pos:10,office:60}, idleForm=null;
+  // The proposed session command compares both opening values, independently
+  // of the order settings version. A failed read leaves no displayable facts.
+  let serverLimits={pos:10,office:60}, savedLimits={...serverLimits}, idleForm=null;
+  const limitsDiffer=(a,b)=>limits.some(([k])=>a[k]!==b[k]);
+  const minutes=value=>value+(value===1?' minute':' minutes');
   function renderLimits(){
     $('#idle-part').hidden=sRead!=='ready';
-    $('#idle-view').hidden=$('#change-idle').hidden=!!idleForm;
+    $('#idle-view').hidden=$('#change-idle').hidden=!!idleForm||!savedLimits;
+    $('#idle-unavailable').hidden=!!savedLimits;
+    $('#retry-idle').disabled=$('#change-idle').disabled=busy();
     $('#idle-form').hidden=!idleForm;
-    $('#change-idle').disabled=busy();
+    $('#idle-choices').hidden=!idleForm?.stale;
     for(const [key,min,max] of limits){
-      const value=savedLimits[key];
-      $('#'+key+'-limit').textContent=value+(value===1?' minute':' minutes')+' · Range '+min+' to '+max;
+      $('#'+key+'-limit').textContent=savedLimits?minutes(savedLimits[key])+' · Range '+min+' to '+max:'';
+      const note=$('#'+key+'-current');
+      note.hidden=!idleForm?.stale;
+      note.textContent=note.hidden?'':'Current value: '+minutes(savedLimits[key]);
       idleField(key).disabled=busy();
+      idleDescription(key);
     }
-    $('#save-idle').disabled=busy();
+    $('#save-idle').disabled=busy()||!savedLimits||!!idleForm?.stale;
+  }
+  function idleDescription(k){
+    const ids=['error','current','help'].map(s=>k+'-'+s).filter(id=>!$('#'+id).hidden);
+    idleField(k).setAttribute('aria-describedby',ids.join(' '));
   }
   function idleError(k,text){
     const note=$('#'+k+'-error');
     note.hidden=!text;note.textContent=text;
     idleField(k).setAttribute('aria-invalid',String(!!text));
-    idleField(k).setAttribute('aria-describedby',(text?note.id+' ':'')+k+'-help');
+    idleDescription(k);
   }
   function openLimits(){
     clearStatuses();
@@ -251,10 +270,10 @@
     if(inFlight?.kind==='idle')inFlight.discarded=true;
     idleForm=null;
     for(const [k] of limits){idleField(k).value='';idleError(k,'');}
-    renderLimits();if(focus)$('#change-idle').focus();
+    renderLimits();if(focus)$(savedLimits?'#change-idle':'#retry-idle').focus();
   }
   function submitLimits(response=$('#fixture-response').value){
-    if(!idleForm||busy())return;
+    if(!idleForm||busy()||!savedLimits||idleForm.stale)return;
     const values={};let first;
     for(const [k,min,max] of limits){
       const raw=idleField(k).value.trim(),range=min+' to '+max;
@@ -265,29 +284,67 @@
       else values[k]=Number(raw);
     }
     if(first){first.focus();return;}
-    send({kind:'idle',op:'save',values,form:idleForm},response);
+    send({kind:'idle',op:'save',values,base:{...idleForm.opening},form:idleForm},response);
   }
   function idleNotice(kind,text){
     const n=$('#idle-notice');
     n.hidden=!text;n.textContent=text;n.dataset.kind=kind;
     n.setAttribute('role',kind==='failure'?'alert':'status');
   }
+  function showLimitRead(){
+    if(!idleForm){renderLimits();$(savedLimits?'#change-idle':'#retry-idle').focus();return;}
+    idleForm.uncertain=true;
+    idleForm.stale=!!savedLimits&&limitsDiffer(savedLimits,idleForm.opening);
+    idleNotice('unknown',savedLimits?
+      'Outcome not confirmed. The idle limits were read again. POS '+savedLimits.pos+' min · Back office '+savedLimits.office+' min. Your draft is kept. Nothing was sent again.'+
+        (idleForm.stale?' The limits changed. Choose which to keep.':''):'Your draft is kept. Try again to read the limits before saving.');
+    renderLimits();
+    $(savedLimits?'#idle-notice':'#retry-idle').focus();
+    set(savedLimits?'idle-unknown':'idle-unknown-read-failed');
+  }
+  $('#retry-idle').onclick=()=>{
+    rereads++;savedLimits={...serverLimits};
+    showLimitRead();
+    if(!idleForm)set('default');
+  };
+  function resolveLimits(keep){
+    idleForm.opening={...savedLimits};
+    idleForm.stale=false;
+    if(!keep){
+      for(const [k] of limits){idleField(k).value=savedLimits[k];idleError(k,'');}
+      idleForm.uncertain=false;
+    }
+    idleNotice('resolved',keep?'Your draft is kept. Press Save to apply it to the current limits.':'The form now shows the current limits. Nothing was sent.');
+    renderLimits();(keep?$('#save-idle'):idleField('pos')).focus();set('idle-edit');
+  }
+  $('#keep-idle').onclick=()=>resolveLimits(true);
+  $('#use-idle').onclick=()=>resolveLimits(false);
   function finishLimits(response,cmd){
-    const changed=limits.some(([k])=>savedLimits[k]!==cmd.values[k]);
-    if(response==='saved'||response==='unknown-changed')savedLimits={...cmd.values};
-    if(cmd.discarded||cmd.form!==idleForm){status('idle','');return;}
+    const silent=cmd.foreign||cmd.discarded||cmd.form!==idleForm;
+    if(response==='stale'){
+      serverLimits.office=cmd.base.office===30?60:30;
+      response='saved';
+    }
+    const stale=limitsDiffer(serverLimits,cmd.base);
+    const changed=limitsDiffer(serverLimits,cmd.values);
+    // In the failed-read example the write did land. Only a later read can
+    // reveal that pair, and even then the screen cannot infer who saved it.
+    if(!stale&&['saved','unknown-changed','unknown-read-failed'].includes(response))serverLimits={...cmd.values};
+    if(response.startsWith('unknown'))rereads++;
+    savedLimits=response==='unknown-read-failed'?null:{...serverLimits};
+    if(silent){if(!cmd.foreign)status('idle','');return;}
+    if(response==='saved'&&stale){
+      idleForm.stale=true;
+      idleNotice('stale','Idle limits changed while you were editing. Nothing was saved. Compare the current values with your draft and choose which to keep.');
+      renderLimits();$('#idle-notice').focus();set('idle-stale');return;
+    }
     if(response==='saved'){
       closeLimits();
       status('idle',changed?'Idle limits saved. The new limits apply to sign-ins after saving. Everyone already signed in, including you, keeps the limit they signed in under.':'Nothing changed. The idle limits are unchanged.');
       set(changed?'idle-saved':'idle-unchanged');return;
     }
-    if(response.startsWith('unknown')){
-      rereads++;idleForm.uncertain=true;
-      idleNotice('unknown','Outcome not confirmed. '+(response==='unknown-read-failed'?'The idle limits could not be read again.':'The idle limits were read again. POS '+savedLimits.pos+' min · Back office '+savedLimits.office+' min.')+' Your draft is kept. Nothing was sent again.');
-      set('idle-unknown');
-    }else{
-      idleNotice('failure','Something went wrong. '+FORM.failure);set('idle-failure');
-    }
+    if(response.startsWith('unknown')){showLimitRead();return;}
+    idleNotice('failure','Something went wrong. '+FORM.failure);set('idle-failure');
     renderLimits();idleField('pos').focus();
   }
   $('#change-idle').onclick=()=>leave(openLimits,'switch');
@@ -406,7 +463,7 @@
   function finish(response,cmd=inFlight){
     if(!cmd)return;
     // A previous manager's command: its success lands silently; nothing is announced or focused.
-    if(cmd.foreign){if(response==='saved'||response==='unknown-changed'){if(cmd.kind==='idle')savedLimits={...cmd.values};else if(cmd.kind==='method')applyMethod(cmd);else if(cmd.base===(server?.version??null)&&!(server&&same(cmd.values,server.values)))commit(cmd.values,ME,NOW);}renderAll();return;}
+    if(cmd.foreign){if(response==='saved'||response==='unknown-changed'){if(cmd.kind==='idle')finishLimits(response,cmd);else if(cmd.kind==='method')applyMethod(cmd);else if(cmd.base===(server?.version??null)&&!(server&&same(cmd.values,server.values)))commit(cmd.values,ME,NOW);}renderAll();return;}
     if(response==='idle'||response==='ended'){
       inFlight=null;
       if(cmd.kind==='idle')idleNotice('','');
@@ -452,7 +509,7 @@
     set(uncertain()?(pendingSave?'leave-pending':'leave-unknown'):which==='method'?(reason==='cancel'?'method-unsaved':reason==='switch'?'method-unsaved-switch':'unsaved-'+reason):reason==='cancel'?'unsaved':'unsaved-'+reason);
   }
   function workFocus(){
-    if(idleForm)return busy()?$('#idle-notice'):$('#idle-form').contains(lastField)?lastField:idleField('pos');
+    if(idleForm)return !savedLimits?$('#retry-idle'):busy()||idleForm.stale?$('#idle-notice'):$('#idle-form').contains(lastField)?lastField:idleField('pos');
     if(inFlight&&!inFlight.discarded)return inFlight.kind==='settings'?$('#settings-notice'):$('#method-notice');
     if(form)return lastField&&$('#settings-form').contains(lastField)&&!lastField.disabled?lastField:field(FIELDS[0]);
     return $('#method-name');
@@ -483,7 +540,7 @@
       if(heldConfirm&&confirm){O.open($('#rate-confirm'),$('#confirm-back'));set('confirm-rates');}
       else if(heldDecision&&departure){O.open($('#departure'),$('#stay'));set(departure.which==='method'?'method-unsaved':'unsaved');}
       else if(settled)flushAnswer();
-      else if(idleForm){workFocus().focus();set(busy()?'idle-pending':idleForm.uncertain?'idle-unknown':'idle-edit');}
+      else if(idleForm){workFocus().focus();set(busy()?'idle-pending':!savedLimits?'idle-unknown-read-failed':idleForm.uncertain?'idle-unknown':idleForm.stale?'idle-stale':'idle-edit');}
       else if(inFlight&&!inFlight.discarded){set(inFlight.kind==='settings'?'saving':inFlight.op==='save'?'method-saving':'method-pending-'+inFlight.op);(inFlight.kind==='settings'?$('#settings-notice'):inFlight.op==='save'?$('#method-notice'):$('#methods-status')).focus();}
       else if(form||mEditor){workFocus().focus();set(form?(form.uncertain?'unknown':'edit'):'method-rename');}
       else{set('default');firstOpener()?.focus();}

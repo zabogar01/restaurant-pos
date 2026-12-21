@@ -30,10 +30,10 @@
   const stressIndex=/^long-\d+$/.test(id)?Number(id.slice(5)):-1;
   if(!row&&stressIndex>=0){row={id,name:('Menu item '+String(stressIndex+1).padStart(2,'0')+' ').padEnd(80,'W'),category:'mains',variants:3,modifiers:2,active:true,available:true,order:20+stressIndex};row.price='99999999';}
   if(state==='archived-eightysix'&&row)row={...row,available:false};
-  let missing=(!isNew&&!row)||(isNew&&!category(params.get('category')||'mains'))||state==='not-found';
+  let missing=(!isNew&&!row)||(isNew&&params.get('category')&&!category(params.get('category')))||state==='not-found';
   const optionRows=(kind,n)=>Array.from({length:n},(_,i)=>({id:kind+'-'+(i+1),name:(kind==='variant'?['Regular','Large','Small']:['Extra cheese','Bacon','No onion'])[i]||kind+' '+(i+1),delta:(kind==='variant'?['0','20000','-10000']:['15000','20000','0'])[i]||'0'}));
   let server=isNew?null:row?{...copy(row),variants:row.variantRows||optionRows('variant',row.variants),modifiers:row.modifierRows||optionRows('modifier',row.modifiers)}:null;
-  const blank=()=>({id:null,name:'',category:params.get('category')||'mains',price:'',variants:[],modifiers:[]});
+  const blank=()=>({id:null,name:'',category:category(params.get('category'))?.active?params.get('category'):'',price:'',variants:[],modifiers:[]});
   let original=copy(server||blank()), draft=copy(original), current=copy(server), version=12, base=12, factsVersion=12;
   let pending=null, held=null, gate=null, decisionHeld=false, leaveAction=null, otherStep=0, unknown=false, stale=false, readFailed=false, refusedCategory=false, closed=false, seq=0, lastField='item-name', savedAnswer=null;
   const duplicating=isNew&&row&&params.has('copyName');
@@ -188,6 +188,7 @@
   function reread(succeeds=true){fx.reads++;readFailed=!succeeds;if(succeeds){current=copy(server);factsVersion=version;}}
   function summary(r){return {id:r.id,name:r.name,category:r.category,price:r.price,variantRows:r.variants,modifierRows:r.modifiers,variants:r.variants.filter(x=>!x.removed).length,modifiers:r.modifiers.filter(x=>!x.removed).length,active:r.active??true,available:r.available??true,order:r.order??records.length};}
   function returnHref(answer=false){const q=new URLSearchParams({item:answer?savedAnswer.id:params.get('returnItem')||(!isNew?id:''),returnItem:params.get('returnItem')||'',category:answer?savedAnswer.category:original.category});if(answer){q.set('returnedItem',JSON.stringify(summary(savedAnswer)));if(answer==='unchanged'){q.set('saved','unchanged');q.set('version',String(version));}else q.set('saved','1');q.set('returnedCategory',JSON.stringify(category(savedAnswer.category)));}else if(row&&(!isNew||duplicating))q.set('returnedItem',JSON.stringify(row));
+    if(params.has('filters'))q.set('filters',params.get('filters'));
     if(library)q.set('library',JSON.stringify(library));
     if(params.has('size'))q.set('size','window');
     if(!answer&&suppliedCategory)q.set('returnedCategory',JSON.stringify(suppliedCategory));
@@ -317,6 +318,7 @@
   if(badName){const [,kind,reason]=badName,limit=kind==='item'?64:32;const value=reason==='empty'?'':reason==='long'?'W'.repeat(limit+1):reason==='control'?'Name\u0007':'Regular';if(kind==='item')draft.name=value;else{const list=draft[listKey(kind)];list[1].name=reason==='duplicate'?list[0].name.toUpperCase():value;}validate();}
   const badMoney=state.match(/^invalid-(base|variant-delta|modifier-delta)-(empty|format|bounds|negative)$/);
   if(badMoney){const [,kind,reason]=badMoney,value=reason==='empty'?'':reason==='format'?{base:'1000.5','variant-delta':'-10.000,5','modifier-delta':'twelve'}[kind]:reason==='bounds'?'100000000':'-1';if(kind==='base')draft.price=value;else draft[kind==='variant-delta'?'variants':'modifiers'][0].delta=value;validate();}
+  if(['duplicate-create','create-category-archived'].includes(state))draft.category='mains';
   if(['duplicate-create','duplicate-rename','duplicate-archived-category'].includes(state)){draft.name=state==='duplicate-archived-category'?'Apple Pie':isNew?'Burger':'Chicken Wings';if(isNew)draft.price='100000';render();answer('duplicate');}
   if(['saving','saved','failure','unknown','unknown-changed','unknown-read-failed','leave-pending','leave-unknown','unsaved','unsaved-logout','reauth','bo01-draft','reauth-decision','bo01-decision','stale','stale-read-failed','stale-same','stale-removed','stale-duplicate','move-category-archived'].includes(state))typeDraft();
   if(['saving','leave-pending'].includes(state)){$('#fixture-response').value='pending';submit();}
