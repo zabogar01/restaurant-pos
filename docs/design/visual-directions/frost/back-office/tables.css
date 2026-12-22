@@ -21,3 +21,7 @@
 html[data-state='overflow'] #tables-list td { padding: var(--frost-table-cell-tight-padding); }
 /* Keep programmatically focusable pending openers visually inert as well. */
 #new-table[aria-disabled='true'], #table-rows button[aria-disabled='true'] { background: var(--frost-unavailable); color: var(--frost-unavailable-text); border-color: var(--frost-disabled-border); border-style: dashed; cursor: default; }
+
+#table-form label[for=table-seats] { margin-top: var(--frost-space-5); }
+#seats-help, .table-seats { font-size: var(--frost-text-12); color: var(--frost-muted); }
+.table-seats { display: inline-block; white-space: nowrap; font-weight: var(--frost-weight-regular); }

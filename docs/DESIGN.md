@@ -855,7 +855,7 @@ device testing, and nothing is moved or merged to compensate.
 Use these rules for both clients from 360 to 1920 CSS pixels wide (NFR-5,
 NFR-6 and AC-38). They supersede the original frame dimensions and any
 single-width placement in the component notes. The [Frost gallery](design/visual-directions/frost/responsive.html)
-opens eight existing drawings at the five review sizes. “Fit this window”
+opens the review drawings at all five sizes. “Fit this window”
 uses the actual browser window. The surrounding review area can pan across
 a larger drawing. The client inside it never scrolls sideways.
 
@@ -1035,8 +1035,13 @@ the right edge with 8px gaps. Wrap names and status. Where a denser table
 cannot fit its full figures, headers and controls, contain horizontal
 scrolling in a keyboard-focusable region labelled by the table caption.
 Keep the subject visible while comparing amounts, preserve every column,
-and scroll the focused action fully into view. None of the eight drawings
-needs this scroller. The first dense example is the BO-12 audit table,
+and scroll the focused action fully into view. BO-03 fits without this
+scroller. Below 1024 keep Item,
+Availability and Actions. Put category, any hidden reason and the full price
+under the name, followed by the variant count. Give detail rows the same
+three-column span. On a phone give the pill, expander and Actions at least
+48px in each dimension. At 1024 and above use five columns with Category
+and Price between Item and Availability. The first dense example is the BO-12 audit table,
 where the time, action, outcome, actor, approver, order, summary and detail
 columns need to stay together. Reports stack figure groups in reading order.
 For an editor with children, stack name, amount,
@@ -1482,28 +1487,16 @@ wherever they appear.
 2. **Form controls — mixed coverage (updated by DESIGN-012, awaiting review).**
    Native text, secret, select and radio controls now have shared Frost fixtures
    in `frost/back-office/patterns.html`, including focus, invalid, read-only and
-   disabled states. Checkbox and custom toggle patterns remain absent. A 40px text field is
-   rendered in the Frost category modal (`frost/back-office/menu.html:142`,
-   `field-small`) through the shared `.field` rules — inherited, and the
-   modal was not a reviewed screen. The back-office 86 switch is a row-level
-   pill button plus a tag; the item editor and settings screens are absent.
-   The complete login composition remains a slice B gap. DESIGN-015 supplies
-   BO-01’s exact copy and states for the provisional Phase 0 Frost form using
-   DESIGN-012 controls. The existing drawing is a greyscale wireframe, which
-   loads `wireframe.css`, not `visual.css`: two 40px field boxes and
-   a full-width primary button, in greyscale. Its invalid state is
-   specified (`field-small-invalid`: the 56px treatment at 40px) and shown
-   in the office category modal's `category-invalid` state — a BO-03 state
-   added on 2026-09-14 by the lead's ruling in DESIGN-005, with *Create*
-   disabled so the refusal is visible; its resting look is still the
-   inherited `.field` rule.
+   disabled states. DESIGN-025 adds two switches in BO-08 and a disclosure
+   pill for availability in BO-03. Category creation uses the non-modal
+   panel and its shared 40px field. The checkbox pattern remains open.
 3. **Success and informational colour.** There is no success green and no
    neutral informational hue. Confirmations use the Grouping fill. If a
    confirmed close or a successful reprint needs its own colour, none is
    sourced.
-4. **Icons beyond the four.** Arrow, back, close and alert are the entire set.
-   The lock screen's *Sign in to view* and the rest of the product have no
-   icon vocabulary.
+4. **Icons.** BO-03 adds an ellipsis for the named Actions disclosure and
+   chevrons for availability and variants to the original arrow, back,
+   close and alert marks.
 5. **Screens outside the original six — mixed coverage.** Floor plan now
    has a Frost artifact at `frost/pos/floor.html`. DESIGN-009 adds
    `frost/pos/closed-orders.html` and `frost/pos/closed-order.html`, including
@@ -1806,9 +1799,12 @@ decision instead focuses Stay until the manager resolves it.
 BO-05 lists active then inactive tables in one table, labels in natural,
 case-insensitive order within each status, stable id order for ties. Counts
 are computed from all rows. Label, Status and Actions are the only columns;
-there are no seats, area, order or timestamp fields. Empty is a first-run state,
-not seeded configuration. The Phase 1 rail contains Tables only; the Phase 0
-flag remains unchanged, and other gallery artifacts retain their future rail.
+show the recommended seats beside the label and keep area, order and
+timestamp fields absent. Require 1 to 20 whole seats, blank at creation.
+Repeat the count as plain text after each POS-02 label, aligned to its
+baseline on the right when space permits. Wrap the count as a unit.
+The tile remains the only target. Empty is a first-run state,
+not seeded configuration. The configuration rail is shared with Menu and Settings.
 BO-05 suppresses the business-day indicator, which arrives in Phase 5. A duplicate
 holder has the visible text “Label in use” in its label cell, available to assistive
 technology; it is not underlined or presented as a link.
@@ -1890,8 +1886,8 @@ result that names the version still in force. No version is claimed to have
 been written.
 
 **The version-change confirmation — behaviour.** Before a save that changes a
-rate (money that later orders will charge), a modal decision names each changed
-rate, from and to, and states exactly which orders the change reaches: only
+rate or its switch, a modal decision names each changed rate or switch,
+from and to, and states exactly which orders the change reaches: only
 those opened afterwards; open orders keep theirs; closed orders and day reports
 never change (FR-B1, B-8, B-9). It is not shown at the first run (there is no
 earlier rate) or for a save that changes only business details: those reach
@@ -1899,7 +1895,7 @@ only later orders too (ADR-012 rule 4), and the form's standing context sentence
 says so, but a wrong phone number moves no money, and a confirmation spent on it
 teaches the manager to click through the one that does (PRODUCT principle 3).
 Initial focus is the keep action; Escape means keep; keeping returns focus to
-the first changed rate. It is a working-area modal: closed with its state kept
+the first changed rate or switch. It is a working-area modal: closed with its state kept
 at BO-01 and reopened for the same manager before focus is restored; under M-6
 it stays open, visible and inert. While it is open it repeats the kitchen
 emergency and defers its action (N2), with its own sentence. BO-07's percentage
@@ -1959,7 +1955,7 @@ list; Try again still repeats the read only. BO-05 should adopt the same alert
 
 **BO-08 copy and layout.** `frost/back-office/settings.html` is the consumer;
 its exact copy, accessible names and focus targets are in DESIGN-018's
-Handoff. The screen has two parts. *Rates and receipt details* is a read view
+Handoff. DESIGN-025 adds Idle limits between the two original sections. *Rates and receipt details* is a read view
 in two columns: Money (currency and decimal places, with "Fixed for this
 installation.") and Rates on the left, Receipt details on the right ("These
 details are printed on receipts."). Each group is a bordered white group with
@@ -1971,9 +1967,20 @@ shared 40px fields, a rate field with `%` beside it, a three-row address
 textarea, and Save and Cancel in the shared footer. *Payment methods* follows
 below with BO-05's list and non-modal panel (it reuses `tables.css`): cash and
 card first, labelled "Always offered" and without actions, then custom methods,
-active before inactive, names in natural order. The Phase 1 rail lists Tables
-and Settings; `tables.html`'s drawing now shows both. The business-day
+active before inactive, names in natural order. The configuration rail is shared with Menu and Tables. The business-day
 indicator is suppressed, as on BO-05. No new token is introduced.
+
+**BO-08 additions (DESIGN-025).** Show the On or Off state beside each rate.
+In the editor use a 40px switch with an explicit label and checked state.
+Off retains the editable rate. The confirmation compares switches and
+rates together against the draft’s base. Idle limits use an independent
+Save in the shared settings form layout. They govern later sign-ins.
+The proposed conflict check compares the original pair with the current
+limits. Reuse the inline current values and the two settings choices for
+a conflict. On a failed reread withhold both facts even after Discard.
+Try again repeats only the read.
+Keep the shared one-command, draft, departure and identity rules across
+all three sections.
 
 ### One new designed token
 
@@ -2033,18 +2040,16 @@ the moment it opens. (Clarified by the lead's ruling on DESIGN-020's Question 4:
 this sentence is about BO-03's inline editors. BO-04, a screen of its own, builds
 on its own read of the item and the catalog version when it opens.)
 
-**State commands on grouped lists — behaviour.** Grouping does not change the
-status-command rule. Out of stock, Make available, Archive and Restore open no form and
-carry no catalog version. Category creation also carries no version. These
-commands cannot be refused because a catalog version is stale, but each
-committed change advances that version. A category archive changes only the
-category's active flag; its items remain visible in the back-office group with
-their own status and availability intact. An archived item remains in its
-category, after the active items. Availability actions remain present even on
-archived items. Restore into a held name is refused at page level; the ordinary
+**State commands on the two Menu views (DESIGN-025).** Availability, Archive
+and Restore open no form and carry no catalog version. Category creation
+also carries no version. Each committed change advances the version.
+Archiving a category changes only the category flag. Active items in that
+category remain under Active with a hidden reason. An archived item has
+read-only availability. Restore into a held name is refused at page level; the ordinary
 Rename category or Edit item action is the recovery path. Saving a new name
 never implicitly restores a record. Pending, unknown and definite failure focus
-the page status; success focuses the affected category's Rename or item's Edit.
+the page status; success focuses the affected category’s Rename or item’s Actions. If the
+row no longer matches, focus the result instead.
 No archive confirmation is added: these actions are reversible, and the named
 category control and result explain their scope.
 Out of stock and Make available act at once while an editor holds unsaved changes: no
@@ -2061,16 +2066,18 @@ While a save of
 the draft is pending, the one-command-per-screen rule holds. Out of stock is inert until
 the answer arrives.
 
-**BO-03 copy and composition.** `frost/back-office/menu.html` uses the shared
-frame, table and `tables.css` non-modal panel. A full-width editor above the
-grouped table keeps four legible columns: Item, Base price · IDR, Availability,
-Actions. Category headers carry Rename, Archive / Restore, Reorder items and
-New item (the last two on active categories). The global toolbar carries New
-category and Reorder categories. All prices are the stored tax-inclusive base
-price, grouped with dots and without a currency symbol. Names wrap; amounts and
-availability actions remain whole. The Phase 5 business-day fact is absent.
-The Phase 1 rail lists Menu, Tables and Settings; `tables.html` and
-`settings.html` now show all three.
+**BO-03 copy and composition (DESIGN-025).** Use two grouped buttons with
+pressed state under Menu. Items searches a flat list in case-insensitive
+natural name order with stable identity for ties. Categories holds every
+POS ordering action. Switching views retains any category draft, with
+“Categories · Draft” on the return button. Reorder items opens a category’s
+active items in the non-modal editor. Stack a stale comparison below the
+draft on tablet and phone. The Items toolbar has search, category, status
+and availability in two equal columns below 1024 and a single row from 1024.
+Match the office field and action sizes. Keep native table headers sticky.
+In-row disclosures expand below their subject and wrap actions before any
+label clips. Escape returns focus to the opener. Duplicate opens a dirty
+BO-04 create. The inventory specifies copy, defaults and validation.
 
 Category names are trimmed before validation, 1–32 UTF-16 units, with no Unicode
 Cc control character. Active names are unique case-insensitively; archived names
@@ -2243,8 +2250,9 @@ archived” when its category is archived (BO-03's wording); or “New item” w
 “Not saved yet”. BO-04 omits Out of stock, Make available, Archive and Restore because
 they are BO-03's row actions. It reads the item and the catalog version itself
 when it opens, and its draft builds on that read (lead ruling, DESIGN-020
-Question 4). Save returns to BO-03 on the
-same row, which announces the result and focuses the row's Edit. Item names are
+Question 4). On return to BO-03 keep the search and all three filters.
+Announce the save result and focus the row’s Actions button if it still
+matches. Otherwise focus the named result. Item names are
 1–64 code points; variant and modifier names 1–32; base price 0 to 99.999.999;
 a variant's change −99.999.999 to 99.999.999; a modifier's change 0 to
 99.999.999. No new token is introduced.

@@ -225,7 +225,7 @@ async function walkKeyboard(p,name) {
     p.on('requestfailed',r=>check(false,r.url(),r.failure()));
     await p.goto(gallery);
     const links = await p.locator('.sizes a').evaluateAll(nodes=>nodes.map(n=>n.href));
-    check(links.length===41 && new Set(links).size===41,'Forty previews plus the stock example',links.length);
+    check(links.length===66 && new Set(links).size===66,'Sixty-five previews plus the stock example',links.length);
     const live = new Map();
     async function record(id,selector,name) {
       const m=await p.evaluate(measure,{id,selector});

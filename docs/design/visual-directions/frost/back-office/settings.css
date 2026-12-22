@@ -65,3 +65,12 @@ html[data-state='methods-overflow'] #methods-list td { padding: var(--frost-tabl
 
 /* Openers stay focusable for focus return but read as inert while a command is pending. */
 .settings-action button[aria-disabled='true'], #new-method[aria-disabled='true'], #method-rows button[aria-disabled='true'] { background: var(--frost-unavailable); color: var(--frost-unavailable-text); border-color: var(--frost-disabled-border); border-style: dashed; cursor: default; }
+
+#idle-part { margin-top: var(--frost-space-10); }
+#idle-notice[data-kind=failure], #idle-notice[data-kind=stale], #idle-unavailable { color: var(--frost-warning); background: var(--frost-warning-surface); border-color: var(--frost-warning); }
+#idle-notice, #idle-choices { margin-bottom: var(--frost-space-4); }
+#settings-form .settings-rate { grid-template-columns: minmax(0,1fr) auto auto; }
+.rate-switch { min-width: var(--frost-action-height); gap: var(--frost-space-2); height: var(--frost-field-small-height); }
+.rate-switch::before { content: ""; background: currentColor; width: var(--frost-space-3); height: var(--frost-space-3); border-radius: var(--frost-radius-indicator); }
+.rate-switch[aria-checked=true]:enabled { color: var(--frost-selected-text); background: var(--frost-selected); }
+.rate-switch[aria-checked=true]::before { order: 1; }
