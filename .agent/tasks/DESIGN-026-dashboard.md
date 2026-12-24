@@ -5,8 +5,8 @@ category: ui
 touches: []
 depends_on: [DESIGN-025]
 owns: [docs/design/**, docs/DESIGN.md]
-status: review
-cycles: 0
+status: in-progress
+cycles: 1
 ---
 # DESIGN-026 — The day-level dashboard
 
@@ -171,7 +171,7 @@ script timed out or was retried.
 - **Changed earlier assertions, read by the lead:** 016 "no order command" (Try again allowed in `error` and `partial`
   only) and 024's gallery count (66 to 156, that is 18 cases at five sizes).
 - **Looked at by the lead:** `default` at 360 and 1280, `today-proposal` at 1280. The other screenshots were not opened.
-- `npm run verify` is run by the lead beside this review; its result is recorded here afterwards.
+- `npm run verify`, run by the lead on `58d09e5` beside the review: exit 0, 180 files / 6295 tests.
 
 Please look hardest at these, besides the acceptance criteria:
 
@@ -183,6 +183,38 @@ Please look hardest at these, besides the acceptance criteria:
    comparison is with the full day. Is that enough, or does it mislead?
 4. Whether the changes to `design026.cjs` in `e1937dd` could hide a real layout failure.
 5. Whether *Charts and figures* in `D` can be applied by a builder without asking.
+
+## Lead rulings, 2026-12-24, round 2 (from `.agent/reviews/DESIGN-026-review.md`)
+
+The review found six things (two medium, four low) and no broken boundary. R1 to R6 match its findings 1 to 6. Fix them
+in one round, commit, add a *Round 2* section to the Handoff mapping each ruling to where it is, and report the commit
+so the lead can rerun the scripts.
+
+- **R1 (accept).** The order content comes from the open-orders read alone and the report content from the stored-report
+  read alone. Draw `empty` with the ordinary outstanding orders, since the first evening of trading is the case that
+  matters. With no open orders a first run uses the `ready` sentence; remove "Nothing has been ordered yet." from
+  BO-02. State the independence of the two reads in `I`, and assert in `design026.cjs` that `empty` shows the orders.
+- **R2 (accept).** Part B shows no direction and no difference while the day is open. In its place, a labelled
+  reference without a direction: "Last closed day, Mon 5 Oct 2026 (full day): 2.327.575". Drop the separate
+  "Comparison with the full previous business day." line. Replace the comparison sentence in the Handoff's draft rules
+  with the review's wording, and assert that the panel contains neither "Up" nor "Down". Part A's comparison between two
+  closed days stays. Part B remains a proposal for the owner.
+- **R3 (accept).** Add the rule to *Charts and figures* in `D` and to `I`: when two displayed reports share an opening
+  date, each of them adds its closing time in WIB to its label, comparison and accessible name ("Mon 5 Oct, closed
+  14:00"). Draw it as one new state at the five sizes and check that the two names differ.
+- **R4 (accept as an open question, no redraw).** M-6's copy is shared and already built, so it does not change in this
+  task. Keep the drawing as it is. List in the Handoff, with the review's proposed copy, the question whether M-6 needs
+  a variant for a screen without a draft. The lead takes it to the owner.
+- **R5 (accept).** Choose BO-11's `emptyday` sample from an explicit no-orders fact, not from net sales of zero. State
+  in `I` that zero net sales do not mean a day without orders. `prior-zero` must not link to `emptyday` unless its
+  sample says it had no orders.
+- **R6 (accept).** (1) In `I`: if the day or order read fails, the page uses `error` even when the reports arrived; a
+  failed reports-only retry returns to `partial`. No new drawing. (2) In `D`, replace "At 360" with "On phones" in the
+  tile rule.
+
+Also list in the Handoff everything the removal of Part B touches: the function and its call, the manifest entry, the
+state and counts in `design026.cjs` and `design024.cjs`, the `.snapshot + .snapshot` rule, and the lines in `I` and `S`.
+Name every earlier assertion you change, including the counts that move with the new state.
 
 ## Handoff
 
