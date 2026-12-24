@@ -1376,6 +1376,50 @@ in the [DESIGN-009 Handoff](../.agent/tasks/DESIGN-009-closed-orders-and-refund.
   18px 500 spruce title with 16px below. The page's first card is a flat
   header: canvas fill, no border, a divider rule under it, 24px below.
 
+### Charts and figures
+
+[BO-02 Today](design/visual-directions/frost/back-office/today.html?size=window)
+puts open orders first. On laptops divide the content 2:3 with a 24px gap,
+orders on the left and stored sales on the right. Stack them on tablets and
+phones. Keep the current business day and incidents in the shared frame.
+
+**Summary.** Give each group an 18px medium heading with the opening date
+and IDR once. After 12px place Net sales in a Lilac total band with 12px
+vertical and 16px horizontal padding. Pair its 18px label with the right-aligned
+32px semibold spruce figure (24px on phones). Wrap the amount intact onto its
+own line if necessary. Below it put the comparison in 14px muted text. Use
+“Up +310.075 from Sun 4 Oct 2026”, “Down −…” or “Unchanged” and the date.
+Compare consecutive closes, even across a calendar gap. Show the absolute
+change from zero with “(net sales 0)”. With one report say “First closed day.
+No earlier report to compare.” Colour carries no direction.
+
+**Tiles.** Use a definition list on white with divider rules, three columns
+and 12px insets. Each tile pairs a 14px medium term with a 20px medium
+tabular value and 12px muted help directly below. Help stays visible and
+names the calculation or scope. Only the headline carries a comparison.
+At 360 use one tile per row, 8px vertical padding, label and help on the
+left and the whole value on the right. Use an em dash and “No closed orders”
+for an undefined average. Zero is a value everywhere else.
+
+**Trend.** Use up to seven stored closes in chronological order down the
+page. Each horizontal bar starts at zero and spans its share of the largest
+net sales figure displayed. Leave zero bars unfilled, including an all-zero
+series. Label each row with its underlined opening date and exact amount
+aligned right. On phones put the bar below those labels across the row.
+Use an 8px track in Lilac (`--frost-group`) and a flat spruce
+(`--frost-primary`) bar, 10.8:1 against Lilac and 13.1:1 against white
+(`--frost-elevated`). Use the same spruce for link text, 12.5:1 on canvas
+(`--frost-surface`) on hover or focus. The track is decorative.
+
+Each point is one native BO-11 link at least 36px high with 8px padding.
+Tab and Shift+Tab traverse the rows in reading order and reverse. Enter
+opens the selected report. Use the shared focus outline with 8px clearance.
+Hide the graphic from assistive technology. Announce each link once, for
+example “Mon 5 Oct 2026, net sales 2.327.575 IDR, open report”. Keep a lone
+point as one labelled link. Before the first close replace the entire
+summary and chart with the empty state. An incomplete read gets a notice
+and retry in place of all report figures.
+
 ### Incident banner and incident block
 - **Emergency banner** (`emergency-banner`): solid red, white text, 80px
   minimum (`--frost-emergency-min-height`), `12px 20px`
@@ -1504,9 +1548,8 @@ wherever they appear.
    and do not establish production implementation or acceptance. **Updated by
    DESIGN-012, awaiting review:** the shared back-office frame, alerts and M-6
    now have Frost artifacts in `frost/back-office/shell.html` and `patterns.html`.
-   The eleven back-office screen-specific content slices outside menu/report
-   still exist only as greyscale wireframes; shared coverage does not complete
-   those screens. The
+   For later screen-specific coverage, including the DESIGN-026 dashboard,
+   see the screen inventory. Shared coverage alone does not complete a screen. The
    sheets and modals *inside* the six screens — item configuration, line
    editor in both forms including the quick-sale form
    (`frost/pos/order.html`, state `quick-line`), discount picker and
