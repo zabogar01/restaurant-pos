@@ -710,13 +710,18 @@ the POS before closing the day.” List table or order, area, opening time in
 WIB and whole IDR total. Put area below the name on a phone. The manager
 switches clients independently (I-6). Quick actions are links to End of day
 (BO-09), Reports (BO-10), Menu (BO-03) and Tables (BO-05). Only BO-09 checks
-authoritative order state at close.
+authoritative order state at close. Choose the order list and its summary
+from the open-orders read alone. Choose the sales section from the stored
+reports read alone. With no open orders, always say “No open orders. Review
+the day at End of day.” This applies even before the first close.
 
 **Stored dashboard.** Order reports by close sequence. Label each by the WIB
 date on which the business day opened. Net sales equal gross sales less
 refunds. Compare the latest net sales with the preceding close by signed IDR
 difference and words, including from zero. Show up to seven closed days,
 oldest first. Each point opens that exact BO-11 snapshot by report identity.
+When displayed reports share an opening date, add the closing time in WIB
+to each affected heading, comparison, trend label and accessible name.
 See [Charts and figures](../DESIGN.md#charts-and-figures) for layout,
 comparison copy and keyboard behavior.
 
@@ -733,17 +738,24 @@ comparison copy and keyboard behavior.
 
 - `default` shows outstanding orders. `overflow` keeps a long list, full
   amounts and sticky headers. `ready` shows “No open orders” with history.
-- `empty` is first run. Say “No closed business days yet” and explain that
-  the first close produces the report. Omit figures and trend. `one-day`
-  has one linked point and no comparison. `zero` is a real closed day with
-  zero orders and stored zeros. `prior-zero` compares against zero net sales.
-  `same` shows “Unchanged”.
-- `loading` and `error` withhold the unread day, orders and reports. Keep
-  quick routes, manager, logout and any known print alerts. Try again
-  repeats the read and returns focus to Open orders. In `partial` only
+- `empty` shows the first evening with three open orders. Say “No closed
+  business days yet” and explain that the first close produces the report.
+  Omit sales figures and trend. `one-day` has one linked point and no
+  comparison. `zero` is a real closed day with no orders and stored zeros.
+  Only an explicit absence of orders selects
+  BO-11’s `emptyday` sample. Zero net sales alone cannot establish that.
+  In `prior-zero` the previous day’s only order was fully refunded and
+  remains in the order count. `same` shows “Unchanged”. `same-date` shows
+  two days opened on Mon 5 Oct, closed at 14:00 WIB and 06:00 WIB next day.
+- `loading` and `error` withhold the day, orders and reports. If either
+  the business day or open-orders read fails, use the whole-page `error`
+  state even if the stored reports arrived. Keep quick routes, manager,
+  logout and any known print alerts. Try again repeats the read and
+  returns focus to Open orders. In `partial` only
   the day and orders succeeded. Withhold all report figures, including
   comparison and trend. Retry only the reports and focus the recovered
-  Last closed day heading. Never fill a missing snapshot with zeros.
+  Last closed day heading. If that retry fails, return to `partial`.
+  Never fill a missing snapshot with zeros.
 - `incident` shows both alerts and `receipt` the warning alone. `reauth`
   locks the dashboard under M-6. `reauth-kitchen` repeats the emergency
   above the scrim and defers the incident route until re-authentication.
@@ -753,7 +765,9 @@ comparison copy and keyboard behavior.
 - [Today so far](visual-directions/frost/back-office/today.html?state=today-proposal&size=window)
   is a **proposal pending owner approval**. Only this drawing adds the open
   day's figures with an as-of time and an explicit warning that the report
-  is made at end of day. Keep the open day out of the trend.
+  is made at end of day. Show the last closed day’s net sales as a labelled
+  full-day reference when available. Show no direction or difference for
+  the open day. Keep the open day out of the trend.
 
 **Requirements.** FR-A2b, FR-E3, FR-E6, FR-G12, FR-I1–I5, B-1, B-2, B-9,
 NFR-6, AC-15, AC-16, AC-33 and AC-38. I-2 keeps this landing.

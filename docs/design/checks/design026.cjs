@@ -29,7 +29,7 @@ async function isolated(label,run){
     await p.screenshot({path:path.join(out,name+'-failed-'+viewport.width+'.png'),timeout:3000}).catch(()=>{});
   }finally{await p.close();}
 }
-const cases=['default','ready','empty','one-day','zero','prior-zero','same','loading','error','partial',
+const cases=['default','ready','empty','one-day','zero','prior-zero','same','same-date','loading','error','partial',
   'overflow','incident','receipt','reauth','reauth-kitchen','phase0','today-proposal','session-ended-draft'];
 const days=['2026-09-29','2026-09-30','2026-10-01','2026-10-02','2026-10-03','2026-10-04','2026-10-05'];
 const quick='nav[aria-label="Quick actions"] a';
@@ -116,19 +116,25 @@ async function inspect(p,state,links){
     check(await visible('.office-day')===!reading&&await visible('#orders-title')===!reading,'Operational read');
     check(await p.locator(quick).count()===4,'Quick routes remain present');
     check(await visible('#proposal')===(state==='today-proposal'),'Proposal isolation');
-    check(await visible('#orders-table')===(!reading&&!['ready','empty'].includes(state)),'Outstanding orders');
+    check(await visible('#orders-table')===(!reading&&state!=='ready'),'Outstanding orders');
+    if(state==='ready')check(await p.locator('#orders-summary').innerText()==='No open orders. Review the day at End of day.','No open orders');
     if(await visible('#orders-table'))check((await p.locator('#orders-summary').innerText()).includes('at the POS'),'POS instruction');
     if(reading||['empty','partial'].includes(state)){
       check(await p.locator('.snapshot,.trend,.amount').count()===0,'No invented report');
       check(await visible('main button')===['partial','error'].includes(state),'Retry only on failure');
-      if(state==='empty')check(await visible('#sales .office-empty'),'First run');
+      if(state==='empty'){
+        check(await visible('#sales .office-empty'),'First run');
+        check(await p.locator('#orders-rows tr').count()===3&&await visible('#orders-rows tr')&&
+          (await p.locator('#orders-summary').innerText()).startsWith('3 orders remain open.'),'First evening retains all outstanding orders');
+      }
     }else{
       const expected=state==='one-day'?1:7;
       const comparison=await p.locator('.snapshot:last-child .net p').innerText();
       const values=await p.locator('.snapshot:last-child .figures dd:first-of-type').allTextContents();
       check(values.length===6&&await p.locator(points).count()===expected,'Tiles and real points',values);
       const captions={'one-day':'No earlier report','prior-zero':'Up +2.327.575 from Sun 4 Oct 2026 (net sales 0)',
-        zero:'Down −2.017.500',same:'Unchanged',overflow:'Up +999.997.982.499'};
+        zero:'Down −2.017.500',same:'Unchanged',overflow:'Up +999.997.982.499',
+        'same-date':'Up +310.075 from Mon 5 Oct 2026, closed 14:00 WIB'};
       check(comparison.includes(captions[state]||'Up +310.075 from Sun 4 Oct 2026'),'Comparison',comparison);
       if(state==='zero')check(values.join('|')==='0|0|—|0|0|0'&&await p.locator('.net > .amount').innerText()==='0'&&
         await p.locator('.track span').last().evaluate(e=>!e.offsetWidth),'Real zero and undefined average',values);
@@ -136,17 +142,37 @@ async function inspect(p,state,links){
       else check(values.join('|')==='2.483.500|9|258.619|247.500|155.925|2','Stored figures and rounded average',values);
       const rows=await p.locator(points).evaluateAll(nodes=>nodes.map(a=>({
         id:new URL(a.href).searchParams.get('report'),date:a.querySelector('time').dateTime,
-        label:a.ariaLabel,value:a.querySelector('.amount').innerText,
+        label:a.ariaLabel,caption:a.querySelector('time').textContent,value:a.querySelector('.amount').innerText,
+        sample:new URL(a.href).searchParams.get('state'),
         bar:a.querySelector('.track span').getBoundingClientRect().width,track:a.querySelector('.track').getBoundingClientRect().width
       })));
+      if(state==='zero')check(rows.at(-1).sample==='emptyday','Explicitly orderless day opens the no-orders sample');
+      if(state==='prior-zero')check(rows.at(-2).value==='0'&&rows.at(-2).sample!=='emptyday','Refunded day retains its report');
+      const openings=state==='same-date'?[...days.slice(1),days.at(-1)]:days;
+      const keys=state==='same-date'?[...days.slice(1,-1),'close-41','close-42']:days;
+      if(state==='same-date'){
+        const [first,second]=rows.slice(-2);
+        check(first.label!==second.label&&first.id!==second.id&&first.date===second.date,'Distinct same-date reports',[first,second]);
+        for(const [row,time] of [[first,'14:00 WIB'],[second,'06:00 WIB next day']]){
+          check(row.caption==='Mon 5 Oct, closed '+time&&row.label.startsWith('Mon 5 Oct 2026, closed '+time+','),
+            'Closing time in visible and accessible labels '+time,row);
+        }
+        check((await p.locator('#report-title').innerText()).includes('Mon 5 Oct 2026, closed 06:00 WIB next day'),'Latest close identified');
+      }
       const max=rows.reduce((peak,r)=>{const n=BigInt(r.value.replaceAll('.',''));return n>peak?n:peak;},0n);
       for(const [i,r] of rows.entries()){
-        check(r.date===days.at(i-expected)&&r.id===r.date&&r.label.includes(r.value+' IDR, open report'),'Report identity and name '+i,r);
+        check(r.date===openings.at(i-expected)&&r.id===keys.at(i-expected)&&r.label.includes(r.value+' IDR, open report'),'Report identity and name '+i,r);
         const ratio=max?Number(BigInt(r.value.replaceAll('.',''))*100000n/max)/100000:0;
         check(r.track>0&&Math.abs(r.bar-r.track*ratio)<1,'Zero-based bar '+i,r);
       }
-      if(state==='today-proposal')check(await p.locator('#proposal dt').count()===6&&
-        (await p.locator('#proposal').innerText()).includes('Not a report.')&&await p.locator('#proposal a').count()===0,'Proposal labelling and no live report');
+      if(state==='today-proposal'){
+        const panel=await p.locator('#proposal').innerText();
+        check(await p.locator('#proposal dt').count()===6&&panel.includes('Not a report.')&&
+          await p.locator('#proposal a').count()===0,'Proposal labelling and no live report');
+        check(!/\b(Up|Down)\b/i.test(panel)&&
+          await p.locator('#proposal .net p').textContent()==='Last closed day, Mon 5 Oct 2026 (full day): 2.327.575',
+          'Full-day reference without direction or difference',panel);
+      }
     }
     if(state==='incident'||state==='receipt'){
       const above=s=>p.locator(s).evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight);
@@ -204,6 +230,10 @@ async function walk(){
     await p.goto(today+'default');
     await open(p,points,i,'frost/back-office/report-detail',id);
   });
+  for(const [i,id] of ['close-41','close-42'].entries())await isolated('same-date-'+id,async p=>{
+    await p.goto(today+'same-date');
+    await open(p,points,i+5,'frost/back-office/report-detail',id);
+  });
   for(const state of ['error','partial'])await isolated(state+'-retry',async p=>{
     await p.goto(today+state+'&alerts=both');
     await reach(p,'main button');
@@ -256,7 +286,7 @@ async function walk(){
     for(const state of cases)await isolated(state,p=>inspect(p,state,links));
     await walk();
   }
-  check(report.measurements.length===90,'All gallery cases measured',report.measurements.length);
+  check(report.measurements.length===95,'All gallery cases measured',report.measurements.length);
   await context.close();
 })().catch(e=>check(false,'Run',e.stack)).finally(async()=>{
   if(browser)await browser.close();

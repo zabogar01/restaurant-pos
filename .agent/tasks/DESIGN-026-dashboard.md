@@ -281,7 +281,7 @@ shared office frame. `entry.css` now holds only the sign-in styles.
 
 [Today so far](../../docs/design/visual-directions/frost/back-office/today.html?state=today-proposal&size=window)
 alone calls `showProposal`. It adds the headline, six tiles, a WIB read time,
-a comparison explicitly against the full preceding day and “Not a report.
+a labelled full-day reference and “Not a report.
 The report is made at end of day.” No open-day point or report link exists.
 Removing this state, its function and call and its review coverage leaves
 Part A’s data and rendering intact.
@@ -305,10 +305,11 @@ use these as draft wording. Until approval, implement Part A alone.
   reverse the associated discounts for net discounts. Divide net by that
   same closed count for the average. Only completed whole-order voids
   contribute to the void count and pre-void value. Exclude open orders,
-  tender drafts and pending operations from sales. Compare only with the
-  last complete stored report when one exists.
+  tender drafts and pending operations from sales. Show no direction or
+  difference while the business day is open. The last closed day's net
+  sales may appear as a labelled full-day reference.
 
-This is the only new owner decision. For the existing draft questions I
+For the existing draft questions I
 recommend retaining the isolated BO-01 wording and leaving recovery and
 disposal out of this drawing. It makes no new retention promise.
 
@@ -349,7 +350,7 @@ contents while keeping their summary, and compared the final URLs of both
 entry points. The original emergency measurement stays intact.
 
 All fourteen scripts passed on e1937dd. Only documentation and this Handoff
-changed afterwards. I read the lead’s output in the following directories.
+changed between that run and the first review. I read the lead’s output in the following directories.
 
 | Evidence | Checks or measurements with zero failures |
 |---|---|
@@ -361,5 +362,72 @@ With loopback access, `npm run verify` passed twice, including typechecking
 and 6,295 tests in 180 files. The existing Vite native loader and experimental
 localStorage warnings were nonfatal. Syntax checks for the changed scripts
 and `git diff --check` passed. Nothing was pushed.
+
+### Round 2 — accepted findings R1 to R6
+
+**R1.** In `today.js`, `showOrders` uses the same three open orders for
+`empty` as for `default`. Only `showReports` selects the first-close message.
+With no open orders the summary always reads “No open orders. Review the day
+at End of day.” The BO-02 inventory states the independence of the reads.
+The manifest names the first evening. DESIGN-026 now expects the table in
+`empty`, checks its three rows and POS instruction, and checks the exact
+`ready` copy.
+
+**R2.** The proposal remains pending owner approval. In `today.js` only
+`showReports` calls `comparison`. The note passed by `showProposal` reads
+“Last closed day, Mon 5 Oct 2026 (full day): 2.327.575”. The separate
+comparison line is gone. The inventory and the draft rules above now agree.
+DESIGN-026 checks the exact reference, the absence of Up and Down throughout
+the proposal and the unchanged closed-day comparison outside it.
+
+**R3.** The new [same-date drawing](../../docs/design/visual-directions/frost/back-office/today.html?state=same-date&size=window)
+shows two business days opened on Mon 5 Oct. The first closed at 14:00 WIB
+and the second at 06:00 WIB the next day. The latter close opens Tue 6 Oct.
+`historyFor` identifies shared opening dates and `dayLabel` adds each closing
+time to the heading, comparison, visible trend label and accessible name
+where applicable. The rule is in *Charts and figures* and BO-02. The manifest
+adds the state to both galleries. DESIGN-026 checks the two labels, names,
+times, headline and comparison and uses the keyboard to open both distinct
+report keys at every size. Its identity assertion now compares opening dates
+and keys separately. The original states retain their exact expected keys.
+
+**R4 — owner question.** Should M-6 have a variant on a read-only screen
+with no draft? I recommend “Your session timed out” / “Continue as {username}
+to return to this page.” Log out should act without a discard step and the
+resumed notice should say only “Your session has resumed.” The shared M-6
+copy and drawing remain unchanged pending a ruling. For now they still
+refer to unsaved changes on Today.
+
+**R5.** The `zero` snapshot explicitly records `noOrders`. Only that fact
+selects BO-11’s `emptyday` sample. The `prior-zero` sample has one order for
+80.000, fully refunded. BO-02 explains why that zero still has an order.
+DESIGN-026 checks both destinations. BO-11’s existing fixed example remains
+outside this slice.
+
+**R6.** BO-02 now specifies whole-page `error` on a failed day or orders read
+even when reports arrive, and a return to `partial` if the reports-only retry
+fails. *Charts and figures* specifies one tile per row on all phones.
+
+**Counts and removal of Part B.** DESIGN-024’s gallery count and uniqueness
+assertion rises from 156 to 161. DESIGN-026’s measurement count rises from
+90 to 95 for 18 Today states plus BO-01 across five windows. The changes to
+the outstanding orders, comparison and report identity checks are described
+above. No other earlier assertion changed in this round. DESIGN-016 retains
+Round 1’s exact Try again assertion.
+
+If the owner declines Part B, remove `showProposal` and its call in
+`today.js`, the `today-proposal` manifest entry and the `.snapshot + .snapshot`
+rule in `today.css`. Remove the state, gallery ID exception and proposal
+assertions in `design026.cjs` and return its count to 90. Return both counts
+in `design024.cjs` to 156 and its description to 18 cases. The responsive
+gallery reads the manifest automatically. Remove the proposal state and
+pending-approval wording in the BO-02 inventory and the proposal line in
+the sitemap. The ban on live sales in Part A stays.
+
+**Round 2 verification.** `npm run verify` passed typechecking and all 6,295
+tests in 180 files. `node --check` passed on `today.js`, `manifest.js`,
+`design024.cjs` and `design026.cjs`. `git diff --check` passed. The lead runs
+the browser checks against the committed drawing. The counts above for
+e1937dd describe Round 1 only.
 
 DONE

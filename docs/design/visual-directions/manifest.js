@@ -1365,11 +1365,12 @@ window.MOCKUPS.push({path:"back-office/login.html",title:"Login",directions:["fr
 window.MOCKUPS.push({path:"back-office/today.html",title:"Today",directions:["frost"],width:1440,height:900,states:[
   ['default','Day open — orders outstanding'],
   ['ready','Day open — no open orders'],
-  ['empty','First run — no closed days'],
+  ['empty','First evening — open orders, no closed days'],
   ['one-day','First stored report'],
   ['zero','Closed day without orders'],
   ['prior-zero','Previous day without sales'],
   ['same','Unchanged net sales'],
+  ['same-date','Two business days opened on the same date'],
   ['loading','Reading Today'],
   ['error','Read failed'],
   ['partial','Open orders read — reports unavailable'],

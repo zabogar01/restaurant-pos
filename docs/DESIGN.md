@@ -1393,11 +1393,17 @@ Compare consecutive closes, even across a calendar gap. Show the absolute
 change from zero with “(net sales 0)”. With one report say “First closed day.
 No earlier report to compare.” Colour carries no direction.
 
+When displayed reports share an opening date, append each report’s closing
+time in WIB to its heading, comparison, trend label and accessible name.
+For example, the two rows read “Mon 5 Oct, closed 14:00 WIB” and
+“Mon 5 Oct, closed 06:00 WIB next day”. Keep the year in the heading,
+comparison and accessible name. Link by stored report identity.
+
 **Tiles.** Use a definition list on white with divider rules, three columns
 and 12px insets. Each tile pairs a 14px medium term with a 20px medium
 tabular value and 12px muted help directly below. Help stays visible and
 names the calculation or scope. Only the headline carries a comparison.
-At 360 use one tile per row, 8px vertical padding, label and help on the
+On phones use one tile per row, 8px vertical padding, label and help on the
 left and the whole value on the right. Use an em dash and “No closed orders”
 for an undefined average. Zero is a value everywhere else.
 
