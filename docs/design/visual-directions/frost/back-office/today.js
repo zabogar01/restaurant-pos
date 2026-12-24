@@ -1,28 +1,144 @@
-/* DESIGN-016 read-only landing fixture. No order command or service. */
+/* Local drawings only. The first six snapshots need only their stored net sales. */
 (() => {
-  const $=s=>document.querySelector(s), O=window.Office;
-  let state=document.documentElement.dataset.state;
-  const rows=[['Table 2','Dining room','19:38','155.925'],['Table 3','Terrace','20:02','80.000'],['Table 6','Dining room','20:14','421.000']];
-  function render(next){
-    state=next;O.setState(next);
-    if(next==='phase0'){
-      $('.office-title').textContent='Back office';$('#today-content').replaceChildren();return;
-    }
-    const reading=next==='loading'||next==='error',empty=next==='empty'||next==='ready';
-    $('#today-status').hidden=!reading;$('#today-data').hidden=reading;
-    // A failed read cannot assert which business day is open.
-    $('.office-day').hidden=reading;
-    $('#today-status').replaceChildren();
-    if(reading){
-      const heading=document.createElement('strong');heading.textContent=next==='loading'?'Loading Today…':'Today could not be loaded';$('#today-status').append(heading);
-      if(next==='error'){const text=document.createElement('p');text.textContent='Try again to read the business day and open orders.';const retry=document.createElement('button');retry.className='office-button';retry.textContent='Try again';retry.onclick=()=>{render('loading');setTimeout(()=>{render('default');$('#orders-title').tabIndex=-1;$('#orders-title').focus();},650);};$('#today-status').append(text,retry);}
+  const $ = selector => document.querySelector(selector);
+  const O = window.Office;
+  const orders = [
+    ['Table 2','Dining room','19:38','155.925'],
+    ['Table 3','Terrace','20:02','80.000'],
+    ['Table 6','Dining room','20:14','421.000']
+  ];
+  const recent = [
+    ['2026-09-29','Tue 29 Sep',1480000n],
+    ['2026-09-30','Wed 30 Sep',1852500n],
+    ['2026-10-01','Thu 1 Oct',1638000n],
+    ['2026-10-02','Fri 2 Oct',2643250n],
+    ['2026-10-03','Sat 3 Oct',3187500n],
+    ['2026-10-04','Sun 4 Oct',2017500n]
+  ];
+  const last = {id:'2026-10-05', date:'Mon 5 Oct', net:2327575n, gross:2483500n,
+    refunds:155925n, count:9n, discounts:247500n, voids:2n, value:342000n};
+  const money = amount => amount.toLocaleString('id-ID');
+  const amount = n => '<span class="amount">'+money(n)+'</span>';
+  function historyFor(state){
+    const day = {...last};
+    const prior = recent.map(([id,date,net])=>({id,date,net}));
+    if(state==='one-day')return [day];
+    if(state==='zero')Object.assign(day,{net:0n,gross:0n,refunds:0n,count:0n,discounts:0n,voids:0n,value:0n});
+    if(state==='prior-zero')prior.at(-1).net=0n;
+    if(state==='same')prior.at(-1).net=day.net;
+    if(state==='overflow')Object.assign(day,{net:999999999999n,gross:999999999999n,
+      refunds:0n,count:10000n,discounts:888888888888n,voids:650n,value:777777777777n});
+    return [...prior,day];
+  }
+  function comparison(day,previous){
+    if(!previous)return 'First closed day. No earlier report to compare.';
+    const difference=day.net-previous.net;
+    const change=difference===0n?'Unchanged':difference>0n?'Up +'+amount(difference):'Down −'+amount(-difference);
+    return change+' from '+previous.date+' 2026'+(previous.net===0n?' (net sales 0)':'');
+  }
+  function figures(day,previous){
+    // Round the ratio once, half up, only for display. An empty denominator has no average.
+    const average=day.count ? amount((2n*day.net+day.count)/(2n*day.count)) : '—';
+    const tiles=[
+      ['Gross sales',amount(day.gross),'Includes refunded orders'],
+      ['Orders',amount(day.count),'Reached CLOSED'],
+      ['Average sale',average,day.count?'Net sales ÷ orders':'No closed orders'],
+      ['Net discounts',amount(day.discounts),'After refund reversals'],
+      ['Refunds',amount(day.refunds),'Deducted from gross sales'],
+      ['Whole-order voids',amount(day.voids),'Value before void '+amount(day.value)]
+    ];
+    return '<div class="net"><h3>Net sales</h3>'+amount(day.net)+
+      '<p>'+comparison(day,previous)+'</p></div><dl class="figures">'+
+      tiles.map(([label,value,help])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd><dd>'+help+'</dd></div>').join('')+'</dl>';
+  }
+  function trend(days){
+    const peak=days.reduce((max,day)=>day.net>max?day.net:max,0n);
+    return '<section class="trend" aria-labelledby="trend-title"><h3 id="trend-title">Net sales by closed business day</h3>'+
+      '<p>Open a date to read its report.</p><ol>'+days.map(day=>{
+        // Express the display length in thousandths of one percent, never a floating point amount.
+        const width=peak?(day.net*100000n+peak/2n)/peak:0n;
+        const href='report-detail.html?report='+day.id+(day.net===0n?'&amp;state=emptyday':'');
+        return '<li><a href="'+href+'" aria-label="'+day.date+' 2026, net sales '+money(day.net)+' IDR, open report">'+
+          '<time datetime="'+day.id+'">'+day.date+'</time><span class="track" aria-hidden="true">'+
+          '<span style="width:'+width/1000n+'.'+String(width%1000n).padStart(3,'0')+'%"></span></span>'+
+          amount(day.net)+'</a></li>';
+      }).join('')+'</ol></section>';
+  }
+  function showReports(state){
+    const sales=$('#sales');
+    if(state==='empty'){
+      sales.innerHTML='<section class="office-empty"><h2>No closed business days yet</h2><p>Close the first business day at End of day to see its sales report here.</p></section>';
       return;
     }
-    const shown=empty?[]:next==='overflow'?[...rows,...Array.from({length:33},(_,i)=>[i===0?'Garden pavilion — extended family celebration and adjoining terrace tables':'Table '+(i+7),i===0?'Upper terrace and covered garden pavilion':'Dining room','20:'+String(15+i).padStart(2,'0'),i===0?'999.999.999':String(100+i)+'.000'])]:rows;
-    $('#orders-summary').textContent=next==='empty'?'Nothing has been ordered yet.':next==='ready'?'No orders remain open. Review the day at End of day.':shown.length+' orders remain open. End of day cannot close while orders are open.';
-    $('#orders-empty').hidden=!empty;$('#orders-table').hidden=empty;
-    $('#orders-rows').replaceChildren(...shown.map(row=>{const tr=document.createElement('tr');row.forEach((value,i)=>{const td=document.createElement('td');td.textContent=value;if(i===2)td.className='time';if(i===3)td.className='num';tr.append(td);});return tr;}));
-    if(next==='overflow')$('.office-actor').textContent='Ratna Ayu Kartikasari Prameswari · Manager';
+    if(state==='partial'){
+      sales.innerHTML='<section class="office-notice" role="alert"><strong>Day reports could not be loaded</strong><p>Sales figures and comparisons are unavailable. The open orders are up to date.</p></section>';
+      retry(sales.firstElementChild,true);
+      return;
+    }
+    const days=historyFor(state),day=days.at(-1);
+    sales.innerHTML='<section class="snapshot" aria-labelledby="report-title">'+
+      '<h2 id="report-title" tabindex="-1">Last closed day · '+day.date+' 2026 · IDR</h2>'+
+      figures(day,days.at(-2))+trend(days)+'</section>';
   }
-  render(state);
+  function showOrders(state){
+    const rows=['empty','ready'].includes(state)?[]:orders.slice();
+    if(state==='overflow'){
+      $('.office-actor').textContent='Ratna Ayu Kartikasari Prameswari · Manager';
+      for(let i=0;i<33;i++)rows.push([
+        i?'Table '+(i+7):'Garden pavilion — extended family celebration and adjoining terrace tables',
+        i?'Dining room':'Upper terrace and covered garden pavilion',
+        '20:'+String(15+i).padStart(2,'0'),i?String(100+i)+'.000':'999.999.999'
+      ]);
+    }
+    $('#orders-summary').textContent=rows.length?rows.length+' orders remain open. Settle or void them at the POS before closing the day.':
+      state==='empty'?'Nothing has been ordered yet.':'No open orders. Review the day at End of day.';
+    $('#orders-table').hidden=!rows.length;
+    $('#orders-rows').replaceChildren(...rows.map(([order,area,time,total])=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td>'+order+'<span class="compact-area">'+area+'</span></td><td class="area">'+area+
+        '</td><td class="time">'+time+'</td><td class="num">'+total+'</td>';
+      return tr;
+    }));
+  }
+  function retry(notice,reportsOnly){
+    const button=document.createElement('button');
+    button.className='office-button';
+    button.textContent='Try again';
+    notice.append(button);
+    button.onclick=()=>{
+      if(reportsOnly){
+        notice.setAttribute('role','status');
+        notice.textContent='Loading day reports…';
+      }else render('loading');
+      setTimeout(()=>{
+        if(reportsOnly){O.setState('default');showReports('default');}
+        else render('default');
+        $(reportsOnly?'#report-title':'#orders-title').focus();
+      },650);
+    };
+  }
+  function render(state){
+    O.setState(state);
+    if(state==='phase0'){
+      $('.office-title').textContent='Back office';
+      $('#today-content').replaceChildren();
+      return;
+    }
+    const reading=state==='loading'||state==='error', status=$('#today-status');
+    status.hidden=!reading;
+    $('.office-day').hidden=$('#opening').hidden=$('#today-data').hidden=reading;
+    status.replaceChildren();
+    if(reading){
+      status.setAttribute('role',state==='error'?'alert':'status');
+      if(state==='loading')status.textContent='Loading Today…';
+      else{
+        status.innerHTML='<strong>The system is unavailable</strong><p>Wait a moment, then try again.</p>';
+        retry(status,false);
+      }
+      return;
+    }
+    showOrders(state);
+    showReports(state);
+  }
+  render(document.documentElement.dataset.state);
 })();

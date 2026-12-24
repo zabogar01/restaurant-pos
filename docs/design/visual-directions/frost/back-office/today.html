@@ -1,23 +1,80 @@
 <!doctype html>
 <html lang="en" data-direction="frost"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BO-02 Today</title><link rel="stylesheet" href="office.css"><link rel="stylesheet" href="entry.css">
-<script>window.WF={id:'BO-02',client:'bo',nav:'today',name:'Today',reqs:'FR-I1, I2, E3, E6; DESIGN-016',phase0:new URLSearchParams(location.search).get('state')==='phase0',states:[['default','Day open — orders outstanding'],['ready','Day open — no open orders'],['empty','No trading yet'],['loading','Reading Today'],['error','Read failed'],['overflow','Long open-order list'],['incident','Kitchen emergency and receipt warning'],['receipt','Receipt warning'],['phase0','Phase 0 — empty frame']]};if(new URLSearchParams(location.search).get('state')==='incident'&&!new URLSearchParams(location.search).has('alerts')){const u=new URL(location.href);u.searchParams.set('alerts','both');history.replaceState(null,'',u);}</script>
-<script defer src="../../mockup.js"></script><script defer src="office.js"></script><script defer src="today.js"></script>
+<title>BO-02 Today</title>
+<link rel="stylesheet" href="office.css">
+<script src="../../manifest.js"></script>
+<script>
+  const url = new URL(location.href);
+  const state = url.searchParams.get('state');
+  window.WF = {id:'BO-02', client:'bo', nav:'today', name:'Today', reqs:'FR-I1–I5, E3, E6, G12; DESIGN-026',
+    phase0:state==='phase0', states:MOCKUPS.find(screen=>screen.path==='back-office/today.html').states};
+  if(state==='incident' && !url.searchParams.has('alerts')){
+    url.searchParams.set('alerts','both');
+    history.replaceState(null,'',url);
+  }
+</script>
+<script src="../responsive.js"></script>
+<link rel="stylesheet" href="today.css">
+<script defer src="../../mockup.js"></script>
+<script defer src="office.js"></script>
+<script defer src="today.js"></script>
+<script defer src="today-reauth.js"></script>
 </head><body>
 <header class="wfbar"></header>
 <div class="bo"><nav class="bonav" aria-label="Back office"></nav><div class="bomain">
 <header class="botop"><strong class="office-title">Today</strong></header>
 <main class="bocontent" id="today-content">
-<div class="office-heading"><h1>Today</h1></div>
-<div id="today-status" class="office-notice" role="status" hidden></div>
-<section id="today-data">
-<div class="today-day"><div><h2>Business day open</h2><p>Tue 6 Oct 2026 · Opening date, WIB</p></div><a class="office-button" href="../../../prototype/back-office/end-of-day.html">Go to end of day</a></div>
-<section class="today-orders" aria-labelledby="orders-title"><h2 id="orders-title">Open orders</h2><p id="orders-summary"></p>
-<div class="office-empty" id="orders-empty" hidden>No open orders</div>
-<table class="office-table" id="orders-table"><caption>Current open orders · Times in WIB · Totals in IDR</caption><thead><tr><th scope="col">Table / order</th><th scope="col">Area</th><th scope="col" class="time">Opened</th><th scope="col" class="num">Total</th></tr></thead><tbody id="orders-rows"></tbody></table>
-</section>
-</section>
-<details class="office-fixture"><summary>Review fixtures · outside the product</summary><p>Illustrative orders, amounts and manager names. Today reads orders; it has no order actions. End of day opens the existing behavioural wireframe. <a href="../../index.html?direction=frost&amp;screen=back-office/today.html">All screens</a></p></details>
+  <header class="office-heading">
+    <div><h1>Today</h1><p id="opening">Business day open · Tue 6 Oct 2026 · WIB</p></div>
+    <nav class="office-actions" aria-label="Quick actions">
+      <a class="office-button" href="../../../prototype/back-office/end-of-day.html">End of day</a>
+      <a class="office-button" href="../../../prototype/back-office/reports.html">Reports</a>
+      <a class="office-button" href="menu.html">Menu</a>
+      <a class="office-button" href="tables.html">Tables</a>
+    </nav>
+  </header>
+  <div id="today-status" class="office-notice" role="status" hidden></div>
+  <div id="today-data">
+    <section class="today-orders" aria-labelledby="orders-title">
+      <h2 id="orders-title" tabindex="-1">Open orders</h2>
+      <p id="orders-summary"></p>
+      <table class="office-table" id="orders-table">
+        <caption>Current open orders · Times in WIB · Totals in IDR</caption>
+        <thead><tr><th scope="col">Table / order</th><th scope="col" class="area">Area</th><th scope="col" class="time">Opened</th><th scope="col" class="num">Total</th></tr></thead>
+        <tbody id="orders-rows"></tbody>
+      </table>
+    </section>
+    <div id="sales"></div>
+  </div>
+  <details class="office-fixture">
+    <summary>Review fixtures · outside the product</summary>
+    <p>All names, orders and reports are examples. End of day and Reports open the behavioural wireframes. Report links carry the selected day to the single BO-11 sample, which still shows its own fixed date.</p>
+    <p><a href="login.html?state=session-ended-draft&amp;size=window">BO-01 with an isolated draft elsewhere</a> · <a href="../responsive.html">All sizes</a></p>
+  </details>
 </main></div></div>
+<dialog class="office-dialog" id="reauth-dialog" closedby="none" aria-labelledby="reauth-title" aria-describedby="reauth-description">
+  <header class="office-dialog__head"><h2 id="reauth-title"></h2></header>
+  <section class="office-emergency" id="reauth-alert" role="alert" hidden>
+    <div><strong></strong><p></p><p>Continue your session to open print incidents.</p></div>
+    <button class="office-button" id="queue-incidents">Open print incidents after sign-in</button>
+  </section>
+  <form id="verify-form" class="office-dialog__body" novalidate>
+    <p id="reauth-description"></p>
+    <div id="credential-fields">
+      <label for="manager">Username</label><input class="office-field" id="manager" readonly autocomplete="username">
+      <label for="credential">Password</label><input class="office-field" id="credential" type="password" autocomplete="current-password">
+      <span id="credential-message" class="office-error" role="status"></span>
+      <div class="office-actions office-space-top">
+        <button type="button" class="office-button" id="switch-manager">Sign in as a different manager</button>
+      </div>
+    </div>
+  </form>
+  <footer class="office-dialog__foot">
+    <button class="office-button" id="stay" hidden></button>
+    <button class="office-button" id="leave" hidden></button>
+    <button class="office-button" id="idle-logout">Log out</button>
+    <button class="office-button primary" id="resume" type="submit" form="verify-form">Continue</button>
+  </footer>
+</dialog>
 </body></html>
