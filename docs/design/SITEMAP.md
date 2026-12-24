@@ -275,7 +275,12 @@ eight hours (FR-A2b, FR-B1). Reports and audit prioritise reading dense tables.
 ├── BO-01 [SCREEN] Login .................................. FR-A2b, A5b, A7
 │   └── [INLINE] Per-account password cooldown ........... FR-A5b
 │
-├── BO-02 [SCREEN] Today ......................... [MY CALL] FR-I1, E3, I2
+├── BO-02 [SCREEN] Today · manager landing (I-2) ......... FR-I1–I5, E3, E6, G12
+│   ├── [INLINE] Open day and outstanding orders · settle or void at the POS
+│   ├── [INLINE] End of day → BO-09 · Reports → BO-10 · Menu → BO-03 · Tables → BO-05
+│   ├── [INLINE] Last closed day · net sales, comparison and six figures
+│   ├── [INLINE] Up to seven stored closes · each date → BO-11
+│   └── [PROPOSAL ONLY] Today so far · pending owner approval
 │
 ├── Menu ................................................. FR-B4, C1–C5
 │   ├── BO-03 [SCREEN] Items and categories ............... FR-B4, C1, B6

@@ -695,18 +695,68 @@ ordinary error/cooldown mapping, including counted failures.
 
 ---
 
-## BO-02 — Today `[MY CALL — I-2]`
+## BO-02 — Today [I-2, kept]
 
-**Purpose.** A landing destination after login: the open business day, any
-outstanding print incidents, and the route to end-of-day.
+**Purpose.** The manager lands on [Today](visual-directions/frost/back-office/today.html?size=window)
+after sign-in or returns from the rail. Keep the open business day, kitchen
+emergency, receipt warning and outstanding work first. Beside that work, show
+the last closed business day and a short history of stored reports. DESIGN-026
+is a drawing for Phases 4–5. The Phase 0 exception below still applies.
 
-**Reached by / from.** BO-01. Not named by any requirement.
+**Open day.** Show “Business day open” with the opening WIB date. A kitchen
+emergency stays in the shared red banner and a failed receipt stays in the
+amber chip. Both lead to BO-13. Show the count and “Settle or void them at
+the POS before closing the day.” List table or order, area, opening time in
+WIB and whole IDR total. Put area below the name on a phone. The manager
+switches clients independently (I-6). Quick actions are links to End of day
+(BO-09), Reports (BO-10), Menu (BO-03) and Tables (BO-05). Only BO-09 checks
+authoritative order state at close.
 
-**States.** *empty* · *loading* · *error* · *permission-denied* (n/a) ·
-*overflow* · *business day open* / *open orders outstanding* (FR-I1, I2) ·
-*emergency incident present* (FR-E3).
+**Stored dashboard.** Order reports by close sequence. Label each by the WIB
+date on which the business day opened. Net sales equal gross sales less
+refunds. Compare the latest net sales with the preceding close by signed IDR
+difference and words, including from zero. Show up to seven closed days,
+oldest first. Each point opens that exact BO-11 snapshot by report identity.
+See [Charts and figures](../DESIGN.md#charts-and-figures) for layout,
+comparison copy and keyboard behavior.
 
-**Requirements.** FR-I1, FR-I2, FR-E3, FR-E6.
+| Tile | Source and reading |
+|---|---|
+| Gross sales | Sum of order totals for all orders that reached CLOSED, including those later refunded. |
+| Orders | Count of all orders that reached CLOSED, including those later refunded. |
+| Average sale | Divide net sales by Orders and round half up once for display. This is a derivation. With zero orders show “—” and “No closed orders”. |
+| Net discounts | Stored net after the refund reversal of discounts. |
+| Refunds | Separate total deducted from gross sales. |
+| Whole-order voids | Show count and value together. Use the order total immediately before each void. |
+
+**States** in the [five-size gallery](visual-directions/frost/responsive.html)
+
+- `default` shows outstanding orders. `overflow` keeps a long list, full
+  amounts and sticky headers. `ready` shows “No open orders” with history.
+- `empty` is first run. Say “No closed business days yet” and explain that
+  the first close produces the report. Omit figures and trend. `one-day`
+  has one linked point and no comparison. `zero` is a real closed day with
+  zero orders and stored zeros. `prior-zero` compares against zero net sales.
+  `same` shows “Unchanged”.
+- `loading` and `error` withhold the unread day, orders and reports. Keep
+  quick routes, manager, logout and any known print alerts. Try again
+  repeats the read and returns focus to Open orders. In `partial` only
+  the day and orders succeeded. Withhold all report figures, including
+  comparison and trend. Retry only the reports and focus the recovered
+  Last closed day heading. Never fill a missing snapshot with zeros.
+- `incident` shows both alerts and `receipt` the warning alone. `reauth`
+  locks the dashboard under M-6. `reauth-kitchen` repeats the emergency
+  above the scrim and defers the incident route until re-authentication.
+  Absolute expiry with a held draft elsewhere uses
+  [BO-01](visual-directions/frost/back-office/login.html?state=session-ended-draft&size=window).
+  Keep the protected work isolated. Today has no draft of its own.
+- [Today so far](visual-directions/frost/back-office/today.html?state=today-proposal&size=window)
+  is a **proposal pending owner approval**. Only this drawing adds the open
+  day's figures with an as-of time and an explicit warning that the report
+  is made at end of day. Keep the open day out of the trend.
+
+**Requirements.** FR-A2b, FR-E3, FR-E6, FR-G12, FR-I1–I5, B-1, B-2, B-9,
+NFR-6, AC-15, AC-16, AC-33 and AC-38. I-2 keeps this landing.
 
 **Phase 0 frame — accepted for PHASE0-011d (DESIGN-015).** Keep the Frost
 220px rail and 64px top bar, with an empty navigation rail and empty scrolling
@@ -715,14 +765,17 @@ name and offers “Log out”. No loading skeleton or empty-data message: this i
 a shell with no landing content yet. No navigation entries, business-day
 indicator, incident banner or receipt chip until their destinations and routes
 exist. This is a Phase 0 exception to the populated DESIGN-012 fixture, not a
-replacement for I-2. DESIGN-016 supplies the [complete Frost landing](visual-directions/frost/back-office/today.html)
-and its named [Phase 0 frame](visual-directions/frost/back-office/today.html?state=phase0),
+replacement for I-2. DESIGN-016 supplies the named
+[Phase 0 frame](visual-directions/frost/back-office/today.html?state=phase0),
 alongside [Frost sign-in](visual-directions/frost/back-office/login.html). This
 empty-content allowance does not suppress errors: a failed Log out uses the
 notice placement and repeat-logout action in the shared failures table above.
 
 **Must not invent.** The back office observes orders; it never operates them
-(FR-G12). No settle, void, fire or refund control appears here.
+(FR-G12). No settle, void, fire or refund control appears here. Use stored
+reports only for Part A. No live sales query, recomputed range, within-day
+series, item, category, modifier, labour or tip figure. Do not implement
+the open-day proposal without an owner decision.
 
 ---
 
@@ -1151,7 +1204,7 @@ draft through M-6 / BO-01.
 
 **Purpose.** Close the business day and produce the immutable report.
 
-**Reached by / from.** Manager, from navigation (and BO-02 if it exists).
+**Reached by / from.** Manager, from navigation or BO-02.
 
 **States.**
 - *empty* — not applicable; a business day is always open (FR-I1).
@@ -1185,7 +1238,7 @@ draft through M-6 / BO-01.
 
 **Purpose.** Find a stored day report.
 
-**Reached by / from.** Manager, from navigation. Read surface.
+**Reached by / from.** Manager, from navigation or BO-02. Read surface.
 
 **States.** *empty* (no day has closed yet) · *loading* · *error* ·
 *permission-denied* (n/a) · *overflow* (grows one row per trading day).
@@ -1201,7 +1254,7 @@ B-9). No date-range picker that recomputes across days; no ad-hoc reporting.
 
 **Purpose.** Read one immutable end-of-day snapshot; reprint it.
 
-**Reached by / from.** BO-10. Read surface.
+**Reached by / from.** BO-10 or a closed day on BO-02. Read surface.
 
 **States.** *empty* (a day with no orders still produces a report) · *loading*
 · *error* · *permission-denied* (n/a) · *overflow* (the figure set below is
