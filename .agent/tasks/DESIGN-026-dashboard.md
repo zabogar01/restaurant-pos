@@ -5,7 +5,7 @@ category: ui
 touches: []
 depends_on: [DESIGN-025]
 owns: [docs/design/**, docs/DESIGN.md]
-status: in-progress
+status: complete
 cycles: 1
 ---
 # DESIGN-026 — The day-level dashboard
@@ -183,6 +183,22 @@ Please look hardest at these, besides the acceptance criteria:
    comparison is with the full day. Is that enough, or does it mislead?
 4. Whether the changes to `design026.cjs` in `e1937dd` could hide a real layout failure.
 5. Whether *Charts and figures* in `D` can be applied by a builder without asking.
+
+## Lead review of round 2, 2026-12-24
+
+A lead review instead of a re-review: every fix was ruled in detail (R1 to R6). The lead read the whole diff
+`ca3a59d..598839b` and found each ruling done as written: R1 `showOrders` no longer looks at `empty`; R2 only
+`showReports` calls `comparison`, and the proposal carries the full-day reference; R3 `dayLabel` and the `same-date`
+state; R4 drawing unchanged, question listed; R5 `noOrders` selects `emptyday`; R6 both wordings. The changed
+assertions in `design026.cjs` and `design024.cjs` are stricter or follow the new state's count.
+
+Lead run 5 on `598839b`, all fourteen scripts, 0 failures, no retries: 012 439, 013 371, 014 287, 016 1011, 017 366,
+018 854, 019 1083, 020 755, 021 543, 022 692, 023 1947, 024 87 measurements, 025 1221, 026 2496 (95 measurements).
+Lead `npm run verify` on `598839b`: exit 0, 180 files / 6295 tests. The lead opened `same-date` at 360 and
+`today-proposal` at 1280 from this run. Not tested: a physical device, a screen reader. Accepted: **complete.**
+
+Carried to the owner: Part B (running figures for the open day) and R4 (an M-6 variant for a screen without a draft).
+Carried to slice H: BO-11 still draws one fixed sample whatever `?report=` says.
 
 ## Lead rulings, 2026-12-24, round 2 (from `.agent/reviews/DESIGN-026-review.md`)
 
