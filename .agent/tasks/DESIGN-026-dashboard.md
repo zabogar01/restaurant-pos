@@ -155,4 +155,148 @@ the Handoff below in full prose, ending with `DONE` or `BLOCKED: <one question>`
 
 ## Handoff
 
-*(The designer writes this.)*
+### Delivery
+
+I drew the Phase 4–5 landing on `agent/design-026`. The
+[responsive gallery](../../docs/design/visual-directions/frost/responsive.html)
+opens every case. The drawing uses local examples throughout. I changed no
+application, service, database, product contract or token. The Phase 0 empty
+frame and the sign-in fixture’s Phase 0 success path are intact.
+
+### Part A — stored dashboard (0749999)
+
+The [default drawing](../../docs/design/visual-directions/frost/back-office/today.html?size=window)
+uses `today.html`, `today.js`, `today.css` and `today-reauth.js` beside the
+shared office frame. `entry.css` now holds only the sign-in styles.
+`manifest.js` supplies the Today states to both galleries and the fixture.
+
+1. The headline shows the last closed business day by its opening WIB date.
+   The example has 2.483.500 gross less 155.925 refunded, giving net sales
+   of 2.327.575, up 310.075 from 2.017.500. Compare consecutive reports in
+   close order. Use a signed amount and words even when the earlier net was
+   zero (`prior-zero`). `same` says “Unchanged”. `one-day` explains why there
+   is no comparison. `zero` shows the decrease to zero and keeps a real point.
+2. Gross sales and Refunds explain the net. Orders counts every order that
+   reached CLOSED, including subsequent refunds. Average sale divides net
+   sales by that same count, which separates changes in volume from changes
+   in spend. The tile names its calculation. Use integer minor units, round
+   half up once for display (258.619 for nine orders here) and show “—” with
+   “No closed orders” at zero orders. Net discounts shows what remains after
+   reversals. Whole-order voids pairs the count with the total value just
+   before void, keeping unpaid cancellations distinct from refunds. Leave
+   included tax, service charge, tender movements and line voids in BO-11.
+3. Seven closes give a compact run of trading days without assuming the
+   restaurant closes once per calendar day. Only actual reports contribute.
+   Each date and amount share one link. The example uses a distinct
+   `?report=` key per point and BO-11’s `emptyday` state for the no-order
+   sample. Production must use the stored report identity even when opening
+   dates coincide. BO-11 currently draws one fixed date and ignores the key.
+   The checks verify the selected key and destination. Rendering the matching
+   snapshot belongs to slice H. BO-09 and BO-10 still open their wireframes.
+4. The four quick links open End of day, Reports, Menu and Tables. No link
+   passes a manager session into the POS. Under I-6 the manager switches
+   clients, settles or voids there, and returns to End of day for the
+   authoritative check. There is no order command on Today.
+5. I-2 stays first. The shared frame keeps the day, persistent kitchen
+   banner and lower-priority receipt chip outside the sales pane. `default`
+   lists three orders, `overflow` lists 36, `ready` has no outstanding order,
+   `incident` shows both alerts and `receipt` only the chip. Both alerts lead
+   to BO-13. Open orders precede sales on narrow screens.
+6. `empty` is first run with no report. `loading` and `error` make no day,
+   order or sales claim. Try again rereads Today and focuses Open orders.
+   `partial` retains the successful day and order read, withholds the whole
+   report group and retries reports alone, focusing Last closed day on
+   recovery. `reauth` holds the dashboard inert under M-6 and returns focus
+   to End of day. `reauth-kitchen` keeps the emergency above the scrim and
+   queues the incident route until sign-in. The success path is simulated.
+   The shared shell remains the detailed error and cooldown fixture. The
+   gallery links separately to BO-01 `session-ended-draft` for held work
+   elsewhere. No draft or manager identity is revealed on that screen.
+   `phase0` retains the empty frame.
+
+### Part B — decision for the owner (5f6e4d5)
+
+[Today so far](../../docs/design/visual-directions/frost/back-office/today.html?state=today-proposal&size=window)
+alone calls `showProposal`. It adds the headline, six tiles, a WIB read time,
+a comparison explicitly against the full preceding day and “Not a report.
+The report is made at end of day.” No open-day point or report link exists.
+Removing this state, its function and call and its review coverage leaves
+Part A’s data and rendering intact.
+
+**Should the contract grant running figures for the open business day?**
+I propose approval only with the following explicit rules. The lead can
+use these as draft wording. Until approval, implement Part A alone.
+
+- Permit a manager-only read of the open business day’s identity, opening
+  date, server as-of time and consistent FR-I5 aggregates as of that instant.
+  Never persist this read as a report. If the day changes, discard responses
+  for the earlier day and reload the day, open orders and stored reports.
+- Read on entry, on return to a visible signed-in Today and after successful
+  re-authentication. Refresh every 60 seconds while visible and authenticated.
+  Background reads must not extend the session. Suppress live figures on
+  failure or an incomplete read and offer Try again. Stored figures remain
+  independent. No timer or live service runs in this drawing.
+- Count orders created in this business day that reached CLOSED by the
+  read instant, including those subsequently refunded. Use their order
+  totals for gross sales. Deduct completed refunds once for net sales and
+  reverse the associated discounts for net discounts. Divide net by that
+  same closed count for the average. Only completed whole-order voids
+  contribute to the void count and pre-void value. Exclude open orders,
+  tender drafts and pending operations from sales. Compare only with the
+  last complete stored report when one exists.
+
+This is the only new owner decision. For the existing draft questions I
+recommend retaining the isolated BO-01 wording and leaving recovery and
+disposal out of this drawing. It makes no new retention promise.
+
+### Parts C and D — specification and evidence
+
+[Charts and figures](../../docs/DESIGN.md#charts-and-figures) (1a66fbf)
+specifies the tile hierarchy, comparison, chart scale, empty and single-day
+cases, keyboard and assistive reading and phone arrangement. Spruce gives
+10.8:1 against Lilac and 13.1:1 against white. No new tokens were needed.
+[BO-02 in the inventory](../../docs/design/SCREEN-INVENTORY.md) and the
+[sitemap](../../docs/design/SITEMAP.md) (3b9d2b3) retain I-2 and separate
+the proposal. The inventory also records the incoming routes at BO-09–11.
+
+The gallery and `design026.cjs` (eb7856d, corrected in e1937dd) exercise
+17 Today states and the separate BO-01 drawing at all five AC-38 sizes.
+Each case gets a fresh page. The check visits each quick action and every
+point with Tab and Enter, traverses the trend backwards, retries both reads
+and tests M-6 focus, resumption and the queued emergency. The stress amount
+is 999.999.999.999 IDR, a test value only. At 360 its measured widths were
+180.16px in the headline, 150.13px on a tile and 105.09px on a trend row.
+With both alerts present the first order ended at 733.98, 522.27, 470.27,
+490.56 and 470.27 CSS pixels from the top, in ascending review width order.
+I inspected phone, tablet, laptop and 1440-wide screenshots. Physical
+devices and a screen reader were not tested.
+
+Exactly two previous assertions changed. DESIGN-016’s “no order command”
+now requires exactly one “Try again” button in main for `error` and
+`partial`, and no button in main otherwise. DESIGN-024’s gallery count and
+uniqueness assertion now expects 156 links, the original 66 plus 90.
+There is no `design015.cjs` in this worktree.
+
+The lead ran the browser scripts. Evidence is outside the worktree under
+`../evidence/DESIGN-026/`. Run 1 was the pre-edit baseline. Run 2 exposed
+a duplicate emergency selector, closed review disclosures with layout
+boxes and a premature comparison of URLs before `incident` adds
+`alerts=both`. I mounted the dialog only for M-6, excluded hidden disclosure
+contents while keeping their summary, and compared the final URLs of both
+entry points. The original emergency measurement stays intact.
+
+All fourteen scripts passed on e1937dd. Only documentation and this Handoff
+changed afterwards. I read the lead’s output in the following directories.
+
+| Evidence | Checks or measurements with zero failures |
+|---|---|
+| `run3/` | DESIGN-016 passed 955, 017 passed 366, 018 passed 854, 022 passed 692 and 023 passed 1,947. DESIGN-024 recorded 87 measurements. DESIGN-026 passed 2,281 checks across 90 measurements. |
+| `run4/` | DESIGN-012 passed 439, 013 passed 371, 014 passed 287, 019 passed 1,083, 020 passed 755, 021 passed 543 and 025 passed 1,221 with 345 measurements. |
+
+The first sandboxed verification could not reach the local test database.
+With loopback access, `npm run verify` passed twice, including typechecking
+and 6,295 tests in 180 files. The existing Vite native loader and experimental
+localStorage warnings were nonfatal. Syntax checks for the changed scripts
+and `git diff --check` passed. Nothing was pushed.
+
+DONE
