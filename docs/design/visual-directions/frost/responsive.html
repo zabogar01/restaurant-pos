@@ -37,6 +37,7 @@
     <iframe name="frost-responsive" title="Frost preview"></iframe>
   </div>
 </div>
+<script src="../manifest.js"></script>
 <script>
   const sizes = ['360x740', '768x1024', '1024x768', '1280x800', '1920x1080'];
   const screens = [
@@ -47,6 +48,9 @@
     ['settlement', 'POS-04 · Split payment', 'pos/settlement.html?state=partial'],
     ['login', 'BO-01 · Sign in', 'back-office/login.html'],
     ['shell', 'Back-office navigation', 'back-office/shell.html?state=none'],
+    ...MOCKUPS.find(screen => screen.path === 'back-office/today.html').states.map(([state, label]) =>
+      [state === 'default' ? 'today' : state.startsWith('today-') ? state : 'today-' + state, 'BO-02 · ' + label, 'back-office/today.html?state=' + state]),
+    ['today-draft', 'BO-01 · Session ended with a held draft elsewhere', 'back-office/login.html?state=session-ended-draft'],
     ['items', 'BO-03 · Items and variant prices', 'back-office/menu.html?state=expanded'],
     ['availability', 'BO-03 · Availability choice', 'back-office/menu.html?state=availability'],
     ['categories', 'BO-03 · Reorder items in Mains', 'back-office/menu.html?state=reorder-items-edit'],

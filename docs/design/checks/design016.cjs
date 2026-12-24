@@ -31,7 +31,8 @@ let browser, progress;
      const links=await p.locator('.bo a').evaluateAll(es=>es.map(e=>e.href));
      check(links.every(x=>!x.includes('/pos/')&&!/prototype\/back-office\/(login|today)\.html/.test(x)),'Today destinations '+state);
      for(const href of links)check(fs.existsSync(fileURLToPath(new URL(href))),'existing destination '+new URL(href).pathname.split('/').pop());
-     check(await p.locator('main button').count()===(state==='error'?1:0),'no order command '+state);
+     const buttons=await p.locator('main button').allTextContents();
+     check(JSON.stringify(buttons)===JSON.stringify(['error','partial'].includes(state)?['Try again']:[]),'no order command '+state,buttons);
     }
     await p.screenshot({path:path.join(out,file+'-'+state+'-'+viewport.width+'.png')});
    }
