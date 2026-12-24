@@ -5,7 +5,7 @@ category: ui
 touches: []
 depends_on: [DESIGN-025]
 owns: [docs/design/**, docs/DESIGN.md]
-status: in-progress
+status: review
 cycles: 0
 ---
 # DESIGN-026 — The day-level dashboard
@@ -152,6 +152,37 @@ the Handoff below in full prose, ending with `DONE` or `BLOCKED: <one question>`
 
     herdr agent prompt lead "design026: DESIGN-026 done — <one line>"
     herdr agent prompt lead "design026: BLOCKED — <question>"
+
+## Lead verification, for the reviewer (2026-12-24)
+
+The reviewer cannot read `../restaurant-pos-wt/evidence/`, so the lead's runs are quoted here. All ran headless Chrome
+159 on the host, on battery, under `caffeinate -dims`, against frozen `git archive` copies of the named commit. No
+script timed out or was retried.
+
+- **Final state of the drawings and checks:** `e1937dd`. After it only `I`, `S` and this file changed
+  (`git diff --stat e1937dd 565a657`).
+- **Run 3 on `e1937dd`:** `design026.cjs` 2281 checks (90 measurements), 0 failures; 016 955/955; 017 366/366;
+  018 854/854; 022 692/692; 023 1947/1947; 024 87 measurements, 0 failures.
+- **Run 4 on `e1937dd`:** 012 439 checks, 013 371, 014 287, 019 1083, 020 755, 021 543, 025 1221 (345 measurements);
+  0 failures in each.
+- **Run 2 on `eb7856d` failed:** `design026.cjs` reported 546 failures and 016 stopped early. The lead confirmed in the
+  browser that the unlabelled elements were inside a closed `<details>`. The fix (`e1937dd`) mounts the idle dialog
+  from a template only for M-6, excludes closed-details contents from `measure()`, and compares both URLs after load.
+- **Changed earlier assertions, read by the lead:** 016 "no order command" (Try again allowed in `error` and `partial`
+  only) and 024's gallery count (66 to 156, that is 18 cases at five sizes).
+- **Looked at by the lead:** `default` at 360 and 1280, `today-proposal` at 1280. The other screenshots were not opened.
+- `npm run verify` is run by the lead beside this review; its result is recorded here afterwards.
+
+Please look hardest at these, besides the acceptance criteria:
+
+1. Whether every figure, label and derivation matches FR-I5's definitions, including refunds and discounts on an order
+   closed on an earlier business day, and the rounding rule stated for the average sale against FR-M3 and B-2.
+2. Whether Part A contains any live query beyond the open-orders read BO-02 already had, and whether Part B can really
+   be deleted without touching Part A.
+3. Part B compares a partial day with a full previous day, so it reads "Down" for most of any day. The page says the
+   comparison is with the full day. Is that enough, or does it mislead?
+4. Whether the changes to `design026.cjs` in `e1937dd` could hide a real layout failure.
+5. Whether *Charts and figures* in `D` can be applied by a builder without asking.
 
 ## Handoff
 
