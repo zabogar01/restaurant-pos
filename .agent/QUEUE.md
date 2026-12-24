@@ -175,8 +175,11 @@ have Frost artifacts (DESIGN-009, complete and merged); what is left builds them
       (b) Square research — done 2026-12-01 (dashboard and help pages), `RESEARCH-square.md`, three owner questions; (c) contract
       drafts: idle 10/60 min (FR-A2, A2b, AC-28, architect consult on B-13), tax/service switches (FR-B1), responsive
       (NFR-5); (d) designer: responsive both clients and new accent (*done: DESIGN-024, merged 2026-12-15 as PR #188*),
-      BO-03 item library (*done: DESIGN-025, merged 2026-12-22 as PR #191*), dashboard (DESIGN-026, written 2026-12-21, built Phase 4-5) —
+      BO-03 item library (*done: DESIGN-025, merged 2026-12-22 as PR #191*), dashboard (DESIGN-026, complete 2026-12-24, PR #194 open; built Phase 4-5) —
       DECISIONS 2026-12-01; journal 2026-12-01 — not written.
+    - **M-6 copy on a screen with nothing to save (no ID yet)** — DESIGN-026 R4, approved by the owner 2026-12-24: "Your
+      session timed out" / "Continue as {username} to return to this page."; Log out acts without a discard step; the
+      resumed notice says only "Your session has resumed." Designer first, then `Reauth.tsx` — DESIGN-026 merged — not written.
     - **M-6 announces its cooldowns once (no ID yet)** — DESIGN-016 N3 and review F4: `Reauth.tsx:371` and `:490` put
       the ticking wait in `role="status"`, so it is re-announced every second; port S10's announce-once element (one
       write on a new lock or account key, the visible timer not live). N1's close guard is built (`Reauth.tsx:89-92`) —

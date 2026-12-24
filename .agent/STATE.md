@@ -9,13 +9,13 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 
 ## Last updated
 
-2026-12-24, wrap-up for a fresh session. **DESIGN-025 merged 12-22 as #191**; `development` at `5d35465`; guard hooks
-`--check` matches. Designer and Claude-work reviewer on Codex `gpt-6.3-astra` (owner, 12-15); Lilac `#eee6f7` on trial.
+2026-12-24, second session. **DESIGN-026 complete**, PR #194 open. Claude roles moved to Opus 5.6 and
+Sonnet 5.6 (owner; PR #193 open). `development` at `c121dc4` (#192). Lilac `#eee6f7` on trial.
 Narrative: [journal/2026-12-24.md](journal/2026-12-24.md) (DESIGN-025, 12-18 to 12-24).
 
 ## Phase and gates
 
-- **Phase 2 (order capture): not planned.** Before its plan: design task DESIGN-026 (dashboard; written, not opened).
+- **Phase 2 (order capture): not planned.** Before its plan: design task DESIGN-026 (dashboard; complete, not merged).
   DESIGN-024 merged 12-15, DESIGN-025 12-22 (owner, 12-01: follow-ups before the plan, so screens are not built twice).
   The plan takes Square as its reference. Entry conditions: ARCH-013 items 2-3, FR-M3/B-2, Pasal 8 (Q3).
 - **Phase 2 scope added since 12-01** (contract merged): FR-B1 tax and service-charge switches (AC-36);
@@ -32,31 +32,31 @@ Narrative: [journal/2026-12-24.md](journal/2026-12-24.md) (DESIGN-025, 12-18 to 
   **Owed, not drafted:** ROADMAP Phase 1 users: role change (Q1c); tender: "reactivate" (OQ1).
 - **Built:** POS-01 to POS-07; BO-01, M-6, BO-03 to BO-08. **Frost designed:** all but BO-09, BO-10, 11; BO-02 as a
   dashboard is DESIGN-026.
-- **Implementation gate: OPEN since 2026-09-14.** **Last verify:** DESIGN-025's final tree (`dc6c68a`) 180 files /
-  6295 tests, design012-025 green across lead runs 8-12 (12-21); e2e:all last run 12-15 (152, DESIGN-024).
+- **Implementation gate: OPEN since 2026-09-14.** **Last verify:** DESIGN-026's `598839b`, 180 files / 6295 tests,
+  design012-026 green (run 5, 12-24); e2e:all last run 12-15 (152, DESIGN-024).
 
 ## Integration branch
 
-- **`development`** at `5d35465` (#191) on GitHub; the main checkout matches it (fast-forwarded 12-24). `main` and
+- **`development`** at `c121dc4` (#192) on GitHub; the main checkout matches it (fast-forwarded 12-24). `main` and
   `development` are protected: PR required, 0 approvals, admins too. Only the owner merges.
 - **At every `/lead` and after every merge:** `git fetch`, fast-forward the main checkout, then `npm ci` if the lockfile
   changed, `npm run db:migrate` if a migration landed, **before reporting or dispatching** (`dispatch.sh` cuts from the
   local `development`; LESSONS 12-14). No lockfile change since 10-26; dev `pos` at `0015`, matching.
-- **Guard hooks** reinstalled 12-18 after #190; #191 changed no hook or agents.yaml; `--check` matches (12-24).
-- **Lead work: `../restaurant-pos-kit` on `agent/lead-1218`** (fast-forwarded to `5d35465`): this STATE, QUEUE, LESSONS
-  and the 12-24 journal. **The DESIGN-026 task file is untracked in the kit only** (`.agent/tasks/DESIGN-026-dashboard.md`);
-  it goes as the first commit of `agent/design-026`, never on a lead branch. New lead branches: from
-  `origin/development`, `--unset-upstream`.
+- **Guard hooks** reinstalled 12-24 from `agent/lead-1224`; `--check` matches the kit, and reports stale from
+  `development` until #193 merges and the main checkout is fast-forwarded.
+- **Lead work: `../restaurant-pos-kit` on `agent/lead-1224`** (from `c121dc4`; PR #193 open): the model update, this
+  STATE, the DESIGN-026 rulings and the running-figures draft. New lead branches: from `origin/development`, `--unset-upstream`.
 - **Pushing needs the owner's word, every time** (LESSONS); `gh pr view <n> --json state` before any follow-up push.
 - **Contract commits are the owner's:** the lead applies approved wording, then gives `! cd "<kit>" && ALLOW_CONTRACT=1
   git commit <files> -m "..."` to run **in the Claude prompt** (in plain zsh the `!` skips the commit, 12-09).
-- **Task worktrees:** none live (DESIGN-025's and its run folder removed 12-24). Left behind: `runs/PHASE1-S7a`,
+- **Task worktrees:** `wt/DESIGN-026` live (`agent/design-026` from `c121dc4`, task file first, `79d6390`). Left behind: `runs/PHASE1-S7a`,
   `runs/DESIGN-021`, `-023`; `wt/evidence/DESIGN-024` (Lilac screenshots) and `wt/evidence/DESIGN-025` (runs 1-12);
   `wt/ARCH-021`, `wt/DESIGN-021` (the owner's). Not ours: `restaurant-pos-design`, `keen-chebyshev-ccf255`.
 
 ## Running tasks and agents
 
-- **Nothing running; only `lead` in Herdr.**
+- **Nothing running; the lead's agents are closed.** **DESIGN-026 complete, PR #194 open** on `agent/design-026` (drawings `598839b`): BO-02 as
+  a dashboard from stored reports; Opus 5.6 review, six findings, all ruled and fixed; run 5 all 14 scripts green.
 - **DESIGN-025 as merged** (#191): BO-03 Items and Categories views; BO-08 tax/service switches and idle limits with
   their own Save; BO-05 seats 1-20 and the POS-02 seat mark; five sizes; `design025.cjs`. Detail: journal 12-24.
 - **DESIGN-024** (#188): phone 360-767, tablet 768-1279, laptop 1280-1920; Lilac `--frost-group`, read by the build.
@@ -110,9 +110,8 @@ Narrative: [journal/2026-12-24.md](journal/2026-12-24.md) (DESIGN-025, 12-18 to 
 
 Nothing here is decided. Detail is where each line points.
 
-- **Dashboard live figures (DESIGN-026 Part B):** may BO-02 show the open day's running figures? No requirement grants a
-  live read (FR-I3/I5, `I` BO-10 "snapshots, not live queries"); lead: yes, with FR-I wording drafted before Phase 4-5.
-  Not blocking: the designer draws it as a removable proposal.
+- **Running figures on Today:** the idea is approved (DECISIONS 12-24); the **exact wording** (FR-I6, AC-39, ROADMAP Phases
+  5-6) waits in `.agent/reviews/DRAFT-running-figures.md`. Until approved, build only the stored-report dashboard.
 - **Accent:** Lilac `#eee6f7` applied "to try" and merged (DECISIONS 12-15); screenshots in
   `wt/evidence/DESIGN-024/run7/`. Keep it, or change the one token, once the owner has seen it in the app.
 - **Which BO-03 extras** (bulk select, images, units, import; RESEARCH-square defers them; DESIGN-025 leaves them out)?
@@ -142,8 +141,9 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **Open DESIGN-026** (dashboard, BO-02) from the kit, hand-opened as for 025 (recipe above; pane `design026`).
+1. **The owner merges #193 and #194;** then fast-forward the main checkout, `install-hooks.sh --check`, remove
+   `wt/DESIGN-026` and `runs/DESIGN-026`.
 2. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square, the scope above, AC-38 for the built
    clients, the Release-on-POS-04 conflict and the architecture items owed (idle settings and R2, ARCHITECTURE.md, ADRs).
-3. **Small, between slices:** the code-point cleanup; the frame focus (`OfficeApp.tsx`); the dialog and name-check
+3. **Small, between slices:** M-6 copy without a draft (QUEUE; designer first); the code-point cleanup; the frame focus (`OfficeApp.tsx`); the dialog and name-check
    extraction.
