@@ -38,7 +38,8 @@ const points='.trend a';
 function measure(){
   const errors=[],targets=[],figures=[];
   const scope=document.querySelector('dialog[open]')||document;
-  const visible=e=>e?.getClientRects().length&&getComputedStyle(e).visibility==='visible';
+  const visible=e=>e?.getClientRects().length&&getComputedStyle(e).visibility==='visible'&&
+    (e.matches('summary')||!e.closest('details:not([open])'));
   const box=e=>e.getBoundingClientRect();
   const onScreen=e=>visible(e)&&box(e).top>=0&&box(e).bottom<=innerHeight+1;
   const state=document.documentElement.dataset.state;
@@ -97,8 +98,10 @@ async function inspect(p,state,links){
   check(await frame.evaluate(()=>innerWidth+'x'+innerHeight)===size,'Preview window');
   check(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Gallery fits');
   const live=await p.locator('#live').getAttribute('href');
-  check(live===frame.url(),'Fit this window keeps the fixture',live);
+  const preview=frame.url();
   await p.goto(live);
+  // Both entry points add the incident's default alert context on load.
+  check(p.url()===preview,'Fit this window keeps the fixture',{preview,live:p.url()});
   const shot=suffix=>p.screenshot({path:path.join(out,state+'-'+viewport.width+suffix+'.png')});
   await shot('');
   const visible=s=>p.locator(s).first().isVisible();

@@ -3,6 +3,7 @@
 (() => {
   if(!document.documentElement.dataset.state.startsWith('reauth'))return;
   const $=s=>document.querySelector(s), O=window.Office;
+  document.body.append($('#idle-session').content);
   const dialog=$('#reauth-dialog'), user=$('#manager'), password=$('#credential');
   const change=$('#switch-manager'), stay=$('#stay'), leave=$('#leave'), logout=$('#idle-logout');
   const opener=$('[aria-label="Quick actions"] a');
