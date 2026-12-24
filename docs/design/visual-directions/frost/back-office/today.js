@@ -80,6 +80,17 @@
       '<h2 id="report-title" tabindex="-1">Last closed day · '+day.date+' 2026 · IDR</h2>'+
       figures(day,days.at(-2))+trend(days)+'</section>';
   }
+  // Part B is a separate drawing. It supplies no data to the stored reports.
+  function showProposal(){
+    const running={net:1355500n,gross:1435500n,refunds:80000n,count:7n,discounts:95500n,voids:1n,value:128000n};
+    $('#sales').insertAdjacentHTML('afterbegin',
+      '<section class="snapshot" id="proposal" aria-labelledby="proposal-title">'+
+      '<h2 id="proposal-title">Today so far · Proposal pending owner approval</h2>'+
+      '<p><strong>Not a report.</strong> The report is made at end of day.</p>'+
+      '<p>Tue 6 Oct 2026 · As of 20:18 WIB · IDR</p>'+
+      '<p>Comparison with the full previous business day.</p>'+
+      figures(running,last)+'</section>');
+  }
   function showOrders(state){
     const rows=['empty','ready'].includes(state)?[]:orders.slice();
     if(state==='overflow'){
@@ -139,6 +150,7 @@
     }
     showOrders(state);
     showReports(state);
+    if(state==='today-proposal')showProposal();
   }
   render(document.documentElement.dataset.state);
 })();
