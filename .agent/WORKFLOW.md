@@ -17,8 +17,8 @@ table is the summary; agents.yaml wins where they differ.
 
 | Role | Default runner | Writes |
 |---|---|---|
-| **Lead** | Claude Opus 5.5, interactive, permanent pane `lead` | STATE, QUEUE, DECISIONS, LESSONS, journal, task files (all but each Handoff), the kit. **Drafts** contract changes; only the owner approves them |
-| **Architect** | Claude Opus 5.5, interactive, on demand | `docs/ARCHITECTURE*.md`, `docs/decisions/` |
+| **Lead** | Claude Opus 5.6, interactive, permanent pane `lead` | STATE, QUEUE, DECISIONS, LESSONS, journal, task files (all but each Handoff), the kit. **Drafts** contract changes; only the owner approves them |
+| **Architect** | Claude Opus 5.6, interactive, on demand | `docs/ARCHITECTURE*.md`, `docs/decisions/` |
 | **Designer** | Codex `gpt-6.3-astra` (high effort), interactive, on demand | `docs/design/`, `docs/DESIGN.md` |
 | **Builder** | Claude Sonnet one-shot, own worktree, at most one at a time. Profiles `economy` / `heavy` on OpenCode | Source, tests, root build files, its task's Handoff |
 | **Reviewer** | One-shot, always the other model family from the builder | `reviews/<ID>-review.md` only |
