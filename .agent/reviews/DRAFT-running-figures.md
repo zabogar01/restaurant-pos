@@ -1,6 +1,6 @@
 # Draft: running figures for the open business day on Today (BO-02)
 
-- **Author:** lead, 2026-12-24. **Status: draft, waiting for the owner.** Nothing here is applied to the contract.
+- **Author:** lead, 2026-12-24. **Status: approved by the owner 2026-12-26 and applied** (DECISIONS 2026-12-26).
 - **Ruling it implements:** DECISIONS 2026-12-24, the owner agrees that Today may show running figures for the open day.
 - **Source:** DESIGN-026 Part B, drawn as `today-proposal` in
   `docs/design/visual-directions/frost/back-office/today.html` (PR #194), and the rules in that task's Handoff.

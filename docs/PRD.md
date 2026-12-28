@@ -364,6 +364,17 @@ back-office client.
   A refunded order's original discount remains in gross discounts and is
   shown again as a refund reversal, so net discounts reconcile without
   rewriting history.
+- **FR-I6** A manager can see running figures for the open business day in
+  the back office: gross sales, refunds, net sales, order count, average
+  sale, net discounts, and whole-order void count and value. They use
+  FR-I5's definitions over the orders of the open business day, all read at
+  one instant, and show that time. Average sale is net sales divided by the
+  order count. Open orders and tender drafts do not count towards sales.
+  They are labelled as not a report, are never stored or printed as one,
+  and make no claim of being up or down against another day. If they cannot
+  be read completely, none are shown. They refresh every 60 seconds while
+  the screen is visible, and refreshing does not extend the session
+  (FR-A2b).
 
 ### J. Audit
 
@@ -585,6 +596,7 @@ the browser is the wrong place to prove it.
 | AC-36 | A manager switches tax off in the back office: an order opened afterwards shows no tax line and its total is unchanged, while an order opened before keeps its tax line. A manager switches the service charge off: an order opened afterwards carries no service charge and its total is lower by that amount. Switching either back on restores the stored rate for orders opened afterwards *(integration tests)* | FR-B1, FR-M4 |
 | AC-37 | A manager sets the POS idle limit to 5 minutes: a POS session signed in afterwards expires after 5 minutes idle, while one signed in before keeps 10. A value outside 1 to 30 minutes for the POS, or 15 to 120 minutes for the back office, is refused. Each change is audited with the manager and the old and new values *(integration tests)* | FR-A2, A2b, B1, J3 |
 | AC-38 | Every POS and back-office screen, in its main states, is usable at 360×740, 768×1024, 1024×768, 1280×800 and 1920×1080: no horizontal page scroll, no clipped control, and every action reachable by touch on the POS and by keyboard on the back office *(browser tests)* | NFR-6 |
+| AC-39 | With one order closed, one closed and then refunded, one voided and one still open in the current business day, the back office's running figures match manual calculation and leave the open order out of sales. They show the time they were read and are labelled as not a report. A cashier cannot read them. After end-of-day close they start again from zero for the new day, and the closed day's report is unchanged by them *(integration tests)* | FR-I6 |
 
 ## 8. Out of scope for MVP
 
