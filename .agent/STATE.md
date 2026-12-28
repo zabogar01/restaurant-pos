@@ -9,15 +9,15 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 
 ## Last updated
 
-2026-12-24, second session. **DESIGN-026 complete**, PR #194 open. Claude roles moved to Opus 5.6 and
-Sonnet 5.6 (owner; PR #193 open). `development` at `c121dc4` (#192). Lilac `#eee6f7` on trial.
+2026-12-28. **DESIGN-026 merged** (#194) and the Claude model update (#193). Running figures on Today: wording approved
+and applied (FR-I6, AC-39). `development` at `104940e` (#193). Lilac `#eee6f7` on trial.
 Narrative: [journal/2026-12-24.md](journal/2026-12-24.md) (DESIGN-025, 12-18 to 12-24).
 
 ## Phase and gates
 
-- **Phase 2 (order capture): not planned.** Before its plan: design task DESIGN-026 (dashboard; complete, not merged).
+- **Phase 2 (order capture): not planned.** The design tasks before its plan are done; DESIGN-026 merged 12-24 (#194).
   DESIGN-024 merged 12-15, DESIGN-025 12-22 (owner, 12-01: follow-ups before the plan, so screens are not built twice).
-  The plan takes Square as its reference. Entry conditions: ARCH-013 items 2-3, FR-M3/B-2, Pasal 8 (Q3).
+  The plan takes Square as its reference. Entry conditions: FR-M3/B-2, Pasal 8 (Q3); ARCH-013 items 2-3 ruled 12-28.
 - **Phase 2 scope added since 12-01** (contract merged): FR-B1 tax and service-charge switches (AC-36);
   FR-B2 recommended seat count 1-20; idle limits as a manager setting, POS 1-30 min (default 10), back office 15-120
   (default 60), changes apply to sessions signed in afterwards and are audited (FR-A2, A2b, B1, J3, AC-37); both
@@ -37,26 +37,25 @@ Narrative: [journal/2026-12-24.md](journal/2026-12-24.md) (DESIGN-025, 12-18 to 
 
 ## Integration branch
 
-- **`development`** at `c121dc4` (#192) on GitHub; the main checkout matches it (fast-forwarded 12-24). `main` and
+- **`development`** at `104940e` (#193) on GitHub; the main checkout matches it (fast-forwarded 12-26). `main` and
   `development` are protected: PR required, 0 approvals, admins too. Only the owner merges.
 - **At every `/lead` and after every merge:** `git fetch`, fast-forward the main checkout, then `npm ci` if the lockfile
   changed, `npm run db:migrate` if a migration landed, **before reporting or dispatching** (`dispatch.sh` cuts from the
   local `development`; LESSONS 12-14). No lockfile change since 10-26; dev `pos` at `0015`, matching.
-- **Guard hooks** reinstalled 12-24 from `agent/lead-1224`; `--check` matches the kit, and reports stale from
-  `development` until #193 merges and the main checkout is fast-forwarded.
-- **Lead work: `../restaurant-pos-kit` on `agent/lead-1224`** (from `c121dc4`; PR #193 open): the model update, this
-  STATE, the DESIGN-026 rulings and the running-figures draft. New lead branches: from `origin/development`, `--unset-upstream`.
+- **Guard hooks** reinstalled 12-24 for the model update; `--check` matches `development` (12-26).
+- **Lead work: `../restaurant-pos-kit` on `agent/lead-1226`** (from `104940e`, PR open): the running-figures wording in
+  PRD and ROADMAP (`c78e0c4`, the owner's commit), and this record. New lead branches: from `origin/development`, `--unset-upstream`.
 - **Pushing needs the owner's word, every time** (LESSONS); `gh pr view <n> --json state` before any follow-up push.
 - **Contract commits are the owner's:** the lead applies approved wording, then gives `! cd "<kit>" && ALLOW_CONTRACT=1
   git commit <files> -m "..."` to run **in the Claude prompt** (in plain zsh the `!` skips the commit, 12-09).
-- **Task worktrees:** `wt/DESIGN-026` live (`agent/design-026` from `c121dc4`, task file first, `79d6390`). Left behind: `runs/PHASE1-S7a`,
+- **Task worktrees:** none live (DESIGN-026's and its run folder removed 12-26; its evidence is kept). Left behind: `runs/PHASE1-S7a`,
   `runs/DESIGN-021`, `-023`; `wt/evidence/DESIGN-024` (Lilac screenshots) and `wt/evidence/DESIGN-025` (runs 1-12);
   `wt/ARCH-021`, `wt/DESIGN-021` (the owner's). Not ours: `restaurant-pos-design`, `keen-chebyshev-ccf255`.
 
 ## Running tasks and agents
 
-- **Nothing running; the lead's agents are closed.** **DESIGN-026 complete, PR #194 open** on `agent/design-026` (drawings `598839b`): BO-02 as
-  a dashboard from stored reports; Opus 5.6 review, six findings, all ruled and fixed; run 5 all 14 scripts green.
+- **Nothing running.** **DESIGN-026 as merged** (#194): BO-02 as a dashboard from stored reports, `today-proposal` for the
+  running figures; `design026.cjs`. Detail: journal 12-24.
 - **DESIGN-025 as merged** (#191): BO-03 Items and Categories views; BO-08 tax/service switches and idle limits with
   their own Save; BO-05 seats 1-20 and the POS-02 seat mark; five sizes; `design025.cjs`. Detail: journal 12-24.
 - **DESIGN-024** (#188): phone 360-767, tablet 768-1279, laptop 1280-1920; Lilac `--frost-group`, read by the build.
@@ -110,8 +109,6 @@ Narrative: [journal/2026-12-24.md](journal/2026-12-24.md) (DESIGN-025, 12-18 to 
 
 Nothing here is decided. Detail is where each line points.
 
-- **Running figures on Today:** the idea is approved (DECISIONS 12-24); the **exact wording** (FR-I6, AC-39, ROADMAP Phases
-  5-6) waits in `.agent/reviews/DRAFT-running-figures.md`. Until approved, build only the stored-report dashboard.
 - **Accent:** Lilac `#eee6f7` applied "to try" and merged (DECISIONS 12-15); screenshots in
   `wt/evidence/DESIGN-024/run7/`. Keep it, or change the one token, once the owner has seen it in the app.
 - **Which BO-03 extras** (bulk select, images, units, import; RESEARCH-square defers them; DESIGN-025 leaves them out)?
@@ -121,10 +118,9 @@ Nothing here is decided. Detail is where each line points.
   Chrome/Firefox check; if a prompt appears, does the 2026-10-13 "does not fight the password manager" ruling extend?
 - **Lead rulings since 10-30, yours to overturn**, each in its task file: DESIGN-021, -023, -025 (availability filter,
   BO-03 as two views, idle limits' own Save, R1-R9); ARCH-021's acceptances; S7b1 to S10; FE-038 rulings 1-6, round 2.
-- **ARCH-013, *For the owner*** (lead: yes to each): (1) FR-J3/AC-18/FR-A5 wording; (2) best-effort cancel reports;
-  (3) no Cancel while verifying (replaces POS-03 Q6); (4) accept the approval-entry flood and the PIN timing leak
-  for §3.2; (5) commission an inline-approval ADR. 2 and 3 are needed before Phase 2.
-- **ROADMAP `:50`** waits on ARCH-013 item 2, `:29` on FR-M3/B-2. **Receipt (PRD §9 q1):** RESEARCH-receipt A-E; lead: 1st.
+- **ARCH-013, *For the owner*** (lead: yes to each): (1) FR-J3/AC-18/FR-A5 wording; (4) accept the approval-entry flood and the PIN timing leak
+  for §3.2; (5) commission an inline-approval ADR. 2 and 3 are ruled (DECISIONS 12-28).
+- **ROADMAP `:29`** waits on FR-M3/B-2; `:50` no longer waits (ARCH-013 item 2 ruled 12-28). **Receipt (PRD §9 q1):** RESEARCH-receipt A-E; lead: 1st.
 - **PRD wording owed, not drafted:** report-print failure placement; FR-J3/AC-18 and FR-H3/AC-10 (DESIGN-014);
   FR-J3/AC-18 for a refused void; §9 question 2; C3's optional AC-18 sentence; ADR-012's optional FR-C7/FR-B1.
 - **Pasal 8 (Pergub 35/2024):** the owner rules before a non-zero service charge is used on an order (DECISIONS 10-09).
@@ -141,8 +137,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **The owner merges #193 and #194;** then fast-forward the main checkout, `install-hooks.sh --check`, remove
-   `wt/DESIGN-026` and `runs/DESIGN-026`.
+1. **The owner merges `agent/lead-1226`'s PR;** then fast-forward the main checkout.
 2. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square, the scope above, AC-38 for the built
    clients, the Release-on-POS-04 conflict and the architecture items owed (idle settings and R2, ARCHITECTURE.md, ADRs).
 3. **Small, between slices:** M-6 copy without a draft (QUEUE; designer first); the code-point cleanup; the frame focus (`OfficeApp.tsx`); the dialog and name-check
