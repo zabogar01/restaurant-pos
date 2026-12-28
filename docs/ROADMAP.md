@@ -187,10 +187,12 @@ customer has already been charged.
 - Gross, reversal, and net reporting: sales, tax, service charge, discounts,
   tender movement, order count, refunded count, whole-order and fired-line
   void metrics (FR-I5)
+- Running figures for the open business day on the back office's Today
+  screen, never stored as a report (FR-I6)
 - Voids and refunds blocked against a closed day (FR-H7)
 
 **Demonstrable:** a full simulated trading day closes and reconciles.
-**AC-15, AC-16** pass here.
+**AC-15, AC-16, AC-39** pass here.
 
 ### Phase 6 — Hardening and acceptance
 
@@ -200,7 +202,7 @@ customer has already been charged.
 - Throttle behavior under restart, and `ClientInstance` reset (AC-19)
 - Snapshot immutability verified against later edits (AC-17)
 - Session-audience isolation across both clients (AC-27, AC-28)
-- Full acceptance pass, AC-1 through AC-38
+- Full acceptance pass, AC-1 through AC-39
 
 Test-level traceability: AC-4 is unit and property tests; AC-16 and AC-17 are
 PostgreSQL-backed integration tests; AC-18 is integration, permission, and
