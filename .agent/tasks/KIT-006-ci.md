@@ -5,7 +5,7 @@ category: feature
 touches: []
 depends_on: []
 owns: [.github/workflows/ci.yml]
-status: active
+status: review
 cycles: 0
 ---
 # KIT-006 — Automatic checks on every pull request
@@ -72,4 +72,23 @@ WebKit stays out. The lead still runs `npm run test:e2e:all` before a merge that
 
 ## Handoff
 
-_Not started._
+### First run (lead, 2026-12-29)
+
+The workflow is in `.github/workflows/ci.yml`. Its first run, 52442549851 on PR #196, was green in 2 minutes 44 seconds:
+
+| Job | Time on GitHub | Result | Local, same tests |
+|---|---|---|---|
+| typecheck | 35 s | passed | passed |
+| client-tests | 97 s | 137 files, 5,293 tests | same |
+| server-tests | 152 s | 43 files, 1,002 tests | same |
+| browser-tests | 117 s | 76 tests | 76 tests |
+| ci | 3 s | passed | |
+
+- **Count corrected.** The Facts say 73 browser tests. That was a count of source lines; Playwright runs 76.
+- **Node.** The runner used 26.15.0. The owner's machine has 26.10.0. The workflow names only the major version.
+- **Log and secrets (criterion 3).** No user name, password, connection address or pepper from `db/dev.env` appears in the
+  log. The database names `pos` and `pos_test` do. They are not secret, but the criterion as written said "no value".
+- **Nothing failed only on Linux.** No test or application file was changed.
+
+The proof that each job can fail (criterion 2) is running on the temporary branch `agent/kit-006-red` and is added here when
+it finishes. Criterion 4 waits for the owner's setting.
