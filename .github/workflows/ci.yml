@@ -1,0 +1,114 @@
+# The checks every pull request must pass (KIT-006). `development` and `main`
+# require one check, the job named `ci` at the end, so the jobs above it can
+# change without touching the branch settings.
+#
+# No path filter: a required check that never starts leaves a pull request
+# waiting for ever. No retries: a flaky test is a finding. No test output is
+# uploaded: what the browser harness writes could hold a typed PIN (B-12). The
+# npm cache holds only the public packages the lockfile names.
+name: ci
+
+on:
+  pull_request:
+    branches: [development, main]
+    # `edited` covers a pull request moved onto one of these branches, which would
+    # otherwise wait for a check that never starts. A title edit reruns it too.
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [development]
+
+permissions:
+  contents: read
+
+# A new push replaces the older run of the same pull request. An edit waits for
+# it instead: cancelling a run on the same commit would leave a red `ci` beside
+# the green one. Runs on `development` are never cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event.action == 'synchronize' }}
+
+env:
+  # The version the owner's machine runs; package.json allows 22 and later.
+  NODE_VERSION: '26'
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  client-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run --project client
+
+  server-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      # The same PostgreSQL the owner's machine runs, from the same compose file.
+      - run: npm run db:up
+      - run: npx vitest run --project server
+
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run db:up
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  # The one required check. It always runs, because GitHub counts a skipped job
+  # as passed; it fails unless every job above succeeded.
+  ci:
+    if: always()
+    needs: [typecheck, client-tests, server-tests, browser-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          TYPECHECK: ${{ needs.typecheck.result }}
+          CLIENT: ${{ needs.client-tests.result }}
+          SERVER: ${{ needs.server-tests.result }}
+          BROWSER: ${{ needs.browser-tests.result }}
+        run: |
+          echo "typecheck: $TYPECHECK, client-tests: $CLIENT, server-tests: $SERVER, browser-tests: $BROWSER"
+          [ "$TYPECHECK $CLIENT $SERVER $BROWSER" = "success success success success" ]
