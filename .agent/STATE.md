@@ -9,9 +9,9 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 
 ## Last updated
 
-2026-12-28. **DESIGN-026 merged** (#194) and the Claude model update (#193). Running figures on Today: wording approved
-and applied (FR-I6, AC-39). `development` at `104940e` (#193). Lilac `#eee6f7` on trial.
-Narrative: [journal/2026-12-24.md](journal/2026-12-24.md) (DESIGN-025, 12-18 to 12-24).
+2026-12-29. **KIT-006 merged** (#196): GitHub checks every PR, and `ci` is required on `development` and `main`.
+KIT-007 and KIT-008 are next. `development` at `f764218` (#196). Lilac `#eee6f7` on trial.
+Narrative: [journal/2026-12-29.md](journal/2026-12-29.md) (the loop review and KIT-006, 12-26 to 12-29).
 
 ## Phase and gates
 
@@ -32,29 +32,31 @@ Narrative: [journal/2026-12-24.md](journal/2026-12-24.md) (DESIGN-025, 12-18 to 
   **Owed, not drafted:** ROADMAP Phase 1 users: role change (Q1c); tender: "reactivate" (OQ1).
 - **Built:** POS-01 to POS-07; BO-01, M-6, BO-03 to BO-08. **Frost designed:** all but BO-09, BO-10, 11; BO-02 as a
   dashboard is DESIGN-026.
-- **Implementation gate: OPEN since 2026-09-14.** **Last verify:** DESIGN-026's `598839b`, 180 files / 6295 tests,
-  design012-026 green (run 5, 12-24); e2e:all last run 12-15 (152, DESIGN-024).
+- **Implementation gate: OPEN since 2026-09-14.** **Last verify:** `eb29530`, 180 files / 6295 tests (12-28); GitHub's
+  run on `f764218` green (12-29); design012-026 green (run 5, 12-24); e2e:all last run 12-15 (152, DESIGN-024).
 
 ## Integration branch
 
-- **`development`** at `104940e` (#193) on GitHub; the main checkout matches it (fast-forwarded 12-26). `main` and
-  `development` are protected: PR required, 0 approvals, admins too. Only the owner merges.
+- **`development`** at `f764218` (#196) on GitHub; the main checkout matches it (fast-forwarded 12-29). `main` and
+  `development` are protected: PR required, 0 approvals, `ci` from GitHub Actions required (not "up to date"), admins too
+  (settings read back 12-29). Only the owner merges. Editing a PR's title or body reruns the checks, about three minutes.
 - **At every `/lead` and after every merge:** `git fetch`, fast-forward the main checkout, then `npm ci` if the lockfile
   changed, `npm run db:migrate` if a migration landed, **before reporting or dispatching** (`dispatch.sh` cuts from the
   local `development`; LESSONS 12-14). No lockfile change since 10-26; dev `pos` at `0015`, matching.
 - **Guard hooks** reinstalled 12-24 for the model update; `--check` matches `development` (12-26).
-- **Lead work: `../restaurant-pos-kit` on `agent/lead-1226`** (from `104940e`, PR open): the running-figures wording in
-  PRD and ROADMAP (`c78e0c4`, the owner's commit), and this record. New lead branches: from `origin/development`, `--unset-upstream`.
+- **Lead work: `../restaurant-pos-kit` on `agent/lead-1228`** (from `f764218`, PR open): this record. New lead branches: from `origin/development`, `--unset-upstream`.
 - **Pushing needs the owner's word, every time** (LESSONS); `gh pr view <n> --json state` before any follow-up push.
 - **Contract commits are the owner's:** the lead applies approved wording, then gives `! cd "<kit>" && ALLOW_CONTRACT=1
   git commit <files> -m "..."` to run **in the Claude prompt** (in plain zsh the `!` skips the commit, 12-09).
-- **Task worktrees:** none live (DESIGN-026's and its run folder removed 12-26; its evidence is kept). Left behind: `runs/PHASE1-S7a`,
+- **Task worktrees:** none live (KIT-006's and its run folder removed 12-29). Left behind: `runs/PHASE1-S7a`,
   `runs/DESIGN-021`, `-023`; `wt/evidence/DESIGN-024` (Lilac screenshots) and `wt/evidence/DESIGN-025` (runs 1-12);
   `wt/ARCH-021`, `wt/DESIGN-021` (the owner's). Not ours: `restaurant-pos-design`, `keen-chebyshev-ccf255`.
 
 ## Running tasks and agents
 
-- **Nothing running.** **DESIGN-026 as merged** (#194): BO-02 as a dashboard from stored reports, `today-proposal` for the
+- **Nothing running.** Task files KIT-007 to KIT-009 are approved and untracked in the kit; each goes in as the first
+  commit of its own task branch. The kit's `node_modules` is stale: `npm ci` before running tests there.
+- **DESIGN-026 as merged** (#194): BO-02 as a dashboard from stored reports, `today-proposal` for the
   running figures; `design026.cjs`. Detail: journal 12-24.
 - **DESIGN-025 as merged** (#191): BO-03 Items and Categories views; BO-08 tax/service switches and idle limits with
   their own Save; BO-05 seats 1-20 and the POS-02 seat mark; five sizes; `design025.cjs`. Detail: journal 12-24.
@@ -137,7 +139,8 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **The owner merges `agent/lead-1226`'s PR;** then fast-forward the main checkout.
+1. **KIT-007 and KIT-008, then KIT-009** (approved 12-29). KIT-006's criterion 4, GitHub refusing a PR while `ci` is
+   pending, is checked on this record's own PR.
 2. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square, the scope above, AC-38 for the built
    clients, the Release-on-POS-04 conflict and the architecture items owed (idle settings and R2, ARCHITECTURE.md, ADRs).
 3. **Small, between slices:** M-6 copy without a draft (QUEUE; designer first); the code-point cleanup; the frame focus (`OfficeApp.tsx`); the dialog and name-check
