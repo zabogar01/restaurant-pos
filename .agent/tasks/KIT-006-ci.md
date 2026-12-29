@@ -5,7 +5,7 @@ category: feature
 touches: []
 depends_on: []
 owns: [.github/workflows/ci.yml]
-status: review
+status: complete
 cycles: 0
 ---
 # KIT-006 — Automatic checks on every pull request
@@ -103,10 +103,15 @@ Codex reported three findings in `.agent/reviews/KIT-006-review.md`.
 
 1. **Retargeting: accepted and fixed.** The workflow now also runs on `edited`. The cost is a rerun when a title or
    description changes. Skipping the jobs for those edits was rejected, because GitHub counts a skipped check as passed and a
-   text edit could then hide a red result.
+   text edit could then hide a red result. Proved on PR #196: moving it to `main` and back started a run each time. That
+   test also showed an edit cancelling a run on the same commit and leaving a red `ci` beside the green one, so only a new
+   push now cancels an older run; an edit waits its turn.
 2. **Database name in the log: no change.** The names are public in the repository. Criterion 3 is reworded to say credentials.
 3. **npm cache: no change.** It holds public packages. The rule was about test output and now says so.
 
 The reviewer's note on result order is also fixed: `ci` now names each result instead of joining them.
+
+The lead checked these small fixes itself instead of asking for a second review. The run on `358c83f` (52444729722) was green
+with the same test counts, and its log holds no credential.
 
 Criterion 4 waits for the owner's setting, made after the merge.

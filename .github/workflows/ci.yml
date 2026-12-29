@@ -20,11 +20,12 @@ on:
 permissions:
   contents: read
 
-# A new push replaces the older run of the same pull request. Runs on
-# `development` are never cancelled: each merge gets its own result.
+# A new push replaces the older run of the same pull request. An edit waits for
+# it instead: cancelling a run on the same commit would leave a red `ci` beside
+# the green one. Runs on `development` are never cancelled.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event.action == 'synchronize' }}
 
 env:
   # The version the owner's machine runs; package.json allows 22 and later.
