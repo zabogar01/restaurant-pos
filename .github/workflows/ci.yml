@@ -1,0 +1,106 @@
+# The checks every pull request must pass (KIT-006). `development` and `main`
+# require one check, the job named `ci` at the end, so the jobs above it can
+# change without touching the branch settings.
+#
+# No path filter: a required check that never starts leaves a pull request
+# waiting for ever. No retries: a flaky test is a finding. No uploads: what the
+# browser harness writes could hold a typed PIN (B-12).
+name: ci
+
+on:
+  pull_request:
+    branches: [development, main]
+  push:
+    branches: [development]
+
+permissions:
+  contents: read
+
+# A new push replaces the older run of the same pull request. Runs on
+# `development` are never cancelled: each merge gets its own result.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  # The version the owner's machine runs; package.json allows 22 and later.
+  NODE_VERSION: '26'
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  client-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run --project client
+
+  server-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      # The same PostgreSQL the owner's machine runs, from the same compose file.
+      - run: npm run db:up
+      - run: npx vitest run --project server
+
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run db:up
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  # The one required check. It always runs, because GitHub counts a skipped job
+  # as passed; it fails unless every job above succeeded.
+  ci:
+    if: always()
+    needs: [typecheck, client-tests, server-tests, browser-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "typecheck client-tests server-tests browser-tests: $RESULTS"
+          [ "$RESULTS" = "success success success success" ]
