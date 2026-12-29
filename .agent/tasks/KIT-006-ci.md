@@ -46,7 +46,7 @@ One workflow, `.github/workflows/ci.yml`:
    job makes it fail. This is the only check the branch requires, so jobs can change later without touching the settings.
 4. **Safety:** `permissions: contents: read`; no secrets; actions pinned to a commit hash with the version in a comment;
    a time limit on every job; a new push cancels the older run of the same PR.
-5. **No uploads and no retries.** A flaky test is a finding. Browser artifacts could contain a typed PIN (B-12).
+5. **No uploaded test output and no retries.** The npm download cache is allowed (review finding 3). A flaky test is a finding. Browser artifacts could contain a typed PIN (B-12).
 
 A test that fails only on Linux is reported and ruled on. It is never skipped or loosened to get a green run.
 
@@ -58,7 +58,8 @@ WebKit stays out. The lead still runs `npm run test:e2e:all` before a merge that
    match a local run on the same commit.
 2. Proved red, on a scratch branch with a draft PR that is closed afterwards: a type error, a failing client test, a
    failing server test and a failing browser test each turn `ci` red.
-3. The log contains no value from `db/dev.env`.
+3. The log contains no credential from `db/dev.env`: no user name, password, connection address or pepper. (Reworded by the
+   lead after review finding 2; it said "no value", which the public database names broke.)
 4. After the owner's step below, GitHub refuses to merge a PR whose `ci` is red or still running.
 
 ## The owner's part
@@ -87,8 +88,25 @@ The workflow is in `.github/workflows/ci.yml`. Its first run, 52442549851 on PR 
 - **Count corrected.** The Facts say 73 browser tests. That was a count of source lines; Playwright runs 76.
 - **Node.** The runner used 26.15.0. The owner's machine has 26.10.0. The workflow names only the major version.
 - **Log and secrets (criterion 3).** No user name, password, connection address or pepper from `db/dev.env` appears in the
-  log. The database names `pos` and `pos_test` do. They are not secret, but the criterion as written said "no value".
+  log. The database names `pos` and `pos_test` do; they are not secret.
 - **Nothing failed only on Linux.** No test or application file was changed.
 
-The proof that each job can fail (criterion 2) is running on the temporary branch `agent/kit-006-red` and is added here when
-it finishes. Criterion 4 waits for the owner's setting.
+### Each job can fail (criterion 2)
+
+Four commits on the temporary draft PR #197 each broke one thing. Every time, only that job and `ci` failed, and the other three
+passed: typecheck (run 52443011028), client tests (52443396117), server tests (52443779205), browser tests (52444159038).
+The PR is closed and its branch deleted.
+
+### Review rulings (lead, 2026-12-29)
+
+Codex reported three findings in `.agent/reviews/KIT-006-review.md`.
+
+1. **Retargeting: accepted and fixed.** The workflow now also runs on `edited`. The cost is a rerun when a title or
+   description changes. Skipping the jobs for those edits was rejected, because GitHub counts a skipped check as passed and a
+   text edit could then hide a red result.
+2. **Database name in the log: no change.** The names are public in the repository. Criterion 3 is reworded to say credentials.
+3. **npm cache: no change.** It holds public packages. The rule was about test output and now says so.
+
+The reviewer's note on result order is also fixed: `ci` now names each result instead of joining them.
+
+Criterion 4 waits for the owner's setting, made after the merge.

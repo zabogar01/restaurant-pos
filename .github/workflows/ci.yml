@@ -3,13 +3,17 @@
 # change without touching the branch settings.
 #
 # No path filter: a required check that never starts leaves a pull request
-# waiting for ever. No retries: a flaky test is a finding. No uploads: what the
-# browser harness writes could hold a typed PIN (B-12).
+# waiting for ever. No retries: a flaky test is a finding. No test output is
+# uploaded: what the browser harness writes could hold a typed PIN (B-12). The
+# npm cache holds only the public packages the lockfile names.
 name: ci
 
 on:
   pull_request:
     branches: [development, main]
+    # `edited` covers a pull request moved onto one of these branches, which would
+    # otherwise wait for a check that never starts. A title edit reruns it too.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [development]
 
@@ -100,7 +104,10 @@ jobs:
     timeout-minutes: 5
     steps:
       - env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          TYPECHECK: ${{ needs.typecheck.result }}
+          CLIENT: ${{ needs.client-tests.result }}
+          SERVER: ${{ needs.server-tests.result }}
+          BROWSER: ${{ needs.browser-tests.result }}
         run: |
-          echo "typecheck client-tests server-tests browser-tests: $RESULTS"
-          [ "$RESULTS" = "success success success success" ]
+          echo "typecheck: $TYPECHECK, client-tests: $CLIENT, server-tests: $SERVER, browser-tests: $BROWSER"
+          [ "$TYPECHECK $CLIENT $SERVER $BROWSER" = "success success success success" ]
