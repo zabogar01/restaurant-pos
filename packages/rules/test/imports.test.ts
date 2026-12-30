@@ -48,10 +48,22 @@ function specifierOf(node: ts.Node): ts.Node | undefined {
   return undefined;
 }
 
+/** `('x' as const)` loads what `'x'` loads: parentheses and type-only wrappers change no JavaScript. */
+function unwrapped(node: ts.Node): ts.Node {
+  return ts.isParenthesizedExpression(node) ||
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node) ||
+    ts.isNonNullExpression(node) ||
+    ts.isTypeAssertionExpression(node)
+    ? unwrapped(node.expression)
+    : node;
+}
+
 function wrongWay(source: Source): Finding[] {
   const found: Finding[] = [];
   visit(source.tree, (node) => {
-    const specifier = specifierOf(node);
+    const written = specifierOf(node);
+    const specifier = written && unwrapped(written);
     if (!specifier || !ts.isStringLiteralLike(specifier)) return;
     const to = target(source.file, specifier.text);
     if (to !== null && forbidden(source.file, to)) found.push(findingAt(source, specifier.getStart()));
@@ -70,6 +82,11 @@ describe('the import detector', () => {
     ['apps/pos/src/a.ts', "const x = await import('../../server/src/config.js');"],
     ['apps/pos/src/a.ts', "const x = require('../../server/src/config.js');"],
     ['apps/pos/src/a.ts', "type X = import('../../server/src/config.js').X;"],
+    ['apps/pos/src/a.ts', "const x = await import(('../test/served-harness.js'));"],
+    ['apps/pos/src/a.ts', "const x = await import('../test/served-harness.js' as const);"],
+    ['apps/pos/src/a.ts', "const x = await import('../test/served-harness.js' satisfies string);"],
+    ['apps/pos/src/a.ts', "const x = await import('../test/served-harness.js'!);"],
+    ['apps/pos/src/a.ts', "const x = require(('../../server/src/config.js' as string)!);"],
     ['packages/money/src/a.ts', "import { x } from '../../../apps/pos/src/money.js';"],
     ['packages/money/test/a.ts', "import '@pos/server';"],
     ['apps/pos/src/a.ts', "import { x } from '../test/support.js';"],

@@ -56,7 +56,13 @@ const EXCEPTIONS: Exception[] = [
 ];
 
 const BY_NAME = new Set(['parseFloat', 'parseInt', 'toFixed']);
-const GLOBALS = new Set(['globalThis', 'window', 'self']);
+const GLOBALS = new Set(['globalThis', 'global', 'window', 'self']);
+
+const isGlobal = (node: ts.Expression): boolean => ts.isIdentifier(node) && GLOBALS.has(node.text);
+
+/** `Number.isInteger` and its like read a member of Number; they do not call it. */
+const isReadFrom = (node: ts.Node): boolean =>
+  ts.isPropertyAccessExpression(node.parent) && node.parent.expression === node;
 
 /** `Number` called or handed on as a function. `Number.isInteger` and a property named Number are not. */
 function isNumberFunction(node: ts.Identifier): boolean {
@@ -64,11 +70,19 @@ function isNumberFunction(node: ts.Identifier): boolean {
   const parent = node.parent;
   if (ts.isPropertyAccessExpression(parent)) {
     if (parent.expression === node) return false;
-    return ts.isIdentifier(parent.expression) && GLOBALS.has(parent.expression.text);
+    return isGlobal(parent.expression) && !isReadFrom(parent);
   }
   if (ts.isTypeReferenceNode(parent)) return false;
   if (ts.isPropertyAssignment(parent) || ts.isPropertySignature(parent)) return parent.name !== node;
   return true;
+}
+
+/** value['toFixed'](2), globalThis['Number'](x): the same conversions spelled with brackets. */
+function isBracketedConversion(node: ts.StringLiteralLike): boolean {
+  const parent = node.parent;
+  if (!ts.isElementAccessExpression(parent) || parent.argumentExpression !== node) return false;
+  if (BY_NAME.has(node.text)) return true;
+  return node.text === 'Number' && isGlobal(parent.expression) && !isReadFrom(parent);
 }
 
 function conversions(source: Source): Finding[] {
@@ -76,8 +90,7 @@ function conversions(source: Source): Finding[] {
   visit(source.tree, (node) => {
     const hit =
       (ts.isIdentifier(node) && (BY_NAME.has(node.text) || isNumberFunction(node))) ||
-      // value['toFixed'](2)
-      (ts.isStringLiteralLike(node) && ts.isElementAccessExpression(node.parent) && BY_NAME.has(node.text));
+      (ts.isStringLiteralLike(node) && isBracketedConversion(node));
     if (hit) found.push(findingAt(source, node.getStart()));
   });
   return byLine(found);
@@ -90,6 +103,9 @@ describe('the conversion detector', () => {
     'Number(line.amount)',
     'new Number(total)',
     'globalThis.Number(total)',
+    'global.Number(total)',
+    "globalThis['Number'](total)",
+    "global['Number'](total)",
     'amounts.map(Number)',
     'parseFloat(s)',
     'Number.parseInt(s, 10)',
@@ -104,6 +120,7 @@ describe('the conversion detector', () => {
     '/* parseInt(x) */ const a = 1;',
     "const rule = 'no Number( and no toFixed';",
     'lineNumber(x); isNumber(y); Number.isInteger(z); z.number()',
+    "globalThis.Number.isInteger(z); globalThis['Number'].isInteger(z); row['Number']",
     'const a = <p>Number(x)</p>;',
   ])('ignores %s', (code) => {
     expect(texts(code)).toEqual([]);

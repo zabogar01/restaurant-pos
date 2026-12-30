@@ -11,11 +11,16 @@ import type { Exception, Finding, Source } from './source.js';
 
 const EXCEPTIONS: Exception[] = [];
 
-/** Why a spread is a finding: it can carry `disabled`, or it is `any` and cannot be read. */
+/**
+ * Why a spread is a finding: it can carry `disabled`, or it cannot be read,
+ * being `any` or open to any key through a string index signature.
+ */
 function spreadCanDisable(checker: ts.TypeChecker, expression: ts.Expression): boolean {
   const type = checker.getTypeAtLocation(expression);
   if (type.flags & ts.TypeFlags.Any) return true;
-  return (type.isUnion() ? type.types : [type]).some((t) => t.getProperty('disabled') !== undefined);
+  return (type.isUnion() ? type.types : [type]).some(
+    (t) => t.getProperty('disabled') !== undefined || checker.getIndexTypeOfType(t, ts.IndexKind.String) !== undefined
+  );
 }
 
 function nativeDisabled(source: Source, checker: ts.TypeChecker): Finding[] {
@@ -69,6 +74,8 @@ describe('the native-disabled detector', () => {
     'const p = (off: boolean) => ({ disabled: off }); const a = <button {...p(true)} />;',
     'declare const off: boolean; const a = <button {...(off && { disabled: true })} />;',
     'declare const props: any; const a = <button {...props} />;',
+    'declare const props: Record<string, unknown>; const a = <button {...props} />;',
+    'const p = (off: boolean): { [name: string]: unknown } => ({ disabled: off }); const a = <button {...p(true)} />;',
   ])('sees %s', (code) => {
     expect(texts(code)).toEqual([code]);
   });
@@ -76,6 +83,7 @@ describe('the native-disabled detector', () => {
   it.each([
     "const a = <button aria-disabled=\"true\">x</button>;",
     "const p = { 'aria-disabled': true }; const a = <button {...p} />;",
+    "const p = (off: boolean): { 'aria-disabled'?: 'true'; tabIndex?: number } => ({}); const a = <button {...p(true)} />;",
     'const a = <input disabled />;',
     '// <button disabled>\nconst a = 1;',
     "const rule = '<button disabled>';",

@@ -12,8 +12,11 @@ const EXCEPTIONS: Exception[] = [];
 function isSupplied(node: ts.Expression): boolean {
   if (ts.isIdentifier(node)) return /^supplied/i.test(node.text);
   if (ts.isPropertyAccessExpression(node)) return /^supplied/i.test(node.name.text) || isSupplied(node.expression);
+  if (ts.isElementAccessExpression(node)) {
+    const key = node.argumentExpression;
+    return (ts.isStringLiteralLike(key) && /^supplied/i.test(key.text)) || isSupplied(node.expression);
+  }
   if (
-    ts.isElementAccessExpression(node) ||
     ts.isCallExpression(node) ||
     ts.isParenthesizedExpression(node) ||
     ts.isNonNullExpression(node) ||
@@ -44,6 +47,8 @@ describe('the supplied-fallback detector', () => {
   it.each([
     'const s = suppliedStore ?? localStore;',
     'const s = props.suppliedSession ?? local;',
+    "const s = props['suppliedStore'] ?? localStore;",
+    "const s = props['suppliedStore']?.snapshot ?? local.snapshot;",
     'const s = suppliedStore?.snapshot ?? local.snapshot;',
     'const s = given ?? suppliedStore ?? localStore;',
     'suppliedStore ??= createStore();',
@@ -55,6 +60,7 @@ describe('the supplied-fallback detector', () => {
     '// no `suppliedStore ?? localStore`\nconst a = 1;',
     "const rule = 'suppliedStore ?? localStore';",
     'const a = held ?? fallback;',
+    "const a = props['held'] ?? fallback;",
     'const a = parse(suppliedText) ?? fallback;',
   ])('ignores %s', (code) => {
     expect(texts(code)).toEqual([]);
