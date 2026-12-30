@@ -17,6 +17,11 @@ start. KIT-005 ran first (owner) and was accepted on 2026-09-29.
 
 1. **Kit Phase 5** (automatic review, designer alongside, profiles) from `AGENT-KIT.md` — done
    task by task as product work needs it, not as its own project — no task written.
+2. **Loop improvements before the Phase 2 plan** (owner, 2026-12-29: all four approved): KIT-006 is done
+   (PR #196).
+   - KIT-007 — the reviewer runs the database and a browser, loopback only — depends on nothing — approved.
+   - KIT-008 — written rules as tests — depends on nothing — approved.
+   - KIT-009 — trim and correct the instructions — depends on KIT-007 and KIT-008 — approved.
 
 ## Frontend: what is left of F4
 
@@ -48,10 +53,9 @@ have Frost artifacts (DESIGN-009, complete and merged); what is left builds them
    depends on the owner's word — not written.
 8d. **A reopened book-only order's URL** (`?state=default` names Table 1's fixture) — depends on
    the server's order ids (Phase 1); not worth a fixture-only URL scheme — deferred.
-8a. **POS-03 Q6 (no ID yet)** — Cancel while a manager approval is verifying cancels the
-   action, with no partial state (`B-20`), and the cancelled approval is audited per `FR-J3` —
-   depends on the owner confirming the 2026-09-24 ruling (DECISIONS.md, conversation only) and
-   on a design check of the approval prompt's verifying state — not written.
+8a. **POS-03 Q6 (no ID yet)** — Cancel is not offered while a manager approval is verifying; the screen then shows
+   what happened (owner, DECISIONS 2026-12-28, replacing 2026-09-24) — depends on a design check of the approval
+   prompt's verifying state — not written.
 
 8e. *(Done: FE-035, the discount applies, merged 2026-10-03 as PR #45.)*
 8f. *(Done: FE-036, the void applies on a live order, merged 2026-10-05 as PR #48.)*
