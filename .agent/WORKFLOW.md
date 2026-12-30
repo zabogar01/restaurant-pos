@@ -115,7 +115,8 @@ cross-family review, and the owner's look before merge.
 5. **Verify.** The lead runs `npm run verify` in the worktree and reads the
    output, checks every acceptance criterion against the Handoff, and flags
    any changed test file not listed in the task.
-6. **Review** at the right tier. Findings go back to the builder's resumed
+6. **Review** at the right tier. A Codex reviewer runs the tests itself, on its
+   own databases and browser and with no internet (KIT-007). Findings go back to the builder's resumed
    session, at most `max_fix_cycles` times; then escalate.
 7. **Record.** The lead rewrites STATE.md and appends any ruling to
    DECISIONS.md.
