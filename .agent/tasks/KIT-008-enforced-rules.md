@@ -67,4 +67,71 @@ in `db/migrate.ts:22`. An exception that no longer matches anything fails the te
 
 ## Handoff
 
-_Not started._
+### What was done
+
+Commit `9b671c1` on `agent/kit-008` adds the `packages/rules` workspace (`package.json`, `tsconfig.json`, one helper in
+`test/source.ts`, and one test file per rule: `doubles`, `buttons`, `state-owner`, `clock`, `imports`). It also adds
+`tsc -p packages/rules --noEmit` to the root `typecheck` script and the workspace link (seven lines) to
+`package-lock.json`. A second commit holds only this Handoff. Nothing was pushed. No file under any `src` folder changed,
+and no existing test changed.
+
+### Decisions
+
+- **Sources are parsed, not matched with regular expressions.** The tests use the TypeScript compiler API, which is
+  already a root dependency. A comment or a string that mentions a rule is not a code node, so it cannot trigger one.
+- **Folders are found on disk.** Every `apps/*` and `packages/*` is scanned at any depth, so a new folder or workspace is
+  covered with no edit. Each file also asserts that the known workspaces yielded sources.
+- **An exception excuses one line.** It names the file, the whole trimmed source line and a reason. A second identical line
+  is still a finding, and an entry that matches nothing fails as stale.
+- **Rule 2 uses the type checker.** The back office spreads shared props onto many buttons (`inertProps` in `Menu.tsx`,
+  `Presets.tsx` and `Staff.tsx`), so a scan of the attribute name alone would miss the likeliest way to break the rule.
+  A spread whose type has `disabled` is a finding, and so is a spread typed `any`, which the scan cannot read.
+- **Rule 1 also flags `Number` passed as a value**, such as `.map(Number)`, because it is the same conversion. None exists.
+- **Rule 4 reads every string and template in `apps/server/src` as SQL**, with SQL comments removed. Telling SQL from other
+  text by keywords would miss fragments such as `'now()'`. The cost is that a non-SQL message containing `now()` would
+  fail and need an exception. None exists.
+- **Rule 5:** "no app imports an app" and "no package imports an app" cover whole workspaces, tests included; the
+  `test`/`scripts` rule covers `src` only.
+
+### Exceptions
+
+Each scan was first run with an empty list. It found the nine lines named in the task for rule 1 and the two for rule 4,
+and nothing else. Rules 2, 3 and 5 found nothing. No exception was added beyond the task's list.
+
+### Shown red, then reverted
+
+All in real source files:
+
+- Rule 1: `apps/pos/src/money.ts:15: return m < 0n ? `−${idr.format(-m)}` : idr.format(Number(m));`, and
+  `packages/money/src/mutation.ts:4: export const rounded = (amount: string) => parseFloat(amount).toFixed(0);`
+- Acceptance 3, a new folder: `apps/back-office/src/mutation-new-folder/total.ts:3: export const total = (amount: string) => Number(amount);`
+- Rule 2, literal: `apps/pos/src/PinPad.tsx:142: <button type="button" className="key" disabled={disabled} onClick={() => press('0')}>`
+- Rule 2, spread (`disabled: inert` added to `inertProps`): twelve findings, the first
+  `apps/back-office/src/menu/Menu.tsx:283: {...inertProps(read === 'loading' || busy)}`
+- Rule 3: `apps/back-office/src/mutation-new-folder/total.ts:4: ... suppliedLabel ?? localLabel;`
+- Rule 4: `apps/server/src/domain/throttle.ts:39: `SELECT blocked_until IS NOT NULL AND blocked_until > now() AS blocked,`
+- Rule 5: `apps/back-office/src/mutation-new-folder/total.ts:1: import { formatAmount } from '../../../pos/src/money.js';`,
+  `packages/money/src/mutation.ts:1` (a package importing an app) and `packages/money/src/mutation.ts:2: import { x } from '../test/codec.test.js';`
+- Acceptance 4, the excepted line at `tables/model.ts:111` deleted: "every exception still matches a line" failed with
+  `apps/back-office/src/tables/model.ts: Number(b.isActive) - Number(a.isActive) ||`
+
+### Verify
+
+`npm run verify` was green on the committed tree: typecheck clean, **185 test files passed, 6385 tests passed**. The five
+new files run in the `client` project and need no database (`npx vitest run packages/rules` runs them alone in about
+three seconds). The full run waited once for another server test run to release the database. It prints a Vite
+`configLoader` warning from `vitest.config.ts`, which this task did not touch. The browser suite (`test:e2e`) was not run,
+because no application code changed.
+
+### Found and not fixed (limits of the scans)
+
+- Rule 4 looks for `now()` only, as written. `CURRENT_TIMESTAMP`, `LOCALTIMESTAMP` and `transaction_timestamp()` have the
+  same transaction-start meaning and would pass. None is in `apps/server/src` today; adding them is a one-line change if
+  the lead wants it.
+- Rule 2 does not see a button made with `createElement`, through a dynamic tag name, or disabled by a DOM assignment
+  (`element.disabled = true`). No client does any of these on a button today.
+- Rule 1 does not see unary `+` or arithmetic coercion of a string.
+- The older per-folder scan tests overlap these and were left as they are.
+- `AGENTS.md` ("What exists") does not list `packages/rules`. That file is the lead's.
+
+DONE
