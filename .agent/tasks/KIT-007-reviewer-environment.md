@@ -102,11 +102,13 @@ a file name in a new folder. The interactive Claude launch now puts the role pro
   passed; a scratch test passed. Both suites ran at once, 142 s in all.
 - The browser refused 1.1.1.1 and example.com as a page, a request, through a proxy and as a WebSocket. Without the
   sandbox the same page and request attempts connected. TCP, UDP and a write into the worktree were refused too.
-- Clean-up, through the real `run.sh` with a stand-in for the model (repeated after the review's fixes): a normal end and a
-  `kill -9` on the browser server, the supervisor or `run.sh` each left no reviewer database, process, temporary folder or
-  scratch file. With the database unreachable at the end, the folders went, the log named the databases that stayed, the
-  round ended 1, and the next round removed them. `pos`, `pos_test` and `pos_e2e` were untouched. A hang-up was tested
-  before the fixes only.
+- Clean-up, through the real `run.sh` with a stand-in for the model, repeated on the final code. A normal end, a killed or
+  frozen browser server, a killed supervisor and a killed `run.sh` each left no reviewer database, process, temporary folder
+  or scratch file. With `DROP DATABASE` stalled, everything else went, the log named both databases, the round ended 1 after
+  27 s, and the next round removed them. `pos`, `pos_test` and `pos_e2e` were untouched.
+- With the worktree's `env.ts` and `pg` changed during the round so that loading either would crash, the retry still
+  cleaned up. With `e2e` replaced by a link, nothing behind the link was removed and the round ended 1. A database address
+  on another machine was refused before the start.
 - With the sandbox deliberately open, the round stopped before the model started, exit 1.
 - Dry runs before and after: identical for the builder and docs-writer one-shot launches; the interactive ones differ only
   in argument order.
@@ -127,3 +129,13 @@ a file name in a new folder. The interactive Claude launch now puts the role pro
    Moving that would let a checkout on older code miss the lock. The role prompt now names this one exception.
 4. *Low, accepted by the lead.* Criterion 6 does not hold word for word: interactive Claude launches changed in argument
    order. Without it no Claude builder starts.
+
+**Second round** (`47c8d33`). It closed findings 1, 3 and 4 and reported three more in the clean-up, all fixed:
+- *High.* The retry ran code from the worktree, which the reviewer can write to, outside the sandbox. The supervisor and
+  the retry now take the database address and driver from the main checkout and refuse a server on another machine.
+- *High.* A browser that never exited could be reported as gone. Its process id is now recorded outside the worktree, and
+  the clean-up succeeds only when that process is gone.
+- *High.* A stalled drop blocked everything after it. All parts now run at once, each database on its own connection with
+  its own limit, and the whole clean-up ends within 30 seconds.
+
+The unit and browser suites were not repeated after this round: only the dispatcher and its supervisor changed.

@@ -6,37 +6,40 @@ findings
 
 ## Findings
 
-### 1. High — A browser server killed by a signal can hang the round indefinitely
+I reviewed only `a4b23a1..47c8d33`. Three issues remain with cleanup and the retry.
 
-At `.agent/bin/lib/review-env.mjs:53–58`, shutdown uses a null `exitCode` to decide that the child is alive. A child that has already exited by signal also has a null `exitCode`. If the Playwright server is killed before the reviewer finishes, `end()` subscribes to an exit event that has already fired. The timer sends another signal but never resolves the wait. The supervisor's interval keeps it alive, `run.sh` waits for it and neither database nor scratch cleanup runs. This breaks KIT-007 criterion 5 and the crash requirement in stage 2, item 4.
+### High — The retry runs worktree code outside the reviewer sandbox
 
-Record completion when spawning the child, including spawn errors and signal exits. Await that recorded result with a bounded shutdown timeout and ensure cleanup runs even if the child fails to stop. Test a server that has already died before shutdown starts.
+At `.agent/bin/lib/dispatch.rb:573–574`, a failed supervisor triggers a fresh, unrestricted Node process in the review worktree. Before handling `--clean`, `.agent/bin/lib/review-env.mjs:20–38,73` imports the worktree's environment helper, reads the provisioning URL again and resolves `pg` from that same tree. Those inputs remain writable during the review. The original supervisor had already loaded them before the reviewer started.
 
-### 2. High — The dispatcher can report success after losing cleanup
+If a test changes the worktree's migration URL during the round and the supervisor dies, the retry can contact a different server and apply the same database names there. A changed helper also runs outside the loopback policy. Even a missing helper prevents the retry from reaching either directory removal. This breaks the KIT-007 local-only objective and the ownership guarantee in stage 1, item 2. This is a code inspection finding. I did not change those inputs or attempt an external connection.
 
-At `.agent/bin/lib/review-env.mjs:35–46`, a failed PostgreSQL connection or drop skips both directory removals. At `.agent/bin/lib/dispatch.rb:567–580`, a failed supervisor wait only prints a warning. The exit file still records the model's status. If PostgreSQL stops after tests pass, a successful review can close its pane with both databases and scratch files left behind. The Handoff also records that killing the supervisor leaves databases until another round. KIT-007 criterion 5 requires cleanup at the end of the round, even if there is no next review.
+Run recovery from trusted code and dependencies outside the writable worktree. Preserve the validated loopback endpoint and exact round targets in dispatcher-owned state before launch. Restrict the recovery process to loopback and verify that the scratch parent still resolves inside the intended worktree before recursive removal.
 
-Make each cleanup operation independent. Have the runner retry cleanup if the supervisor dies or fails, persist any remaining failure in the log and return a nonzero status while resources remain. Cover both supervisor death and an unavailable database.
+### High — Browser shutdown can report success without an exit
 
-### 3. Medium — The required commands still connect to the development database for administration
+At `.agent/bin/lib/review-env.mjs:79–88,106`, both timeout results are discarded and any child error settles `browserGone`. If the browser server fails to exit after the kill request, or the kill emits an error, successful database and directory cleanup still yields status 0. I reproduced both outcomes with a child double that never emitted exit. The runner then skips recovery. Even if the supervisor fails, `--clean` checks only databases and directories, so its success cannot confirm browser shutdown. This leaves KIT-007 criterion 5 open.
 
-At `.agent/bin/lib/review-env.mjs:32–38`, the supervisor connects using `PROVISION_DATABASE_URL`. In this launch its database path was `/pos`. The test helper at `apps/server/test/support/env.ts:91` preserves the original migration URL for provisioning. Both required suites also use that connection for their locks and provisioning (`apps/server/test/support/global-setup.ts:14–24` and `e2e/support/global-setup.ts:54–82`). This conflicts with the unconditional instruction at `.agent/roles/reviewer.md:43–44` to never connect to `pos`. The test and migration targets were separate. I found no evidence that a test reset or drop targeted development data.
+Distinguish confirmed exit, failed spawn, kill failure and timeout. Keep the bounded waits and run the other cleanup steps, but preserve a nonzero round status until the browser's exit is confirmed. A successful filesystem and database retry must not clear a browser failure.
 
-Use a maintenance database for administration and coordinate the change across all runners so their advisory locks still contend on the same database. If the intended exception is existing harness administration, document that exception explicitly and keep the prohibition on direct reviewer connections and development test targets.
+### High — A stalled first database drop blocks all remaining cleanup
 
-### 4. Low — Interactive Claude launches differ from development
+At `.agent/bin/lib/review-env.mjs:36–63`, the five-second timeout covers connection establishment. Once connected, a blocked `DROP DATABASE` can wait indefinitely. The second drop and both directory removals are behind that wait. The shell at `.agent/bin/lib/dispatch.rb:574` waits for the supervisor, so it never starts the retry in this case. If the first drop rejects instead, both attempts skip the second database even when it could be removed. Both cases conflict with criterion 5 and the Handoff's claim that each part is tried independently.
 
-At `.agent/bin/lib/dispatch.rb:349–353`, the dispatcher moves the prompt-file option and path to the end for every interactive Claude launch. Both fresh and resumed builder and docs-writer commands differ from development under KIT-007 criterion 6. The arguments themselves are preserved. The Handoff explains the Claude startup failure that motivated this change. Separate that fix from KIT-007 or record the approved exception to criterion 6 and test the required order.
+Bound each database operation, including disconnect, and make both drops independent. Remove the directories independently of database progress. Report each failed target by name and bound the runner's wait for the supervisor and recovery process.
 
 ## What I ran and what I did not
 
-- In the dispatched Codex session, `npm run verify` passed typechecking and all 6,295 tests in 180 files, with zero failures. It waited for the server test lock. `npm run test:e2e` passed all 76 Chromium tests, matching the Handoff.
-- `node .agent/bin/lib/review-probe.cjs 127.0.0.1 5433` reported a loopback connection, a successful socket bind, `EPERM` for the numeric internet address and both Docker sockets, and `ENOTFOUND` for the hostname. Both HTTPS HEAD requests through the configured proxy returned 403 with `blocked-by-allowlist`.
-- I connected to the supplied Playwright endpoint. Navigation and API requests to example.com failed with `ERR_NAME_NOT_RESOLVED` and `ENOTFOUND`. For 1.1.1.1 they failed with `ERR_ACCESS_DENIED` and `EPERM`.
-- I ran the actual `clean()` and `end()` bodies in memory with fake PostgreSQL, filesystem and child objects and a shortened timer. Normal shutdown attempted two drops and both removals. A connection failure attempted no removals. With an already signalled child, shutdown stayed pending after the timer fired. The runner's exit handling is a code inspection finding. I did not kill this live round or independently observe its post-exit cleanup.
-- I compared the launch methods from development and HEAD in memory for both other dispatched roles, both modes and fresh and resumed sessions. I did not launch other agents. I checked scratch exclusion with `git check-ignore`. I did not write a scratch test, run WebKit or make a separate database login.
-- Before and after the suites, `git diff --stat` was empty, HEAD was `a4b23a10d4ab279e54bf52fb1e6a3b9e2d799f2d` and `git diff --stat development...HEAD` showed 11 files, 440 insertions and 7 deletions. `git diff --check development...HEAD` passed.
+- I checked the requested diff, ran `git diff --check a4b23a1..47c8d33`, `node --check .agent/bin/lib/review-env.mjs` and `ruby -c .agent/bin/lib/dispatch.rb`. All passed. Before and after the checks, HEAD was `47c8d33178a3eb7796a57e966546f6168fe2463d`, `git diff --stat` was empty and the commit range covered five files with 120 insertions and 28 deletions.
+- I ran the changed browser and cleanup functions in memory with a simulated child, PostgreSQL client, filesystem, process exit and shortened timers. Normal and previously signalled children reached both drops and both removals. A rejected connection still attempted both removals and returned 1. A failed temporary directory removal still attempted scratch removal. A pending first query stayed pending through the observation window with no other removal attempted. A rejected first drop skipped the second on both attempts. I checked the installed driver's separate connection and query timeouts.
+- I rendered the resumed Codex runner in memory with file writes disabled. I inspected its wait, retry and exit-file logic. I did not execute the generated shell, kill live processes, change database settings or make a database connection. The live kill tests in the Handoff are the lead's evidence.
+- I did not rerun the unchanged application suites. The first review at `a4b23a1` passed typechecking, 6,295 tests in 180 files and 76 Chromium tests. Its direct and browser internet probes were refused by name and number. Those results do not exercise the new recovery process.
 
-## Cleared
+## Cleared and disposition of the original findings
 
-The live launch demonstrated criteria 1–4 and 7. It supplied distinct `pos_review_kit_007_test` and `pos_review_kit_007_e2e` names. The profile is scoped to the Codex reviewer. One-shot builder and docs-writer launches matched development. Without the endpoint, the Playwright configuration retains the original projects and local launch behavior. The scratch project inherits the disabled trace, video and screenshot settings relevant to B-12. No product screen or transaction behavior changed.
+1. **Closed for the original hang.** The supervisor now records the browser exit at spawn. An earlier signal exit no longer strands shutdown. The new timeout outcome is covered above.
+2. **Open.** Ordinary connection failures now allow folder cleanup. The runner retries after a failed supervisor and records a nonzero status if that retry fails. Browser exit confirmation and independent database cleanup remain unresolved.
+3. **Closed by clarification.** The reviewer prompt at `.agent/roles/reviewer.md:43–45` permits harness administration and still forbids direct reviewer connections to `pos`.
+4. **Closed by the lead's recorded exception.** The Handoff accepts the interactive Claude argument order required for startup. Criterion 6 remains an explicit exception for that order.
+
+The resumed prompt now directs the reviewer to update only this report. The simulated cleanup used the two assigned KIT-007 database names, the assigned temporary directory and this worktree's scratch path.
