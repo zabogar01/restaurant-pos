@@ -5,7 +5,7 @@ category: feature
 touches: [money, boundaries]
 depends_on: [KIT-006]
 owns: [packages/rules/**, package.json, package-lock.json]
-status: not-started
+status: review
 cycles: 0
 ---
 # KIT-008 — Written rules that a test can enforce
