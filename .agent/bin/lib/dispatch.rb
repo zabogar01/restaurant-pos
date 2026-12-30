@@ -257,6 +257,9 @@ module Dispatch
                "  herdr agent prompt lead \"#{@pane_name}: BLOCKED — <question>\""
       if session_resume
         msg = @o.message || "The lead has answered in #{rel}, in the section above the Handoff. Continue the task under the same rules."
+        if @role == "reviewer"
+          return "#{msg}\n\nUpdate .agent/reviews/#{@o.id}-review.md, its Verdict included, and nothing else.\n\n#{report}"
+        end
         return "#{msg}\n\nUpdate the Handoff. Its last line is exactly DONE or BLOCKED: <question>.\n\n#{report}"
       end
       body = case @role
@@ -564,7 +567,15 @@ module Dispatch
              wait $review_env; echo 1 > #{Shellwords.escape(File.join(p.run_dir, 'exit'))}; exit 1 ;;
         esac
       SH
-      after = "kill $review_env 2>/dev/null; wait $review_env || echo '== review environment: clean-up failed'\n"
+      # The supervisor cleans up. If it died or could not finish, try once more
+      # from here; a round that still leaves something behind never exits 0.
+      after = <<~SH
+        kill $review_env 2>/dev/null
+        if ! wait $review_env && ! (set -o pipefail; node #{Shellwords.escape(File.join(__dir__, 'review-env.mjs'))} --clean 2>&1 | tee -a #{Shellwords.escape(log)}); then
+          echo "== review environment: clean-up failed; see the last line of the log" | tee -a #{Shellwords.escape(log)}
+          [ "$code" = 0 ] && code=1
+        fi
+      SH
     end
     caff = system("command -v caffeinate >/dev/null 2>&1") ? "caffeinate -i " : ""
     script = <<~SH
@@ -577,7 +588,8 @@ module Dispatch
       #{before.gsub("\n", "\n      ").rstrip}
       #{caff}#{argv.map { |a| Shellwords.escape(a) }.join(' ')} < #{Shellwords.escape(File.join(p.run_dir, 'prompt.txt'))} 2>&1 | tee -a #{Shellwords.escape(log)} | ruby #{Shellwords.escape(progress)}
       code=${PIPESTATUS[0]}
-      #{after}      echo $code > #{Shellwords.escape(File.join(p.run_dir, 'exit'))}
+      #{after.gsub("\n", "\n      ").rstrip}
+      echo $code > #{Shellwords.escape(File.join(p.run_dir, 'exit'))}
       echo "== exit $code"
     SH
     path = File.join(p.run_dir, "run.sh")

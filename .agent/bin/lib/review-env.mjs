@@ -2,6 +2,7 @@
 // dispatch.rb writes, from the task's worktree:
 //
 //   node review-env.mjs <run.sh pid> <ready file> -- <the reviewer's codex -c flags>
+//   node review-env.mjs --clean        only removes; run.sh's second try
 //
 // It starts a Chromium the sandboxed reviewer can drive, proves that neither the
 // sandbox nor that browser reaches the internet, and writes the browser's address
@@ -32,38 +33,59 @@ for (const name of databases) {
 const { serverTestEnv } = await import(pathToFileURL(join(worktree, 'apps/server/test/support/env.ts')).href);
 const provisionUrl = serverTestEnv().PROVISION_DATABASE_URL;
 
-async function clean() {
+async function dropDatabases() {
   const pg = require('pg');
-  const client = new pg.Client({ connectionString: provisionUrl });
+  const client = new pg.Client({ connectionString: provisionUrl, connectionTimeoutMillis: 5000 });
+  client.on('error', () => {}); // a lost connection also fails the query below
   await client.connect();
   try {
     for (const name of databases) await client.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
   } finally {
-    await client.end();
+    await client.end().catch(() => {});
   }
-  rmSync(tmp, { recursive: true, force: true });
-  rmSync(join(worktree, 'e2e/scratch'), { recursive: true, force: true });
 }
 
+// Each part is tried whatever happened to the others; what failed is returned.
+async function clean() {
+  const parts = {
+    databases: dropDatabases,
+    'temporary folder': () => rmSync(tmp, { recursive: true, force: true }),
+    'e2e/scratch': () => rmSync(join(worktree, 'e2e/scratch'), { recursive: true, force: true }),
+  };
+  const failed = [];
+  for (const [what, remove] of Object.entries(parts)) {
+    try {
+      await remove();
+    } catch (err) {
+      failed.push(`${what} (${err.message || err.code})`);
+    }
+  }
+  return failed;
+}
+
+async function cleanAndExit(code) {
+  const failed = await clean();
+  if (failed.length > 0) console.error(`review-env: not cleaned: ${failed.join('; ')}`);
+  process.exit(failed.length > 0 ? 1 : code);
+}
+
+// run.sh asks for this when the supervisor died or could not finish.
+if (owner === '--clean') await cleanAndExit(0);
+
 let browser;
+let browserGone; // settles once, however and whenever the browser server ends
+const within = (ms) => new Promise((r) => setTimeout(r, ms));
 let ending = false;
 async function end(code) {
   if (ending) return;
   ending = true;
-  if (browser && browser.exitCode === null) {
-    const gone = new Promise((r) => browser.once('exit', r));
+  if (browser) {
     browser.stdin.end();
-    const timer = setTimeout(() => browser.kill('SIGKILL'), 5000);
-    await gone;
-    clearTimeout(timer);
+    await Promise.race([browserGone, within(5000)]);
+    browser.kill('SIGKILL'); // does nothing if it has gone
+    await Promise.race([browserGone, within(2000)]);
   }
-  try {
-    await clean();
-  } catch (err) {
-    console.error(`review-env: clean-up failed: ${err.message}`);
-    code = 1;
-  }
-  process.exit(code);
+  await cleanAndExit(code);
 }
 for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(signal, () => void end(0));
 setInterval(() => {
@@ -81,6 +103,8 @@ function startBrowser() {
       ['-D', `TMP=${tmp}`, '-f', join(here, 'review-browser.sb'), process.execPath, join(here, 'review-browser.cjs')],
       { cwd: worktree, stdio: ['pipe', 'pipe', 'pipe'] }
     );
+    browserGone = new Promise((r) => browser.once('exit', r).once('error', r));
+    browser.stdin.on('error', () => {}); // it may have gone before we close it
     let out = '';
     let err = '';
     browser.stdout.on('data', (d) => {
@@ -89,6 +113,7 @@ function startBrowser() {
       if (ws) resolve(ws[0]);
     });
     browser.stderr.on('data', (d) => (err += d));
+    browser.once('error', reject);
     browser.once('exit', () => reject(new Error(`the browser did not start: ${err.trim().slice(0, 400)}`)));
     setTimeout(() => reject(new Error('the browser did not start within 30 s')), 30_000).unref();
   });
@@ -146,7 +171,8 @@ async function checkBrowser(ws) {
 }
 
 try {
-  await clean(); // whatever a round killed outright left behind
+  const failed = await clean(); // whatever a round killed outright left behind
+  if (failed.length > 0) throw new Error(`could not clear the last round: ${failed.join('; ')}`);
   mkdirSync(tmp, { mode: 0o700 });
   chmodSync(tmp, 0o700);
   mkdirSync(join(worktree, 'e2e/scratch'), { recursive: true });

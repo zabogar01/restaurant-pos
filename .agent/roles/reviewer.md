@@ -40,8 +40,9 @@ rules are in AGENTS.md; this prompt holds only what is specific to reviewing.
 - "Blocked by the sandbox" is therefore not an expected result for a test. If
   one is refused, report the exact command and error. The internet is refused
   on purpose, WebKit is not available, and a second run waits while another
-  checkout holds the test lock. Never connect to the development database
-  (`pos`), and never set the database names or `TMPDIR` yourself.
+  checkout holds the test lock. Never open a connection to the development
+  database (`pos`) yourself. The test commands do, only to take their lock and
+  to create your databases; that is expected and not a finding. Never set the database names or `TMPDIR` yourself.
 - Confirm the tree is not moving: note `git diff --stat` or a diff hash before
   and after your last green run. You cannot review a mutating tree.
 - Look for one control or value shared across states that hides the state

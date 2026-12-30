@@ -102,9 +102,11 @@ a file name in a new folder. The interactive Claude launch now puts the role pro
   passed; a scratch test passed. Both suites ran at once, 142 s in all.
 - The browser refused 1.1.1.1 and example.com as a page, a request, through a proxy and as a WebSocket. Without the
   sandbox the same page and request attempts connected. TCP, UDP and a write into the worktree were refused too.
-- Clean-up, through the real `run.sh` with a stand-in for the model: a normal end, `kill -9` on `run.sh`, and a hang-up each
-  left no reviewer database, process, temporary folder or scratch file. After `kill -9` on the supervisor the databases
-  stay until the task's next round, which removed them. `pos`, `pos_test` and `pos_e2e` were still there each time.
+- Clean-up, through the real `run.sh` with a stand-in for the model (repeated after the review's fixes): a normal end and a
+  `kill -9` on the browser server, the supervisor or `run.sh` each left no reviewer database, process, temporary folder or
+  scratch file. With the database unreachable at the end, the folders went, the log named the databases that stayed, the
+  round ended 1, and the next round removed them. `pos`, `pos_test` and `pos_e2e` were untouched. A hang-up was tested
+  before the fixes only.
 - With the sandbox deliberately open, the round stopped before the model started, exit 1.
 - Dry runs before and after: identical for the builder and docs-writer one-shot launches; the interactive ones differ only
   in argument order.
@@ -113,6 +115,15 @@ a file name in a new folder. The interactive Claude launch now puts the role pro
 - The stated risk stands: the reviewer can reach the development database.
 - WebKit is not available to the reviewer. The lead still runs `test:e2e:all`.
 - Reviews by Claude (of Codex-built work) are unchanged.
-- If the supervisor is killed outright and the task never has another round, its two databases remain.
+- If PostgreSQL is unreachable when a round ends, or `run.sh` and the supervisor are both killed outright, the two
+  databases stay until the task's next round.
 
-**Still to prove:** criteria 1 and 7, through the real Codex review of this task.
+**Codex review, 2026-12-30** (`.agent/reviews/KIT-007-review.md`). Its own runs, inside the new environment: 6,295 tests in
+180 files and 76 browser tests, no failures. That proves criteria 1, 2, 3, 4 and 7. Four findings:
+1. *High, fixed.* A browser server already dead could hang the clean-up. Its end is now recorded when it starts, and every wait is bounded.
+2. *High, fixed.* A failed clean-up could be reported as success. Each part is now tried on its own, `run.sh` tries once
+   more, and a round that leaves something behind ends non-zero.
+3. *Medium, documented.* The test commands connect to `pos` for their lock and to create databases, as they always have.
+   Moving that would let a checkout on older code miss the lock. The role prompt now names this one exception.
+4. *Low, accepted by the lead.* Criterion 6 does not hold word for word: interactive Claude launches changed in argument
+   order. Without it no Claude builder starts.
