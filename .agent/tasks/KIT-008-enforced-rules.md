@@ -5,7 +5,7 @@ category: feature
 touches: [money, boundaries]
 depends_on: [KIT-006]
 owns: [packages/rules/**, package.json, package-lock.json]
-status: review
+status: active
 cycles: 0
 ---
 # KIT-008 — Written rules that a test can enforce
@@ -64,6 +64,25 @@ in `db/migrate.ts:22`. An exception that no longer matches anything fails the te
 3. A new folder under `apps/back-office/src` containing `Number(` is caught with no change to the test. Shown red, then removed.
 4. Deleting an excepted line makes the stale exception fail. Shown once.
 5. `git diff` shows no change under any `src` folder.
+
+## Lead rulings, round 2 (2026-12-30)
+
+On `.agent/reviews/KIT-008-review.md`. Write each regression case first and see it fail. No source file changes, and no new
+exception: if a stricter scan finds a real line, stop and report it.
+
+1. **Accepted.** Rule 1 also sees `global.Number(…)` and `globalThis['Number'](…)`. `Number.isInteger` stays allowed.
+2. **Accepted.** Rule 4 reads the decoded text, so `\nnow()` is seen. The finding still names the right source line.
+3. **Accepted.** Rule 2 treats a spread whose type has a string index signature like the `any` case. A spread typed with
+   ARIA props only still passes.
+4. **Accepted in part.** Fix the two false alarms: a SQL comment inside a single-quoted literal, and an interpolated
+   expression such as `${Date.now()}` (only the template's own text is SQL). **Not accepted:** telling SQL from an ordinary
+   message. Reading every string is the safer side, none is caught today, and one that ever is can be reworded or excepted.
+5. **Accepted.** Rule 3 treats `props['suppliedStore']` like `props.suppliedStore`.
+6. **Accepted.** Rule 5 looks through parentheses and type-only wrappers (`as`, `satisfies`, `!`) around a literal, for
+   `import()` and `require()`.
+
+Also add `CURRENT_TIMESTAMP`, `LOCALTIMESTAMP` and `transaction_timestamp()` to rule 4, as your Handoff offered: they are the
+same clock. Do not chase further spellings beyond this list. These tests catch mistakes, not someone hiding one.
 
 ## Handoff
 
