@@ -5,7 +5,7 @@ category: feature
 touches: [money, boundaries]
 depends_on: [KIT-006]
 owns: [packages/rules/**, package.json, package-lock.json]
-status: active
+status: complete
 cycles: 0
 ---
 # KIT-008 — Written rules that a test can enforce
@@ -83,6 +83,10 @@ exception: if a stricter scan finds a real line, stop and report it.
 
 Also add `CURRENT_TIMESTAMP`, `LOCALTIMESTAMP` and `transaction_timestamp()` to rule 4, as your Handoff offered: they are the
 same clock. Do not chase further spellings beyond this list. These tests catch mistakes, not someone hiding one.
+
+**Lead acceptance, 2026-12-30.** I read the whole round 2 diff and ran the parts of verify on `e8ff7c9`: typecheck clean,
+5,411 client and 1,002 server tests passed. Every accepted ruling is done and has a regression case. The fixes were not
+sent for a second Codex review: each one follows a ruling above, and only the test files changed.
 
 ## Handoff
 
