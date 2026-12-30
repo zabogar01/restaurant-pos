@@ -1,6 +1,7 @@
 // Serves one Chromium on loopback for a sandboxed reviewer (KIT-007). Started by
 // review-env.mjs under review-browser.sb. It lives as long as its stdin, so it
-// goes when the supervisor goes, however that happens.
+// goes when the supervisor goes, however that happens. Its one argument is not read
+// here: it is the round's id, by which the clean-up knows this process.
 const { createRequire } = require('node:module');
 const { chromium } = createRequire(`${process.cwd()}/package.json`)('playwright');
 

@@ -555,9 +555,15 @@ module Dispatch
     FileUtils.rm_f(ready)
     before = after = ""
     if p.review_env?
+      # These run outside the sandbox, so they run from a copy the reviewer cannot
+      # write to: the dispatcher itself may have been started from the worktree.
+      lib = File.join(p.run_dir, "review-lib")
+      FileUtils.rm_rf(lib)
+      FileUtils.mkdir_p(lib)
+      FileUtils.cp(Dir.glob(File.join(__dir__, "review-*")), lib)
       # `exec` keeps the pid of the background job, so TERM reaches node itself.
       before = <<~SH
-        (exec node #{Shellwords.escape(File.join(__dir__, 'review-env.mjs'))} $$ #{Shellwords.escape(ready)} #{Shellwords.escape(p.main)} -- #{p.review_sandbox_flags.map { |a| Shellwords.escape(a) }.join(' ')}) < /dev/null &
+        (exec node #{Shellwords.escape(File.join(lib, 'review-env.mjs'))} $$ #{Shellwords.escape(ready)} #{Shellwords.escape(p.main)} -- #{p.review_sandbox_flags.map { |a| Shellwords.escape(a) }.join(' ')}) < /dev/null &
         review_env=$!
         while [ ! -s #{Shellwords.escape(ready)} ] && kill -0 $review_env 2>/dev/null; do sleep 0.2; done
         export POS_E2E_BROWSER_WS="$(cat #{Shellwords.escape(ready)} 2>/dev/null)"
@@ -571,7 +577,7 @@ module Dispatch
       # from here; a round that still leaves something behind never exits 0.
       after = <<~SH
         kill $review_env 2>/dev/null
-        if ! wait $review_env && ! (set -o pipefail; node #{Shellwords.escape(File.join(__dir__, 'review-env.mjs'))} --clean #{Shellwords.escape(ready)} #{Shellwords.escape(p.main)} 2>&1 | tee -a #{Shellwords.escape(log)}); then
+        if ! wait $review_env && ! (set -o pipefail; node #{Shellwords.escape(File.join(lib, 'review-env.mjs'))} --clean #{Shellwords.escape(ready)} #{Shellwords.escape(p.main)} 2>&1 | tee -a #{Shellwords.escape(log)}); then
           echo "== review environment: clean-up failed; see the last line of the log" | tee -a #{Shellwords.escape(log)}
           [ "$code" = 0 ] && code=1
         fi

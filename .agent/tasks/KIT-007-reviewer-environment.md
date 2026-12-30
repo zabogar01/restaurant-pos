@@ -5,7 +5,7 @@ category: feature
 touches: []
 depends_on: [KIT-006]
 owns: [.agent/bin/**, .agent/agents.yaml, .agent/roles/reviewer.md, .agent/WORKFLOW.md, e2e/playwright.config.ts, .gitignore]
-status: review
+status: complete
 cycles: 0
 ---
 # KIT-007 — A reviewer that can test for itself
@@ -138,4 +138,17 @@ a file name in a new folder. The interactive Claude launch now puts the role pro
 - *High.* A stalled drop blocked everything after it. All parts now run at once, each database on its own connection with
   its own limit, and the whole clean-up ends within 30 seconds.
 
-The unit and browser suites were not repeated after this round: only the dispatcher and its supervisor changed.
+**Third round** (`f612529`), the last the limit allows. The stalled drop was closed; three findings remained. The owner
+decided on 2026-12-30 that the lead fixes and tests them **without another Codex review**, so no other model has checked
+these last changes:
+- *The retry could run a changed script* when the dispatcher is started from the reviewed worktree. The scripts now run from
+  a copy in the run directory, which the reviewer's sandbox cannot write to (checked). A script changed mid-round did not run.
+- *Browser identity.* The process record now carries an id that is also on the browser's command line. An unreadable record
+  and a failed process lookup each ended the round 1 and kept the record; the next round cleared it. A record pointing at
+  another review's browser left that browser running.
+- *A host hidden in the database address.* `postgres://…@127.0.0.1/pos?host=…` is refused before the start, and `pg` gets the
+  checked host as a value of its own instead of the whole address.
+
+On the final code every earlier clean-up case was repeated, except the hang-up, the tampered `env.ts` and `pg`, and the
+linked `e2e`, whose code did not change. Inside the reviewer sandbox: typecheck clean, 5,293 client and 1,002 server tests
+and 76 browser tests passed.

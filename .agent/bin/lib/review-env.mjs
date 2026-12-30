@@ -10,6 +10,7 @@
 // ends, however it ends, it closes the browser and removes what the round left:
 // the reviewer's two databases, its temporary folder and e2e/scratch.
 import { spawn, spawnSync, execFile } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { chmodSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -29,23 +30,32 @@ for (const name of databases) {
   if (!/^pos_review_[a-z0-9_]+$/.test(name ?? '')) throw new Error(`refusing database name ${name}`);
 }
 
-// This process is not sandboxed and the reviewer can write to the worktree. So the
+// This process is not sandboxed and the reviewer can write to the worktree. So
+// dispatch.rb runs a copy of these scripts from the run directory, and the
 // database address and driver come from the main checkout, which it cannot write to.
 // Only the browser server, which is sandboxed, and the check before the reviewer
 // starts use the worktree's Playwright: its version has to match the tests'.
 const trusted = createRequire(join(mainCheckout, 'package.json'));
 const { serverTestEnv } = await import(pathToFileURL(join(mainCheckout, 'apps/server/test/support/env.ts')).href);
-const provisionUrl = serverTestEnv().PROVISION_DATABASE_URL;
-if (!['127.0.0.1', 'localhost', '[::1]'].includes(new URL(provisionUrl).hostname)) {
-  throw new Error('refusing a database server that is not on this machine');
-}
+const address = new URL(serverTestEnv().PROVISION_DATABASE_URL);
+const loopback = { '127.0.0.1': '127.0.0.1', localhost: '127.0.0.1', '[::1]': '::1' }[address.hostname];
+if (!loopback) throw new Error('refusing a database server that is not on this machine');
+// pg lets an option in the URL, such as ?host=, override the host just checked.
+if (address.search || address.hash) throw new Error('refusing a database address with options');
+const server = {
+  host: loopback,
+  port: Number(address.port || 5432),
+  user: decodeURIComponent(address.username),
+  password: decodeURIComponent(address.password),
+  database: decodeURIComponent(address.pathname.slice(1)),
+};
 
 const within = (ms) => new Promise((r) => setTimeout(r, ms, 'timeout'));
 
 async function dropDatabase(name) {
   const { Client } = trusted('pg');
   const client = new Client({
-    connectionString: provisionUrl,
+    ...server,
     connectionTimeoutMillis: 5000,
     statement_timeout: 10_000,
     query_timeout: 11_000,
@@ -66,16 +76,23 @@ function removeScratch() {
   rmSync(join(parent, 'scratch'), { recursive: true, force: true });
 }
 
-// The browser server's process, only if that pid is still ours.
+// The browser server's pid while it runs, or null once it is certainly gone. The
+// round's own id is on its command line, so a reused pid is never taken for it. Any
+// other answer throws: the clean-up then fails and keeps the record.
 function browserPid() {
-  let pid;
+  let record;
   try {
-    pid = readFileSync(pidFile, 'utf8').trim();
-  } catch {
-    return null; // none was started
+    record = readFileSync(pidFile, 'utf8');
+  } catch (err) {
+    if (err.code === 'ENOENT') return null; // none was started
+    throw err;
   }
-  const { stdout } = spawnSync('ps', ['-p', pid, '-o', 'command='], { encoding: 'utf8' });
-  return stdout.includes('review-browser') ? Number(pid) : null;
+  const [, pid, id] = record.match(/^(\d+) ([0-9a-f-]{36})$/) ?? [];
+  if (!pid) throw new Error(`cannot read ${pidFile}`);
+  const { status, stdout, stderr, error } = spawnSync('ps', ['-p', pid, '-o', 'command='], { encoding: 'utf8' });
+  if (status === 0) return stdout.includes(id) ? Number(pid) : null;
+  if (status === 1 && !stdout.trim() && !stderr.trim()) return null; // no such process
+  throw new Error(`cannot look up process ${pid}: ${error?.message ?? stderr.trim()}`);
 }
 
 async function stopBrowser() {
@@ -131,12 +148,13 @@ setInterval(() => {
 
 function startBrowser() {
   return new Promise((resolve, reject) => {
+    const id = randomUUID();
     browser = spawn(
       'sandbox-exec',
-      ['-D', `TMP=${tmp}`, '-f', join(here, 'review-browser.sb'), process.execPath, join(here, 'review-browser.cjs')],
+      ['-D', `TMP=${tmp}`, '-f', join(here, 'review-browser.sb'), process.execPath, join(here, 'review-browser.cjs'), id],
       { cwd: worktree, stdio: ['pipe', 'pipe', 'pipe'] }
     );
-    if (browser.pid) writeFileSync(pidFile, String(browser.pid));
+    if (browser.pid) writeFileSync(pidFile, `${browser.pid} ${id}`);
     browser.stdin.on('error', () => {}); // it may have gone before we close it
     let out = '';
     let err = '';
@@ -155,10 +173,9 @@ function startBrowser() {
 // EPERM is the sandbox speaking. An unreachable or offline network gives another
 // error, which proves nothing, so it does not count as refused.
 async function checkSandbox() {
-  const db = new URL(provisionUrl);
   const { stdout } = await promisify(execFile)(
     'codex',
-    ['sandbox', ...codexFlags, '-P', 'review', '--', process.execPath, join(here, 'review-probe.cjs'), db.hostname, db.port],
+    ['sandbox', ...codexFlags, '-P', 'review', '--', process.execPath, join(here, 'review-probe.cjs'), server.host, String(server.port)],
     { cwd: worktree, timeout: 30_000 }
   );
   const seen = JSON.parse(stdout.trim().split('\n').pop());
