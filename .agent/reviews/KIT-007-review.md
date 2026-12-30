@@ -6,40 +6,44 @@ findings
 
 ## Findings
 
-I reviewed only `a4b23a1..47c8d33`. Three issues remain with cleanup and the retry.
+I reviewed only `47c8d33..f612529`. Three issues remain.
 
-### High — The retry runs worktree code outside the reviewer sandbox
+### 1. High — A retry can still execute the writable worktree's supervisor
 
-At `.agent/bin/lib/dispatch.rb:573–574`, a failed supervisor triggers a fresh, unrestricted Node process in the review worktree. Before handling `--clean`, `.agent/bin/lib/review-env.mjs:20–38,73` imports the worktree's environment helper, reads the provisioning URL again and resolves `pg` from that same tree. Those inputs remain writable during the review. The original supervisor had already loaded them before the reviewer started.
+At `.agent/bin/lib/dispatch.rb:560,574`, the dispatcher passes the main checkout as an argument but selects the script itself from Ruby's `__dir__`. When I rendered the runner using this task's dispatcher, the retry invoked `restaurant-pos-wt/KIT-007/.agent/bin/lib/review-env.mjs --clean` outside the sandbox. The database helper and driver now come from the main checkout, but that protection depends on the script being unchanged.
 
-If a test changes the worktree's migration URL during the round and the supervisor dies, the retry can contact a different server and apply the same database names there. A changed helper also runs outside the loopback policy. Even a missing helper prevents the retry from reaching either directory removal. This breaks the KIT-007 local-only objective and the ownership guarantee in stage 1, item 2. This is a code inspection finding. I did not change those inputs or attempt an external connection.
+If dispatch runs from the reviewed worktree and that script changes during the review, a supervisor failure causes the runner to execute the changed file with host permissions. It could return success without removing anything or make an unrestricted connection. This leaves the round-two isolation finding open under KIT-007's local-only objective and criterion 5. The condition is specific to a dispatcher loaded from the writable checkout.
 
-Run recovery from trusted code and dependencies outside the writable worktree. Preserve the validated loopback endpoint and exact round targets in dispatcher-owned state before launch. Restrict the recovery process to loopback and verify that the scratch parent still resolves inside the intended worktree before recursive removal.
+Use a trusted supervisor path outside the reviewer's writable roots for both invocations. For pre-merge testing, stage the reviewed supervisor and its companion files in a dispatcher-owned directory before the reviewer starts.
 
-### High — Browser shutdown can report success without an exit
+### 2. High — Browser identification can report success on inspection failure or stop another round's server
 
-At `.agent/bin/lib/review-env.mjs:79–88,106`, both timeout results are discarded and any child error settles `browserGone`. If the browser server fails to exit after the kill request, or the kill emits an error, successful database and directory cleanup still yields status 0. I reproduced both outcomes with a child double that never emitted exit. The runner then skips recovery. Even if the supervisor fails, `--clean` checks only databases and directories, so its success cannot confirm browser shutdown. This leaves KIT-007 criterion 5 open.
+At `.agent/bin/lib/review-env.mjs:70–89`, every PID-file read error counts as absence. The process check uses only a command substring and ignores the status and diagnostics from `ps`. In memory, a PID-file I/O error and a failed process lookup with empty output each caused cleanup to remove the PID record and exit 0 without confirming the server had stopped. A frozen server can therefore survive a successful round.
 
-Distinguish confirmed exit, failed spawn, kill failure and timeout. Keep the bounded waits and run the other cleanup steps, but preserve a nonzero round status until the browser's exit is confirmed. A successful filesystem and database retry must not clear a browser failure.
+The same check accepts another round's `review-browser.cjs`. If the original process dies and its recorded PID is reused by another reviewer before recovery, the retry can send that reviewer `SIGKILL`. I reproduced the signal decision using a simulated PID and a different task's command. Both outcomes violate KIT-007 criterion 5 and stage 2, item 4.
 
-### High — A stalled first database drop blocks all remaining cleanup
+Record a unique round identifier and process start identity alongside the PID. Confirm ownership before signalling and use the child exit event when the supervisor still owns the child. Distinguish confirmed absence from failed inspection. Preserve the record and fail cleanup on uncertainty.
 
-At `.agent/bin/lib/review-env.mjs:36–63`, the five-second timeout covers connection establishment. Once connected, a blocked `DROP DATABASE` can wait indefinitely. The second drop and both directory removals are behind that wait. The shell at `.agent/bin/lib/dispatch.rb:574` waits for the supervisor, so it never starts the retry in this case. If the first drop rejects instead, both attempts skip the second database even when it could be removed. Both cases conflict with criterion 5 and the Handoff's claim that each part is tried independently.
+### 3. High — The loopback check can approve a different host from the one PostgreSQL uses
 
-Bound each database operation, including disconnect, and make both drops independent. Remove the directories independently of database progress. Report each failed target by name and bound the runner's wait for the supervisor and recovery process.
+At `.agent/bin/lib/review-env.mjs:36–55`, the guard checks the URL hostname, then passes the entire connection string to `pg`. With the synthetic URL `postgres://127.0.0.1/?host=example.invalid`, the actual guard accepted `127.0.0.1` and the main checkout's client selected `example.invalid`. I inspected the client before connection. No request left the machine.
+
+If the provisioning URL supplies a routable host in that option, the unsandboxed startup cleanup and retry can contact it and issue the drops there. This conflicts with the local-only objective and stage 1, item 2. Validate the effective driver destination before connecting, reject conflicting host options and pin the validated loopback endpoint for recovery.
 
 ## What I ran and what I did not
 
-- I checked the requested diff, ran `git diff --check a4b23a1..47c8d33`, `node --check .agent/bin/lib/review-env.mjs` and `ruby -c .agent/bin/lib/dispatch.rb`. All passed. Before and after the checks, HEAD was `47c8d33178a3eb7796a57e966546f6168fe2463d`, `git diff --stat` was empty and the commit range covered five files with 120 insertions and 28 deletions.
-- I ran the changed browser and cleanup functions in memory with a simulated child, PostgreSQL client, filesystem, process exit and shortened timers. Normal and previously signalled children reached both drops and both removals. A rejected connection still attempted both removals and returned 1. A failed temporary directory removal still attempted scratch removal. A pending first query stayed pending through the observation window with no other removal attempted. A rejected first drop skipped the second on both attempts. I checked the installed driver's separate connection and query timeouts.
-- I rendered the resumed Codex runner in memory with file writes disabled. I inspected its wait, retry and exit-file logic. I did not execute the generated shell, kill live processes, change database settings or make a database connection. The live kill tests in the Handoff are the lead's evidence.
-- I did not rerun the unchanged application suites. The first review at `a4b23a1` passed typechecking, 6,295 tests in 180 files and 76 Chromium tests. Its direct and browser internet probes were refused by name and number. Those results do not exercise the new recovery process.
+- `npm run verify` passed typechecking and all 6,295 tests in 180 files. `npm run test:e2e` passed all 76 Chromium tests. `git diff --check 47c8d33..f612529`, `node --check .agent/bin/lib/review-env.mjs` and `ruby -c .agent/bin/lib/dispatch.rb` passed.
+- Before and after the suites, `git diff --stat` was empty, HEAD was `f612529ff4073309f64358795c49b16c2d42cbf2` and the reviewed range covered four files with 119 insertions and 71 deletions.
+- I rendered the resumed runner in memory with writes disabled. I ran the changed cleanup functions with simulated PostgreSQL, process inspection, signals, filesystem operations and shortened timers. I also ran the hostname guard against synthetic URLs and compared its result with the main checkout's `pg` client configuration.
+- I read the Handoff's live crash and network evidence. I did not execute a second runner, kill processes, change files to simulate failures, open a database connection myself or independently observe this round's post-exit cleanup. The effect of executing a changed script and the outcome of a real remote connection are inferred.
 
-## Cleared and disposition of the original findings
+## Cleared and disposition
 
-1. **Closed for the original hang.** The supervisor now records the browser exit at spawn. An earlier signal exit no longer strands shutdown. The new timeout outcome is covered above.
-2. **Open.** Ordinary connection failures now allow folder cleanup. The runner retries after a failed supervisor and records a nonzero status if that retry fails. Browser exit confirmation and independent database cleanup remain unresolved.
-3. **Closed by clarification.** The reviewer prompt at `.agent/roles/reviewer.md:43–45` permits harness administration and still forbids direct reviewer connections to `pos`.
-4. **Closed by the lead's recorded exception.** The Handoff accepts the interactive Claude argument order required for startup. Criterion 6 remains an explicit exception for that order.
+| Prior finding | Status | Evidence |
+| --- | --- | --- |
+| Round two 1, retry isolation | Open | The driver and environment helper moved to the main checkout. The script path and effective database host remain unprotected in the cases above. |
+| Round two 2, browser shutdown | Open | A continuously visible server now causes failure after the kill deadline. An inspection error can still produce success. |
+| Round two 3, stalled database drop | Closed | A rejected or pending first drop allowed the other drop and both directory removals to run. The pending case reached the overall deadline and returned 1. A stalled disconnect was bounded. |
+| Original 2, success after incomplete cleanup | Open | The database failure paths improved, but browser inspection can still return 0 with cleanup unconfirmed, so the runner skips recovery. |
 
-The resumed prompt now directs the reviewer to update only this report. The simulated cleanup used the two assigned KIT-007 database names, the assigned temporary directory and this worktree's scratch path.
+The normal and retry simulations targeted both assigned databases and the expected directories. A simulated link in place of the `e2e` parent prevented scratch removal and returned 1.
