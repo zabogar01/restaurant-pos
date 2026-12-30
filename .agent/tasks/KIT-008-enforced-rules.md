@@ -104,9 +104,11 @@ and no existing test changed.
   is still a finding, and an entry that matches nothing fails as stale.
 - **Rule 2 uses the type checker.** The back office spreads shared props onto many buttons (`inertProps` in `Menu.tsx`,
   `Presets.tsx` and `Staff.tsx`), so a scan of the attribute name alone would miss the likeliest way to break the rule.
-  A spread whose type has `disabled` is a finding, and so is a spread typed `any`, which the scan cannot read.
+  A spread whose type has `disabled` is a finding, and so is one the scan cannot read: typed `any`, or with a string
+  index signature (round 2).
 - **Rule 1 also flags `Number` passed as a value**, such as `.map(Number)`, because it is the same conversion. None exists.
-- **Rule 4 reads every string and template in `apps/server/src` as SQL**, with SQL comments removed. Telling SQL from other
+- **Rule 4 reads every string and template in `apps/server/src` as SQL**, decoded, with SQL comments removed and without
+  what a template interpolates (strings inside `${…}` are still read on their own). Telling SQL from other
   text by keywords would miss fragments such as `'now()'`. The cost is that a non-SQL message containing `now()` would
   fail and need an exception. None exists.
 - **Rule 5:** "no app imports an app" and "no package imports an app" cover whole workspaces, tests included; the
@@ -134,19 +136,54 @@ All in real source files:
 - Acceptance 4, the excepted line at `tables/model.ts:111` deleted: "every exception still matches a line" failed with
   `apps/back-office/src/tables/model.ts: Number(b.isActive) - Number(a.isActive) ||`
 
+### Round 2: the lead's rulings on the review
+
+Commit `22b3a6a` changes only the five test files. All six rulings are done, and `CURRENT_TIMESTAMP`, `LOCALTIMESTAMP`
+and `transaction_timestamp()` are added to rule 4. The stricter scans found no new line in real source, so no exception
+was added, and no file under any `src` folder changed.
+
+1. Rule 1 sees `global.Number(…)` and `globalThis['Number'](…)`. While writing the negative case I found that round 1
+   wrongly flagged `globalThis.Number.isInteger(z)`; that is fixed too.
+2. Rule 4 decodes each literal and keeps the file position of every character, so `\nnow()` is seen and the finding
+   names the right line.
+3. Rule 2 treats a string index signature like `any`. A spread typed with ARIA props only still passes.
+4. Rule 4 reads only the literal's own SQL, so a SQL comment in a single-quoted literal and `${Date.now()}` no longer
+   alarm.
+5. Rule 3 treats `props['suppliedStore']` like `props.suppliedStore`.
+6. Rule 5 looks through parentheses, `as`, `satisfies`, `!` and `<T>` around a literal.
+
+**Red first.** The regression cases were added before any detector changed: 23 failed (rule 1: 4, rule 2: 2, rule 3: 2,
+rule 4: 10, rule 5: 5). Three kinds of new rule 4 case passed against the old code, which read raw source, so each was
+proved red with a planted defect in the new code, then restored:
+
+- Placing a finding by its offset in the decoded text: "reports the source line" failed, expected `[2]`, got `[1]`. My
+  first version of that test stayed green under this defect, so I added a case with enough escapes to cross a line.
+- Scanning only the template head and skipping literals inside `${…}`: three cases failed, including
+  `` `SELECT ${column}\nFROM t WHERE at < now()` `` and `` `SELECT ${late ? 'now()' : 'at'} FROM t` ``.
+
+The new negative cases for ARIA-typed spreads and `props['held']` are guards that passed before and after.
+
+**Red in real source, then reverted:**
+
+- `apps/server/src/domain/throttle.ts:102: export const mutated = (m: bigint) => [global.Number(m), globalThis['Number'](m)];`
+- `apps/server/src/domain/throttle.ts:39: ... blocked_until > \nnow() AS blocked,` and `:71: THEN CURRENT_TIMESTAMP + ...`
+- `inertProps` annotated `Record<string, unknown>` with `disabled: inert`: twelve findings from `Menu.tsx:283`.
+- `apps/pos/src/money.ts:18: ... props['suppliedStore'] ?? localStore;`
+- `apps/pos/src/money.ts:19: export const wrapped = () => import('../test/served-harness.js' as const);`
+
 ### Verify
 
-`npm run verify` was green on the committed tree: typecheck clean, **185 test files passed, 6385 tests passed**. The five
-new files run in the `client` project and need no database (`npx vitest run packages/rules` runs them alone in about
-three seconds). The full run waited once for another server test run to release the database. It prints a Vite
-`configLoader` warning from `vitest.config.ts`, which this task did not touch. The browser suite (`test:e2e`) was not run,
-because no application code changed.
+`npm run verify` was green after round 2, on the tree committed as `22b3a6a`: typecheck clean, **185 test files passed,
+6413 tests passed** (round 1: 6385; the 28 more are the new rule cases). The five rule files run in the `client` project
+and need no database (`npx vitest run packages/rules`, 118 tests, about three seconds). It prints a Vite `configLoader`
+warning from `vitest.config.ts`, which this task did not touch. The browser suite (`test:e2e`) was not run, because no
+application code changed. Nothing was pushed.
 
 ### Found and not fixed (limits of the scans)
 
-- Rule 4 looks for `now()` only, as written. `CURRENT_TIMESTAMP`, `LOCALTIMESTAMP` and `transaction_timestamp()` have the
-  same transaction-start meaning and would pass. None is in `apps/server/src` today; adding them is a one-line change if
-  the lead wants it.
+- Rule 4 does not tell SQL from an ordinary message (not accepted in round 2). A message naming `now()` or
+  `CURRENT_TIMESTAMP` would fail and could be reworded or excepted. A quoted SQL value such as `'now()'` is still read.
+- Rule 5 follows a literal specifier only; a computed one, such as `import(path)`, is not seen.
 - Rule 2 does not see a button made with `createElement`, through a dynamic tag name, or disabled by a DOM assignment
   (`element.disabled = true`). No client does any of these on a button today.
 - Rule 1 does not see unary `+` or arithmetic coercion of a string.
