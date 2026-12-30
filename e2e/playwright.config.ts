@@ -5,6 +5,12 @@ import { E2E_ORIGIN, applyE2eEnv } from './support/env.js';
 // the development database.
 applyE2eEnv();
 
+// A sandboxed reviewer cannot start a browser, so the dispatcher starts one for it
+// and gives its address here (KIT-007). It adds e2e/scratch, for throwaway tests.
+// Without the variable nothing changes.
+const REVIEW_BROWSER = process.env.POS_E2E_BROWSER_WS;
+const remote = REVIEW_BROWSER ? { connectOptions: { wsEndpoint: REVIEW_BROWSER } } : {};
+
 export default defineConfig({
   testDir: 'tests',
   globalSetup: './support/global-setup.ts',
@@ -29,7 +35,10 @@ export default defineConfig({
     screenshot: 'off',
   },
   projects: [
-    { name: 'chromium', use: { browserName: 'chromium' } },
+    { name: 'chromium', use: { browserName: 'chromium', ...remote } },
     { name: 'webkit', use: { browserName: 'webkit' } },
+    ...(REVIEW_BROWSER
+      ? [{ name: 'scratch', testDir: 'scratch', use: { browserName: 'chromium' as const, ...remote } }]
+      : []),
   ],
 });

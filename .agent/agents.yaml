@@ -80,6 +80,22 @@ launch:
     effort: -c model_reasoning_effort={effort}
     writable_roots: -c 'sandbox_workspace_write.writable_roots=["{git_common_dir}"]'
     read_only: --sandbox read-only
+    # The reviewer alone (KIT-007, owner 2026-12-29): a permission profile that
+    # reaches this machine only, so it can run every test. It replaces oneshot
+    # and writable_roots, because Codex ignores a profile when sandbox_mode is
+    # set. The network is open if network_proxy is ever off, so review-env.mjs
+    # tests the sandbox before each round and refuses to start. Unix sockets:
+    # only the round's own folder and tsx's, never Docker's.
+    reviewer:
+      oneshot: >-
+        codex exec -m {model}
+        -c 'default_permissions="review"'
+        -c 'features.network_proxy=true'
+        -c 'permissions.review.extends=":workspace"'
+        -c 'permissions.review.network.enabled=true'
+        -c 'permissions.review.network.allow_local_binding=true'
+        -c 'permissions.review.network.unix_sockets={"{review_tmp}"="allow","/private/tmp/tsx-{uid}"="allow"}'
+        --json
     mcp_on:                       # per run, by gated MCP; ask.sh applies mcp_on and mcp_off
       context7: -c mcp_servers.context7.enabled=true
     mcp_off:                      # both routes: the config server and the ChatGPT apps connector "Context7"

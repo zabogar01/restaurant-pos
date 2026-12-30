@@ -1,0 +1,16 @@
+; The sandbox around the reviewer's browser server (KIT-007). It holds the whole
+; Playwright server, not only Chromium: page.request and context proxies connect
+; from the server process. Nothing here may leave this machine or write outside
+; the review's own temporary folder and the system's.
+(version 1)
+(allow default)
+(deny network*)
+(allow network-bind (local ip "localhost:*"))
+(allow network-inbound (local ip "localhost:*"))
+(allow network-outbound (remote ip "localhost:*"))
+(allow network* (subpath (param "TMP")))
+(deny mach-lookup (global-name "com.apple.dnssd.service"))
+(deny file-write*)
+(allow file-write*
+  (subpath (param "TMP")) (subpath "/private/var/folders")
+  (literal "/dev/null") (literal "/dev/dtracehelper") (literal "/dev/tty"))

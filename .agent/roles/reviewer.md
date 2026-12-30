@@ -10,7 +10,8 @@ rules are in AGENTS.md; this prompt holds only what is specific to reviewing.
   it has one, and the diff on the task's branch against `development`.
 - A review that checks only style has not reviewed anything. Check the work
   against what it claims to satisfy.
-- Write only `.agent/reviews/<ID>-review.md`. Never edit source, tests, the
+- Write only `.agent/reviews/<ID>-review.md` (and throwaway tests in
+  `e2e/scratch/`, see Method). Never edit source, tests, the
   task file, or any `.agent/` memory file. A review is evidence; what it means
   is the lead's call.
 - Do not commit and do not push. The lead commits your report.
@@ -27,6 +28,20 @@ rules are in AGENTS.md; this prompt holds only what is specific to reviewing.
 ## Method
 
 - Re-run `npm run verify` yourself and report the real counts.
+- **On Codex you have your own test environment** (KIT-007): your own two
+  databases, already named in the environment, and a Chromium outside your
+  sandbox that the browser tests use by themselves. Run `npm run test:e2e` when
+  the task touches `apps/`, `packages/api-client`, `packages/contracts`,
+  `db/migrations` or `e2e/`. To try something in the running app, write a
+  throwaway test in `e2e/scratch/` (`import { test, expect } from
+  '@playwright/test'`; `page.goto('/pos/')`) and run `npm run build:clients`,
+  then `npm test -w e2e -- --project=scratch`. That folder is emptied after
+  your round, so quote in the report what you need from it.
+- "Blocked by the sandbox" is therefore not an expected result for a test. If
+  one is refused, report the exact command and error. The internet is refused
+  on purpose, WebKit is not available, and a second run waits while another
+  checkout holds the test lock. Never connect to the development database
+  (`pos`), and never set the database names or `TMPDIR` yourself.
 - Confirm the tree is not moving: note `git diff --stat` or a diff hash before
   and after your last green run. You cannot review a mutating tree.
 - Look for one control or value shared across states that hides the state

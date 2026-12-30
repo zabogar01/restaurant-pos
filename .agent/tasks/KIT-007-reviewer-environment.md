@@ -5,7 +5,7 @@ category: feature
 touches: []
 depends_on: [KIT-006]
 owns: [.agent/bin/**, .agent/agents.yaml, .agent/roles/reviewer.md, .agent/WORKFLOW.md, e2e/playwright.config.ts, .gitignore]
-status: in-progress
+status: review
 cycles: 0
 ---
 # KIT-007 — A reviewer that can test for itself
@@ -77,4 +77,42 @@ has that access. The tests refuse that database, but nothing stops a deliberate 
 
 ## Handoff
 
-_Not started._
+Built by the lead on 2026-12-30 on `agent/kit-007`. Nothing is pushed.
+
+**How it works.** `launch.codex.reviewer` in `agents.yaml` holds the loopback-only profile, for that launch only. The
+`run.sh` of a Codex review starts `lib/review-env.mjs`, which starts Chromium, checks both sandboxes, and hands over the
+browser's address. It removes everything when `run.sh` ends.
+
+**Decisions**
+- **The sandbox is tested before every round.** With `network_proxy` off, the same profile opens the whole internet and
+  Docker's socket (measured). The round refuses to start unless a direct connection is refused with `EPERM`, so being
+  offline does not pass for being sandboxed.
+- **The whole Playwright server is sandboxed, not only Chromium.** `page.request` and context proxies connect from the
+  server process, so Chromium flags alone would have left a way out. My first rule set still let a context proxy reach
+  1.1.1.1; the final one does not, and the check before each round includes that case.
+- **The two `migrate.test.ts` failures are gone.** The reviewer gets its own temporary folder, one of the two places where
+  it may open a Unix socket. The other is tsx's own, `/private/tmp/tsx-<uid>`, for the harness server, which gets no `TMPDIR`.
+- The reviewer no longer has write access to the shared Git directory. It never commits.
+
+**Also changed, outside the objective.** KIT-008's builder could not start: Claude Code 2.1.358 refuses options that follow
+a file name in a new folder. The interactive Claude launch now puts the role prompt's path last. The options are the same.
+
+**Evidence, 2026-12-30**
+- Inside the profile, through `codex sandbox`: `npm run verify` 180 files, 6,295 tests, 0 failures; `npm run test:e2e` 76
+  passed; a scratch test passed. Both suites ran at once, 142 s in all.
+- The browser refused 1.1.1.1 and example.com as a page, a request, through a proxy and as a WebSocket. Without the
+  sandbox the same page and request attempts connected. TCP, UDP and a write into the worktree were refused too.
+- Clean-up, through the real `run.sh` with a stand-in for the model: a normal end, `kill -9` on `run.sh`, and a hang-up each
+  left no reviewer database, process, temporary folder or scratch file. After `kill -9` on the supervisor the databases
+  stay until the task's next round, which removed them. `pos`, `pos_test` and `pos_e2e` were still there each time.
+- With the sandbox deliberately open, the round stopped before the model started, exit 1.
+- Dry runs before and after: identical for the builder and docs-writer one-shot launches; the interactive ones differ only
+  in argument order.
+
+**Known limits**
+- The stated risk stands: the reviewer can reach the development database.
+- WebKit is not available to the reviewer. The lead still runs `test:e2e:all`.
+- Reviews by Claude (of Codex-built work) are unchanged.
+- If the supervisor is killed outright and the task never has another round, its two databases remain.
+
+**Still to prove:** criteria 1 and 7, through the real Codex review of this task.
