@@ -10,7 +10,7 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 ## Last updated
 
 2026-12-31. **KIT-007 (#199) and KIT-008 (#200) merged.** GitHub checks every PR; `ci` is required on both branches.
-KIT-009 is next, then the Phase 2 plan. `development` at `3fb6e68` (#199). Lilac `#eee6f7` on trial.
+KIT-009 is approved, PR open; then the Phase 2 plan. `development` at `3fb6e68` (#199). Lilac `#eee6f7` on trial.
 Narrative: [journal/2026-12-29.md](journal/2026-12-29.md) (the loop review and KIT-006 to 008, 12-26 to 12-31).
 
 ## Phase and gates
@@ -44,7 +44,7 @@ Narrative: [journal/2026-12-29.md](journal/2026-12-29.md) (the loop review and K
   changed, `npm run db:migrate` if a migration landed, **before reporting or dispatching** (`dispatch.sh` cuts from the
   local `development`; LESSONS 12-14). No lockfile change since 10-26; dev `pos` at `0015`, matching.
 - **Guard hooks** reinstalled 12-31 for KIT-007's `agents.yaml`; `--check` matches `development`.
-- **Lead work: `../restaurant-pos-kit` on `agent/lead-1231`** (from `3fb6e68`, not pushed): this record. New lead branches: from `origin/development`, `--unset-upstream`.
+- **Lead work: `../restaurant-pos-kit` on `agent/lead-1231`** (from `3fb6e68`, PR open): this record. New lead branches: from `origin/development`, `--unset-upstream`.
 - **Pushing needs the owner's word, every time** (LESSONS); `gh pr view <n> --json state` before any follow-up push.
 - **Contract commits are the owner's:** the lead applies approved wording, then gives `! cd "<kit>" && ALLOW_CONTRACT=1
   git commit <files> -m "..."` to run **in the Claude prompt** (in plain zsh the `!` skips the commit, 12-09).
@@ -54,7 +54,7 @@ Narrative: [journal/2026-12-29.md](journal/2026-12-29.md) (the loop review and K
 
 ## Running tasks and agents
 
-- **KIT-009** on `agent/kit-009` (`wt/KIT-009`), written by the lead; the owner sees every deleted lesson before the merge. The kit's `node_modules` is stale: `npm ci` before running tests there.
+- **KIT-009** on `agent/kit-009` (`wt/KIT-009`), reviewed by Codex, deletions approved by the owner 12-31; PR open. The kit's `node_modules` is stale: `npm ci` before running tests there.
 - **DESIGN-026 as merged** (#194): BO-02 as a dashboard from stored reports, `today-proposal` for the
   running figures; `design026.cjs`. Detail: journal 12-24.
 - **DESIGN-025 as merged** (#191): BO-03 Items and Categories views; BO-08 tax/service switches and idle limits with
@@ -138,7 +138,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **KIT-009** (approved 12-29): trim and correct the instructions.
+1. **The owner merges KIT-009's PR and this record's;** then the main checkout, `wt/KIT-009` and its run folder.
 2. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square, the scope above, AC-38 for the built
    clients, the Release-on-POS-04 conflict and the architecture items owed (idle settings and R2, ARCHITECTURE.md, ADRs).
 3. **Small, between slices:** M-6 copy without a draft (QUEUE; designer first); the code-point cleanup; the frame focus (`OfficeApp.tsx`); the dialog and name-check

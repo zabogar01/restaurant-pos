@@ -19,7 +19,7 @@ start. KIT-005 ran first (owner) and was accepted on 2026-09-29.
    task by task as product work needs it, not as its own project — no task written.
 2. **Loop improvements before the Phase 2 plan** (owner, 2026-12-29: all four approved): KIT-006 to
    KIT-008 are done (PRs #196, #199, #200).
-   - KIT-009 — trim and correct the instructions — depends on nothing — in progress.
+   - KIT-009 — trim and correct the instructions — reviewed, PR open.
 
 ## Frontend: what is left of F4
 
