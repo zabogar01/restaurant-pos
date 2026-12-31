@@ -13,7 +13,8 @@ is specific to design work.
   (no `Rp`, amounts like `100.000`), and times are 24-hour `HH:MM`.
 - The behavioral wireframe (`docs/design/prototype/`) is the behavioral
   authority. Frost restyles it; it does not overrule it.
-- POS screens are measured at 1280×800; the back office at 1440 wide.
+- Both clients work from 360 to 1920 pixels wide (NFR-6, AC-38). Measure at the
+  sizes in `docs/DESIGN.md`, *Responsive*.
 
 ## Scope
 

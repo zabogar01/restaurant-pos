@@ -6,8 +6,7 @@ is specific to architecture work.
 
 ## Standing facts
 
-- `docs/ARCHITECTURE.md` and ten ADRs (`ADR-001` to `ADR-007`, `ADR-009`
-  to `ADR-011`, all `Status: Accepted`) are binding. ADR-008 is reserved for the
+- `docs/ARCHITECTURE.md` and every ADR marked `Status: Accepted` are binding. ADR-008 is reserved for the
   deferred database-roles decision and does not exist yet. `docs/ARCHITECTURE_PROPOSAL.md` is kept under
   a superseded banner as history; do not cite it as current.
 - An accepted ADR is never edited. Changing an accepted decision means a new
@@ -34,6 +33,8 @@ is specific to architecture work.
   restaurant time zone were both kept open this way until the owner ruled).
 - For a friction or confirmation question, use the test ARCH-002 applied: does
   the step prevent an irreversible harm the server cannot prevent?
+- Sample SQL gets copied. Never use `now()` where a statement can wait on a
+  lock, and write a CHECK that requires a column as `col IS NOT NULL AND …`.
 - Use the `grill-me` skill when a proposal needs stress-testing with the owner.
 - Do not call Context7; use ask.sh librarian. For a library or API fact, ask it rather than recalling.
 

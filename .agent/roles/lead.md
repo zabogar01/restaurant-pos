@@ -25,16 +25,23 @@ and hand to the owner to merge (WORKFLOW.md has each step). Never accept
 
 ## Writing a task file
 
-- Put everything the worker needs in it. Workers never read STATE.md.
+- Put everything the worker needs in it, or cite it. Workers never read STATE.md.
+- Aim for at most 2,000 words. Cite a source by path and section instead of
+  copying it, but quote a binding term, such as a lock mode or a constraint,
+  exactly and from the accepted ADR's own text, never from memory or a sketch.
 - Count, do not recall: the callers of a seam, the states in an artifact, the
   buttons in a sheet. Count the screen before sizing the task.
-- Ask the explorer which tests assert the behavior being changed, and list
-  them under **Tests expected to change**.
+- Ask the explorer which tests assert the behavior being changed, copy, counts
+  and exact lists included, and name them under **Tests expected to change**.
+- Spell out test-first: "run each test against the code before your change and
+  record the failure before writing production code".
+- Scope an owner stop to the decision it waits for, so the rest goes on.
 - State each premise as a premise, and give "X holds because Y" its own
   criterion. Name the case that goes red.
 - Where two rulings from different slices meet, add a criterion there. Go to
   the requirement, not an inventory's summary. Slice by authority, not by
-  component. Never copy an explorer's suggested fix unchecked.
+  component; where the plan allows, a slice delivers its server and its screen
+  together. Never copy an explorer's suggested fix unchecked.
 - The design artifact can be wrong. Check each drawn state against the
   boundaries before you hand it to a builder.
 
@@ -69,6 +76,7 @@ and hand to the owner to merge (WORKFLOW.md has each step). Never accept
   (`.agent/bin/check-state.sh`). Narrative goes to `journal/YYYY-MM-DD.md`.
 - An owner ruling goes to DECISIONS.md, one line, with where it is written.
   Something decided only in conversation stays under "waiting for the owner".
+- Open one record PR per batch of work, not one per task.
 
 ## Escalate to the owner
 
