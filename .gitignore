@@ -27,6 +27,8 @@ test-results/
 
 # Agent kit: per-run dispatcher state and the local builder preset (KIT-004)
 .agent/runs/
+# A reviewer's throwaway browser tests, emptied by the dispatcher (KIT-007)
+e2e/scratch/
 .agent/profile
 
 # Claude Code's per-machine permission grants: each person's own "always allow"

@@ -217,8 +217,32 @@ module Dispatch
       vals = { "model" => @profile["model"], "effort" => @profile["effort"],
                "role_prompt_file" => role_prompt_file,
                "max_turns" => @cfg.dig("limits", "max_turns"),
-               "git_common_dir" => @git_common_dir }.merge(extra)
+               "git_common_dir" => @git_common_dir,
+               "review_tmp" => review_tmp, "uid" => Process.uid }.merge(extra)
       str.gsub(/\{(\w+)\}/) { vals.key?(Regexp.last_match(1)) ? vals[Regexp.last_match(1)].to_s : Regexp.last_match(0) }
+    end
+
+    # The Codex reviewer's own test environment (KIT-007): review-env.mjs makes
+    # it, checks it and removes it. The names are per task, so they are known
+    # to a dry run and a round killed outright is cleaned up by the next one.
+    def review_env?
+      @role == "reviewer" && !@cfg.dig("launch", @cli, "reviewer").nil?
+    end
+
+    def review_tmp
+      "/private/tmp/rpos-review-#{@o.id.downcase}"
+    end
+
+    def review_env
+      slug = @o.id.downcase.gsub(/[^a-z0-9]/, "_")
+      { "TMPDIR" => review_tmp,
+        "POS_TEST_DB_NAME" => "pos_review_#{slug}_test",
+        "POS_E2E_DB_NAME" => "pos_review_#{slug}_e2e" }
+    end
+
+    # The -c pairs that make the sandbox, for the check before the launch.
+    def review_sandbox_flags
+      split(@cfg.dig("launch", @cli, "reviewer", "oneshot")).each_cons(2).select { |a, _| a == "-c" }.flatten
     end
 
     # Tokenise first, then fill, so a path with a space stays one argument.
@@ -233,6 +257,9 @@ module Dispatch
                "  herdr agent prompt lead \"#{@pane_name}: BLOCKED — <question>\""
       if session_resume
         msg = @o.message || "The lead has answered in #{rel}, in the section above the Handoff. Continue the task under the same rules."
+        if @role == "reviewer"
+          return "#{msg}\n\nUpdate .agent/reviews/#{@o.id}-review.md, its Verdict included, and nothing else.\n\n#{report}"
+        end
         return "#{msg}\n\nUpdate the Handoff. Its last line is exactly DONE or BLOCKED: <question>.\n\n#{report}"
       end
       body = case @role
@@ -259,10 +286,11 @@ module Dispatch
         argv += split(l["resume"], "session" => session) if session
         stdin = prompt                                  # stdin, so no flag can swallow it
       when "codex"
-        one = split(l["oneshot"])
+        one = split(review_env? ? l["reviewer"]["oneshot"] : l["oneshot"])
+        env.merge!(review_env) if review_env?
         flags = one.drop(2)                             # after "codex exec"
         flags += split(l["effort"]) if @profile["effort"]
-        flags += split(l["writable_roots"]) if l["writable_roots"]
+        flags += split(l["writable_roots"]) if l["writable_roots"] && !review_env?
         gated_off.each do |m|
           f = l.dig("mcp_off", m) or Dispatch.refuse "no launch.codex.mcp_off.#{m}; refusing to launch #{@role} with #{m} reachable"
           flags += split(f)
@@ -321,6 +349,11 @@ module Dispatch
       when "claude"
         args += claude_flags(l)
         args += session ? split(l["resume"], "session" => session) : split(l["session_new"], "session" => new_session)
+        # The role prompt's path goes last. Claude Code 2.1.358 refuses to start
+        # in a new folder when an option follows a file name, in case the file
+        # name added it (KIT-008's first launch).
+        i = args.index("--append-system-prompt-file")
+        args += args.slice!(i, 2) if i
       when "opencode"
         gated_off.each do |m|
           next if Array(l["mcp_none"]).include?(m)
@@ -518,6 +551,38 @@ module Dispatch
     File.write(File.join(p.run_dir, "prompt.txt"), stdin.to_s)
     progress = File.join(__dir__, "dispatch_progress.rb")
     log = File.join(p.run_dir, "log.jsonl")
+    ready = File.join(p.run_dir, "review-env")
+    FileUtils.rm_f(ready)
+    before = after = ""
+    if p.review_env?
+      # These run outside the sandbox, so they run from a copy the reviewer cannot
+      # write to: the dispatcher itself may have been started from the worktree.
+      lib = File.join(p.run_dir, "review-lib")
+      FileUtils.rm_rf(lib)
+      FileUtils.mkdir_p(lib)
+      FileUtils.cp(Dir.glob(File.join(__dir__, "review-*")), lib)
+      # `exec` keeps the pid of the background job, so TERM reaches node itself.
+      before = <<~SH
+        (exec node #{Shellwords.escape(File.join(lib, 'review-env.mjs'))} $$ #{Shellwords.escape(ready)} #{Shellwords.escape(p.main)} -- #{p.review_sandbox_flags.map { |a| Shellwords.escape(a) }.join(' ')}) < /dev/null &
+        review_env=$!
+        while [ ! -s #{Shellwords.escape(ready)} ] && kill -0 $review_env 2>/dev/null; do sleep 0.2; done
+        export POS_E2E_BROWSER_WS="$(cat #{Shellwords.escape(ready)} 2>/dev/null)"
+        case "$POS_E2E_BROWSER_WS" in
+          ws://*) echo "== review environment ready" ;;
+          *) echo "== review environment: ${POS_E2E_BROWSER_WS:-FAILED, no reason given}" | tee -a #{Shellwords.escape(log)}
+             wait $review_env; echo 1 > #{Shellwords.escape(File.join(p.run_dir, 'exit'))}; exit 1 ;;
+        esac
+      SH
+      # The supervisor cleans up. If it died or could not finish, try once more
+      # from here; a round that still leaves something behind never exits 0.
+      after = <<~SH
+        kill $review_env 2>/dev/null
+        if ! wait $review_env && ! (set -o pipefail; node #{Shellwords.escape(File.join(lib, 'review-env.mjs'))} --clean #{Shellwords.escape(ready)} #{Shellwords.escape(p.main)} 2>&1 | tee -a #{Shellwords.escape(log)}); then
+          echo "== review environment: clean-up failed; see the last line of the log" | tee -a #{Shellwords.escape(log)}
+          [ "$code" = 0 ] && code=1
+        fi
+      SH
+    end
     caff = system("command -v caffeinate >/dev/null 2>&1") ? "caffeinate -i " : ""
     script = <<~SH
       #!/usr/bin/env bash
@@ -526,8 +591,10 @@ module Dispatch
       echo $$ > #{Shellwords.escape(File.join(p.run_dir, 'pid'))}
       #{runner_env(env).map { |k, v| "export #{k}=#{Shellwords.escape(v)}" }.join("\n")}
       echo "== #{p.o.id} · #{p.role} · #{p.cli} #{p.profile['model']} · log: #{log}"
+      #{before.gsub("\n", "\n      ").rstrip}
       #{caff}#{argv.map { |a| Shellwords.escape(a) }.join(' ')} < #{Shellwords.escape(File.join(p.run_dir, 'prompt.txt'))} 2>&1 | tee -a #{Shellwords.escape(log)} | ruby #{Shellwords.escape(progress)}
       code=${PIPESTATUS[0]}
+      #{after.gsub("\n", "\n      ").rstrip}
       echo $code > #{Shellwords.escape(File.join(p.run_dir, 'exit'))}
       echo "== exit $code"
     SH
