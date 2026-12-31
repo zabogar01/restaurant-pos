@@ -22,6 +22,7 @@ belongs there.
 - On exit 4, read the pane before resuming: the agent may be waiting on its own background run (PHASE1-S8a).
 - A resume that only finishes an interrupted round still counts as a round (PHASE1-S6b).
 - When Codex hits its usage limit, wait for the time in its log, then `--role reviewer --resume` (S8c2).
+- After changing the dispatcher's verdict parser, test it on real output from each CLI (FE-029).
 - A designer opened by hand on Codex needs the main checkout's `.git` in `writable_roots` to commit (DESIGN-009).
 - After hand-opened work, write `.agent/runs/<ID>/builder/meta.json` with the author's `cli`, or the reviewer comes from the same family (DESIGN-009, DESIGN-012).
 
@@ -29,6 +30,7 @@ belongs there.
 
 - Dispatch the review as soon as the work is ready; run your own verify beside it, not before it (owner, 2026-12-21).
 - After `DONE`, read `git status` in the worktree: the last edits may be uncommitted (PHASE1-S6a).
+- Before committing a review, check `git status` for edits outside the report (PHASE0-004).
 - Never change a tree a reviewer is reading, and say so first if you inject defects (FE-010).
 - Try a reviewer's inferred browser finding in a browser before ruling on it (DESIGN-012).
 - When a review finds a defect in a copied pattern, search the source for the original (FE-037).

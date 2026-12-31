@@ -5,7 +5,7 @@ category: docs
 touches: []
 depends_on: [KIT-006, KIT-007, KIT-008]
 owns: [AGENTS.md, CLAUDE.md, .agent/LESSONS.md, .agent/WORKFLOW.md, .agent/roles/**]
-status: review
+status: complete
 cycles: 0
 ---
 # KIT-009 — Shorter, current instructions
@@ -58,9 +58,9 @@ What every agent reads at the start is correct and brief. Lessons that a test, C
 
 Written by the lead on 2026-12-31 on `agent/kit-009`. Nothing is pushed.
 
-**Sizes.** What a Claude agent reads at the start (`AGENTS.md` and `CLAUDE.md`) went from 247 lines and 1,775 words to 166
-lines and 1,327 words. `LESSONS.md` went from 92 lessons and 3,746 words to 28 lessons and 567 words. The role prompts and
-`WORKFLOW.md` grew by about 290 words together, because rules moved into them.
+**Sizes.** What a Claude agent reads at the start (`AGENTS.md` and `CLAUDE.md`) went from 247 lines and 1,775 words to 167
+lines and 1,346 words. `LESSONS.md` went from 92 lessons and 3,746 words to 30 lessons and 597 words. The role prompts and
+`WORKFLOW.md` grew by about 310 words together, because rules moved into them.
 
 **Out of date, corrected**
 - `AGENTS.md`: the inventory is now a map of folders. The migration range, the back office as an empty frame, the route list
@@ -80,15 +80,13 @@ binding terms exactly; one record PR per batch; server and screen in one slice w
 
 ## What happened to the 92 lessons
 
-Numbered in their old order. 33 are kept in `LESSONS.md`, some merged, each as one short sentence. The other 59 are below.
+Numbered in their old order. 35 are kept in `LESSONS.md`, some merged, each as one short sentence. The other 57 are below.
 The incident behind each one stays in Git history and, for most, in the journal.
 
-**Deleted because a script does it now (4)**
+**Deleted because a script does it now (2)**
 
 | # | Lesson | Enforced by |
 |---|---|---|
-| 31 | Parse a worker's verdict loosely and test the parser on each CLI's real output | `dispatch.rb`, `verdict`: accepts every form the reviewers have used |
-| 70 | Tell a resumed reviewer in its `--message` to write only its report, and check `git status` for any other file … | `dispatch.rb`, `task_prompt`: a resumed reviewer is told to update its report "and nothing else" |
 | 78 | Watch an interactive builder's pane output for change, not only its `blocked` status | `dispatch.rb`, `wait_interactive`: reports a stall when the pane and the files stop changing |
 | 80 | After a `--resume` of an interactive builder, confirm the brief reached its transcript before trusting the round's … | `dispatch.rb`, `run_interactive`: sends the brief again if work does not start, and refuses an unchanged verdict |
 
@@ -155,7 +153,15 @@ The incident behind each one stays in Git history and, for most, in the journal.
 Lessons 45, 46, 47 and 73 are also tested now by `packages/rules`. They stay in the prompts so that a builder knows them
 before a test fails. No lesson was tied to a tool or model we no longer use.
 
-**Checks.** A script confirmed that each of the 88 lessons not marked "enforced" has its text in the file named. Every linked
+**Checks.** A script confirmed that each of the 90 lessons not marked "enforced" has its text in the file named. Every linked
 path and `npm` command in the changed files exists. `dispatch.sh --dry-run` passed every preflight check for a builder.
 `npm run verify` was not run by the lead: only instruction files changed.
 
+**Codex review, 2026-12-31** (`.agent/reviews/KIT-009-review.md`). It ran verify (6,413 tests passed), found no lost product
+rule beyond the first point below, and reported three findings, all fixed by the lead:
+1. "Loopback only" had been dropped from the instructions. It is back in the first paragraph of `AGENTS.md`.
+2. Lessons 31 and 70 were only partly covered by the dispatcher. Their manual steps are back in `LESSONS.md`.
+3. Lesson 28, independent review of any change that encodes a rule, was not really in `WORKFLOW.md`, where small changes go
+   to the lead. The review gate now says it.
+
+These fixes restore old wording and were not reviewed again.

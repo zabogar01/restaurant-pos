@@ -6,8 +6,9 @@ Codex and OpenCode. Claude agents read this through `@AGENTS.md` in
 
 Restaurant POS: two client applications (a touch-first POS and a desktop back
 office) against one server, one database and one transaction boundary. The
-MVP runs on the owner's local machine only. Currency IDR, minor-unit
-precision 0. Stack: TypeScript, Node ≥ 22, Fastify, React, Vite, PostgreSQL 16.
+MVP runs on the owner's local machine only: both clients share one HTTPS
+origin on `localhost`, and the server listens on loopback only, never on
+another interface. Currency IDR, minor-unit precision 0. Stack: TypeScript, Node ≥ 22, Fastify, React, Vite, PostgreSQL 16.
 
 ## Where things are
 

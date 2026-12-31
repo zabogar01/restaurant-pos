@@ -85,7 +85,9 @@ required. None of its conditions may be waived by an agent.
 **Review gate.** Work is reviewed by an agent from the other model family, who
 reads the requirement or boundary the work claims to satisfy, not only the
 diff. Trivial changes (≤ `review.trivial_max_lines`, no `touches` flag, verify
-green) are reviewed by the lead. Anything touching `money`, `audit`,
+green) are reviewed by the lead, but a change that encodes a rule gets the
+independent review whatever its size, unless the owner waives it. Anything
+touching `money`, `audit`,
 `identity` or `boundaries` gets an architect consult before dispatch, a strong
 cross-family review, and the owner's look before merge.
 
