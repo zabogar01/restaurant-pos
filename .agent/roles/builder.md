@@ -54,6 +54,14 @@ holds only what is specific to building.
 - Stop and raise rather than building on a wrong premise or scoping a rule
   back.
 - Never call `Number()` on money, and never invent a value nobody reviewed.
+- Write a CHECK that requires a column as `col IS NOT NULL AND …`: a CHECK
+  passes on NULL.
+- In server SQL use `clock_timestamp()`, never `now()`, which is stale after a
+  lock wait.
+- Read a secret at a terminal on a readline interface of its own, closed before
+  the next question; a shared one can show it again.
+- `packages/rules` tests some of these. If one fails, fix the code; a new
+  exception is the lead's to grant.
 - `<button>` for acting, `<a>` for going. An off action is
   `aria-disabled="true"`, never `disabled`.
 - One owner per piece of state. Never write `suppliedX ?? localX`.

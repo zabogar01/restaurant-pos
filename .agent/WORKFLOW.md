@@ -20,7 +20,7 @@ table is the summary; agents.yaml wins where they differ.
 | **Lead** | Claude Opus 5.6, interactive, permanent pane `lead` | STATE, QUEUE, DECISIONS, LESSONS, journal, task files (all but each Handoff), the kit. **Drafts** contract changes; only the owner approves them |
 | **Architect** | Claude Opus 5.6, interactive, on demand | `docs/ARCHITECTURE*.md`, `docs/decisions/` |
 | **Designer** | Codex `gpt-6.3-astra` (high effort), interactive, on demand | `docs/design/`, `docs/DESIGN.md` |
-| **Builder** | Claude Sonnet one-shot, own worktree, at most one at a time. Profiles `economy` / `heavy` on OpenCode | Source, tests, root build files, its task's Handoff |
+| **Builder** | Claude Sonnet, interactive, own worktree, at most one at a time. Profiles `economy` / `heavy` on OpenCode | Source, tests, root build files, its task's Handoff |
 | **Reviewer** | One-shot, always the other model family from the builder | `reviews/<ID>-review.md` only |
 | **Explorer / librarian** | Claude Haiku 5.5 subagents via `bin/ask.sh` (owner, 2026-10-09); Codex `gpt-6-luna` read-only as fallback | Nothing; they return a summary |
 
@@ -72,7 +72,7 @@ Work moves through gates. Each ends in an artifact, and the next stage reads
 that artifact rather than the conversation that produced it.
 
 **Planning gate.** A phase does not begin without a written plan under
-`docs/superpowers/plans/`. Only Phase 0 has one.
+`docs/superpowers/plans/`.
 
 **Design gate.** Behavioral structure is confirmed before visual direction,
 and visual direction before components. Both are done: the sitemap, screen
@@ -85,7 +85,9 @@ required. None of its conditions may be waived by an agent.
 **Review gate.** Work is reviewed by an agent from the other model family, who
 reads the requirement or boundary the work claims to satisfy, not only the
 diff. Trivial changes (≤ `review.trivial_max_lines`, no `touches` flag, verify
-green) are reviewed by the lead. Anything touching `money`, `audit`,
+green) are reviewed by the lead, but a change that encodes a rule gets the
+independent review whatever its size, unless the owner waives it. Anything
+touching `money`, `audit`,
 `identity` or `boundaries` gets an architect consult before dispatch, a strong
 cross-family review, and the owner's look before merge.
 
@@ -101,8 +103,7 @@ cross-family review, and the owner's look before merge.
    task owns the same files; `bin/check-state.sh` passes.
 3. **Dispatch** with `.agent/bin/dispatch.sh <ID>` (the lead's `/dispatch`
    skill; `--dry-run` first). A worktree on `agent/<task>` cut from
-   `development`, a named pane, the CLI launched one-shot with the role
-   prompt, all read from agents.yaml. Caveman is off for the run when the
+   `development`, a named pane, the CLI launched with the role prompt, all read from agents.yaml. Caveman is off for the run when the
    role says so or the task matches `caveman_off_when` (an `arch` or `logic`
    category, or a `money`/`audit`/`identity`/`boundaries` touch). Context7
    is off for every role but the librarian. No skills gate is applied. The
@@ -116,10 +117,10 @@ cross-family review, and the owner's look before merge.
    output, checks every acceptance criterion against the Handoff, and flags
    any changed test file not listed in the task.
 6. **Review** at the right tier. A Codex reviewer runs the tests itself, on its
-   own databases and browser and with no internet (KIT-007). Findings go back to the builder's resumed
-   session, at most `max_fix_cycles` times; then escalate.
+   own databases and browser and with no internet (KIT-007). Findings go back to
+   the builder's resumed session, at most `max_fix_cycles` times; then escalate.
 7. **Record.** The lead rewrites STATE.md and appends any ruling to
-   DECISIONS.md.
+   DECISIONS.md, with one record PR per batch of work, not one per task.
 8. **Merge.** The owner merges; the lead removes the worktree.
 
 **Block protocol.** A one-shot worker that hits a question builds everything
@@ -132,7 +133,10 @@ resolution for each. The lead rules and resumes the same session.
 ## Task file format
 
 One file per task in `.agent/tasks/`, named `<AREA>-<NNN>-<slug>.md`. The lead
-writes everything except the **Handoff**, which only the worker writes.
+writes everything except the **Handoff**, which only the worker writes. Aim for
+at most 2,000 words before the Handoff: cite sources rather than copying them,
+but quote a binding term exactly. Where the plan allows, one slice delivers the
+server and its screen together.
 
 ```markdown
 ---
@@ -204,7 +208,8 @@ them. They reject, for every commit: a commit directly on `main` or
 outside its `owns:`, an edit to its task file's frontmatter, and any push. On
 GitHub, `main` and `development` accept changes only through a pull request
 (0 approvals, since the owner cannot approve their own PR; enforced for
-admins; no force-push or deletion). After editing `.githooks/` or
+admins; no force-push or deletion) whose `ci` check has passed: the typecheck,
+the unit and server tests, and the browser tests in Chromium. After editing `.githooks/` or
 `agents.yaml`, the lead re-runs `install-hooks.sh`; `--check` reports a stale
 install. `git commit --no-verify` skips any hook, so GitHub protection is the
 backstop.
