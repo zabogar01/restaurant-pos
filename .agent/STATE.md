@@ -9,9 +9,9 @@ memory archive unless it says otherwise. Owner rulings live only in [DECISIONS.m
 
 ## Last updated
 
-2026-12-29. **KIT-006 merged** (#196): GitHub checks every PR, and `ci` is required on `development` and `main`.
-KIT-007 and KIT-008 are next. `development` at `f764218` (#196). Lilac `#eee6f7` on trial.
-Narrative: [journal/2026-12-29.md](journal/2026-12-29.md) (the loop review and KIT-006, 12-26 to 12-29).
+2026-12-31. **KIT-007 (#199) and KIT-008 (#200) merged.** GitHub checks every PR; `ci` is required on both branches.
+KIT-009 is next, then the Phase 2 plan. `development` at `3fb6e68` (#199). Lilac `#eee6f7` on trial.
+Narrative: [journal/2026-12-29.md](journal/2026-12-29.md) (the loop review and KIT-006 to 008, 12-26 to 12-31).
 
 ## Phase and gates
 
@@ -32,30 +32,29 @@ Narrative: [journal/2026-12-29.md](journal/2026-12-29.md) (the loop review and K
   **Owed, not drafted:** ROADMAP Phase 1 users: role change (Q1c); tender: "reactivate" (OQ1).
 - **Built:** POS-01 to POS-07; BO-01, M-6, BO-03 to BO-08. **Frost designed:** all but BO-09, BO-10, 11; BO-02 as a
   dashboard is DESIGN-026.
-- **Implementation gate: OPEN since 2026-09-14.** **Last verify:** `eb29530`, 180 files / 6295 tests (12-28); GitHub's
-  run on `f764218` green (12-29); design012-026 green (run 5, 12-24); e2e:all last run 12-15 (152, DESIGN-024).
+- **Implementation gate: OPEN since 2026-09-14.** **Last verify:** KIT-008's `e8ff7c9`, 185 files / 6413 tests (12-30); GitHub
+  green on both PRs (12-31); design012-026 green (run 5, 12-24); e2e:all last run 12-15 (152, DESIGN-024).
 
 ## Integration branch
 
-- **`development`** at `f764218` (#196) on GitHub; the main checkout matches it (fast-forwarded 12-29). `main` and
+- **`development`** at `3fb6e68` (#199) on GitHub; the main checkout matches it (fast-forwarded 12-31). `main` and
   `development` are protected: PR required, 0 approvals, `ci` from GitHub Actions required (not "up to date"), admins too
   (settings read back 12-29). Only the owner merges. Editing a PR's title or body reruns the checks, about three minutes.
 - **At every `/lead` and after every merge:** `git fetch`, fast-forward the main checkout, then `npm ci` if the lockfile
   changed, `npm run db:migrate` if a migration landed, **before reporting or dispatching** (`dispatch.sh` cuts from the
   local `development`; LESSONS 12-14). No lockfile change since 10-26; dev `pos` at `0015`, matching.
-- **Guard hooks** reinstalled 12-24 for the model update; `--check` matches `development` (12-26).
-- **Lead work: `../restaurant-pos-kit` on `agent/lead-1228`** (from `f764218`, PR open): this record. New lead branches: from `origin/development`, `--unset-upstream`.
+- **Guard hooks** reinstalled 12-31 for KIT-007's `agents.yaml`; `--check` matches `development`.
+- **Lead work: `../restaurant-pos-kit` on `agent/lead-1231`** (from `3fb6e68`, not pushed): this record. New lead branches: from `origin/development`, `--unset-upstream`.
 - **Pushing needs the owner's word, every time** (LESSONS); `gh pr view <n> --json state` before any follow-up push.
 - **Contract commits are the owner's:** the lead applies approved wording, then gives `! cd "<kit>" && ALLOW_CONTRACT=1
   git commit <files> -m "..."` to run **in the Claude prompt** (in plain zsh the `!` skips the commit, 12-09).
-- **Task worktrees:** none live (KIT-006's and its run folder removed 12-29). Left behind: `runs/PHASE1-S7a`,
+- **Task worktrees:** KIT-009's only (KIT-007's and 008's removed 12-31). Left behind: `runs/PHASE1-S7a`,
   `runs/DESIGN-021`, `-023`; `wt/evidence/DESIGN-024` (Lilac screenshots) and `wt/evidence/DESIGN-025` (runs 1-12);
   `wt/ARCH-021`, `wt/DESIGN-021` (the owner's). Not ours: `restaurant-pos-design`, `keen-chebyshev-ccf255`.
 
 ## Running tasks and agents
 
-- **Nothing running.** Task files KIT-007 to KIT-009 are approved and untracked in the kit; each goes in as the first
-  commit of its own task branch. The kit's `node_modules` is stale: `npm ci` before running tests there.
+- **KIT-009** on `agent/kit-009` (`wt/KIT-009`), written by the lead; the owner sees every deleted lesson before the merge. The kit's `node_modules` is stale: `npm ci` before running tests there.
 - **DESIGN-026 as merged** (#194): BO-02 as a dashboard from stored reports, `today-proposal` for the
   running figures; `design026.cjs`. Detail: journal 12-24.
 - **DESIGN-025 as merged** (#191): BO-03 Items and Categories views; BO-08 tax/service switches and idle limits with
@@ -69,8 +68,8 @@ Narrative: [journal/2026-12-29.md](journal/2026-12-29.md) (the loop review and K
 - **Dispatch:** `.agent/bin/dispatch.sh <ID> --dry-run`, then real with `run_in_background`, from the kit. Task file
   untracked in the kit, never committed on the lead branch; `status: not-started`. `max_builders` 1; STATE over cap refuses.
 - **Task files** cite each path against today's code; ask the explorer for *Tests expected to change*; **spell out
-  test-first** (red before the fix, recorded). **Reviewers cannot reach the database or a browser:** the lead's verify
-  note is the evidence.
+  test-first** (red before the fix, recorded). **Codex reviewers run every test themselves** (KIT-007: own
+  databases, a Chromium, no internet, `e2e/scratch/`); Claude reviewers do not have this. WebKit stays with the lead.
 - **Dispatch the review at once; run the lead's verify beside it** (LESSONS 12-21). **Lead review instead of a
   re-review** for small or fully ruled fix rounds (FE-038 round 2, DESIGN-025 round 2).
 - **Exit 4 is not always a stop:** read the pane first. **A waiter killed at two hours writes no `session` file**
@@ -139,8 +138,7 @@ Nothing here is decided. Detail is where each line points.
 
 ## Next up
 
-1. **KIT-007 and KIT-008, then KIT-009** (approved 12-29). KIT-006's criterion 4, GitHub refusing a PR while `ci` is
-   pending, is checked on this record's own PR.
+1. **KIT-009** (approved 12-29): trim and correct the instructions.
 2. **Then commission the Phase 2 plan** (architect, as ARCH-017), with Square, the scope above, AC-38 for the built
    clients, the Release-on-POS-04 conflict and the architecture items owed (idle settings and R2, ARCHITECTURE.md, ADRs).
 3. **Small, between slices:** M-6 copy without a draft (QUEUE; designer first); the code-point cleanup; the frame focus (`OfficeApp.tsx`); the dialog and name-check

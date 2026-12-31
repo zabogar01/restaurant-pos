@@ -17,11 +17,9 @@ start. KIT-005 ran first (owner) and was accepted on 2026-09-29.
 
 1. **Kit Phase 5** (automatic review, designer alongside, profiles) from `AGENT-KIT.md` — done
    task by task as product work needs it, not as its own project — no task written.
-2. **Loop improvements before the Phase 2 plan** (owner, 2026-12-29: all four approved): KIT-006 is done
-   (PR #196).
-   - KIT-007 — the reviewer runs the database and a browser, loopback only — depends on nothing — approved.
-   - KIT-008 — written rules as tests — depends on nothing — approved.
-   - KIT-009 — trim and correct the instructions — depends on KIT-007 and KIT-008 — approved.
+2. **Loop improvements before the Phase 2 plan** (owner, 2026-12-29: all four approved): KIT-006 to
+   KIT-008 are done (PRs #196, #199, #200).
+   - KIT-009 — trim and correct the instructions — depends on nothing — in progress.
 
 ## Frontend: what is left of F4
 
